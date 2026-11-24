@@ -628,7 +628,7 @@ func _update_animation() -> void:
 	if not _grounded():
 		if velocity.y < -40.0:
 			anim = "jump"
-		elif velocity.y < 60.0:
+		elif velocity.y < 20.0:
 			anim = "apex"
 		else:
 			anim = "fall"

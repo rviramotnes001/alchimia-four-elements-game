@@ -142,9 +142,14 @@ func _cover_below() -> void:
 			var gap: int = xs[i] - xs[i - 1] - 1
 			if gap > 0 and gap <= 12:
 				# La tierra oscura no tapa la columna de pared del foso: así la pared de roca sigue hacia abajo.
-				segments.append([start, float(xs[i - 1] * TILE)])
-				pit_walls.append([xs[i - 1], xs[i]])
-				start = float((xs[i] + 1) * TILE)
+				# Se respetan también la columna de pared y la de al lado (con el degradado de sombra del tile).
+				var l_col: int = xs[i - 1]
+				var r_col: int = xs[i]
+				var l_in: int = 1 if fg.get_cell_source_id(Vector2i(l_col - 1, rows - 2)) >= 0 else 0
+				var r_in: int = 1 if fg.get_cell_source_id(Vector2i(r_col + 1, rows - 2)) >= 0 else 0
+				segments.append([start, float((l_col - l_in) * TILE)])
+				pit_walls.append([l_col, r_col, l_in, r_in])
+				start = float((r_col + 1 + r_in) * TILE)
 	segments.append([start, cols * TILE + 96.0])
 	var idx := fg.get_index() + 1
 	for seg in segments:
@@ -158,16 +163,21 @@ func _cover_below() -> void:
 		move_child(rect, idx)
 		idx += 1
 	# Las paredes del foso siguen hacia abajo (sin la esquina redondeada del borde de la sala), así no se
-	# ven cortadas: se prolongan con el tile de pared de roca.
+	# ven cortadas: se prolongan con el tile de pared de roca y el de sombra que va a su lado.
 	for w in pit_walls:
-		for side in 2:
-			var col: int = w[side]
-			var ref_src := fg.get_cell_source_id(Vector2i(col, rows - 2))
+		# [columna, columna interior (sombra) o -1, tile x de pared, tile x de sombra]
+		var cols_def: Array = [[w[0], w[0] - 1, 5, 4, w[2]], [w[1], w[1] + 1, 0, 1, w[3]]]
+		for cd in cols_def:
+			var ref_src: int = fg.get_cell_source_id(Vector2i(cd[0], rows - 2))
 			if ref_src < 0:
 				continue
-			var ax := 5 if side == 0 else 0
-			for y in range(rows - 1, rows + 40):
-				fg.set_cell(Vector2i(col, y), ref_src, Vector2i(ax, 3 + (col * 7 + y * 13) % 4))
+			# Solo filas 4-5 del bloque (la 3 lleva la roca bajo el pasto; la 6 y la 7, la franja inferior).
+			for y in range(rows - 2, rows + 40):
+				var k: int = 4 + (int(cd[0]) * 7 + y * 13) % 2
+				if y >= rows - 1:
+					fg.set_cell(Vector2i(cd[0], y), ref_src, Vector2i(cd[2], k))
+				if cd[4] == 1:
+					fg.set_cell(Vector2i(cd[1], y), ref_src, Vector2i(cd[3], k))
 
 
 const RIVER_TEXTURE := "res://art/Background/Forest/BGWater.png"

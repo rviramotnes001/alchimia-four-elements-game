@@ -25,6 +25,7 @@ func _ready() -> void:
 	_apply_darkness()
 	_build_walls()
 	_cover_below()
+	_add_river()
 	_fit_background()
 	get_viewport().size_changed.connect(_on_viewport_resized)
 
@@ -113,6 +114,7 @@ func _on_viewport_resized() -> void:
 	_fit_background()
 
 
+const BG_NEAR_SCALE := 2.0  # escala del arte de árboles cercanos (capa con relleno)
 const DEEP_COLOR := Color("211b26")  # el interior oscuro de la tierra (Main Grass)
 
 
@@ -120,17 +122,111 @@ const DEEP_COLOR := Color("211b26")  # el interior oscuro de la tierra (Main Gra
 ## piedra) quedan tapadas y la tierra sigue hacia abajo, así no se ve un "final" aunque la ventana sea alta.
 ## Deja las 2 primeras filas bajo la superficie (pasto y contorno) intactas en suelos de poca profundidad.
 func _cover_below() -> void:
-	if get_node_or_null("ForegroundTile") == null:
+	var fg := get_node_or_null("ForegroundTile") as TileMapLayer
+	if fg == null:
 		return
-	var rect := ColorRect.new()
-	rect.name = "DeepEarth"
-	rect.color = DEEP_COLOR
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var top := (rows - 2) * TILE
-	rect.position = Vector2(-96, top)
-	rect.size = Vector2(cols * TILE + 192, 2400)
-	add_child(rect)
-	move_child(rect, get_node("ForegroundTile").get_index() + 1)
+	# Fosos: columnas sin terreno en las filas de abajo (entre dos columnas con terreno, hasta 12 de ancho)
+	# se dejan sin tierra para que el hueco no se vea tapado de negro.
+	var used := {}
+	for c in fg.get_used_cells():
+		if c.y >= rows - 2:
+			used[c.x] = true
+	var segments: Array = []   # [x_ini_px, x_fin_px]
+	var start := -96.0
+	if not used.is_empty():
+		var xs: Array = used.keys()
+		xs.sort()
+		for i in range(1, xs.size()):
+			var gap: int = xs[i] - xs[i - 1] - 1
+			if gap > 0 and gap <= 12:
+				# La tierra oscura no tapa la columna de pared del foso: así la pared de roca sigue hacia abajo.
+				segments.append([start, float(xs[i - 1] * TILE)])
+				start = float((xs[i] + 1) * TILE)
+	segments.append([start, cols * TILE + 96.0])
+	var idx := fg.get_index() + 1
+	for seg in segments:
+		var rect := ColorRect.new()
+		rect.name = "DeepEarth"
+		rect.color = DEEP_COLOR
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rect.position = Vector2(seg[0], top)
+		rect.size = Vector2(seg[1] - seg[0], 2400)
+		add_child(rect)
+		move_child(rect, idx)
+		idx += 1
+
+
+const RIVER_TEXTURE := "res://art/Background/Forest/BGWater.png"
+const RIVER_Y := 214.0        # altura (en pantalla, antes del parallax vertical) de la parte alta del río
+const RIVER_SCALE_Y := 0.8    # alto del río respecto al arte
+
+
+## Río lejano entre los árboles del fondo: una capa de parallax entre Layer1_BG01 y Layer2_BG01 con el agua
+## (BGWater), ondulación suave, brillos y bordes difuminados. Se ve por los huecos de los árboles cercanos.
+func _add_river() -> void:
+	for bg in find_children("*", "ParallaxBackground", false, false):
+		var pb := bg as ParallaxBackground
+		var far := pb.get_node_or_null("Layer1_BG01")
+		var near := pb.get_node_or_null("Layer2_BG01")
+		if far == null or near == null or pb.get_node_or_null("LayerRiver") != null:
+			continue
+		# Salas con río ya en el fondo (Layer3_BGWater): se reutiliza esa capa, con el mismo estilo y lugar.
+		var old := pb.get_node_or_null("Layer3_BGWater") as ParallaxLayer
+		if old != null:
+			old.name = "LayerRiver"
+			old.motion_scale = Vector2(0.18, 0.0)
+			for c in old.get_children():
+				if c is Sprite2D:
+					var os := c as Sprite2D
+					os.position = Vector2(os.position.x, RIVER_Y)
+					os.scale = Vector2(1.0, RIVER_SCALE_Y)
+					os.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+					os.material = _river_material()
+			pb.move_child(old, near.get_index())
+			continue
+		var tex := load(RIVER_TEXTURE) as Texture2D
+		if tex == null:
+			continue
+		var layer := ParallaxLayer.new()
+		layer.name = "LayerRiver"
+		layer.motion_scale = Vector2(0.18, 0.0)
+		layer.motion_mirroring = Vector2(tex.get_width(), 0)
+		var spr := Sprite2D.new()
+		spr.name = "Img"
+		spr.texture = tex
+		spr.centered = false
+		spr.position = Vector2(0, RIVER_Y)
+		spr.scale = Vector2(1.0, RIVER_SCALE_Y)
+		spr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		spr.material = _river_material()
+		layer.add_child(spr)
+		pb.add_child(layer)
+		pb.move_child(layer, near.get_index())
+
+
+static var _river_mat: ShaderMaterial = null
+
+static func _river_material() -> ShaderMaterial:
+	if _river_mat == null:
+		var sh := Shader.new()
+		sh.code = """shader_type canvas_item;
+// Agua lejana: corriente lenta, ondulación, destellos y bordes que se funden con el bosque.
+void fragment() {
+	vec2 uv = UV;
+	uv.x += TIME * 0.012 + sin(uv.y * 26.0 + TIME * 0.9) * 0.004;
+	uv.y += sin(uv.x * 18.0 + TIME * 0.7) * 0.006;
+	vec4 c = texture(TEXTURE, uv);
+	float glint = smoothstep(0.93, 1.0, sin(uv.x * 140.0 + TIME * 1.6) * sin(uv.y * 55.0 - TIME * 1.1));
+	c.rgb += vec3(0.30, 0.40, 0.42) * glint * 0.55;
+	float edge = smoothstep(0.0, 0.28, UV.y) * smoothstep(1.0, 0.55, UV.y);
+	c.a *= edge * 0.85;
+	COLOR = c * COLOR;
+}
+"""
+		_river_mat = ShaderMaterial.new()
+		_river_mat.shader = sh
+	return _river_mat
 
 
 ## Fondo con parallax también vertical: en salas más altas que la pantalla las capas suben y bajan con la
@@ -181,6 +277,17 @@ func _widen_layer(pl: ParallaxLayer) -> void:
 	var period := pl.motion_mirroring.x
 	if period <= 0.0:
 		return
+	# La capa con relleno verde (árboles cercanos) se agranda para que el arte cubra hasta abajo (fosos, bajo las
+	# colinas) y no se vea el relleno plano. Se ancla arriba, así la copa de los árboles queda a la misma altura.
+	if pl.get_children().any(func(n): return n is ColorRect):
+		for c in pl.get_children():
+			if c is Sprite2D:
+				(c as Sprite2D).scale *= BG_NEAR_SCALE
+		period *= BG_NEAR_SCALE
+		pl.motion_mirroring = Vector2(period, pl.motion_mirroring.y)
+		for c in pl.get_children():
+			if c is ColorRect:
+				pl.move_child(c, 0)
 	for c in pl.get_children().duplicate():
 		if c is Sprite2D:
 			for i in range(1, 4):

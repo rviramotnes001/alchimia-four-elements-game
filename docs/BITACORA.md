@@ -531,3 +531,17 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 - Agua detrás del suelo: Z Index -6 en el nodo del agua. Cofres con z -2 (el jugador se dibuja delante).
 - Controles: autoload InputManager, íconos de teclado/DualShock, prompts de interacción con ícono, menú Controles con reasignación (ver sección anterior).
 - Pendiente: íconos Xbox/Switch, probar con DualShock físico, colisión en tiles de fondo elegidos (Most Cave), probabilidad/degradado del interior de Main Grass, plataformas ya no delante del jugador (revisar).
+
+## Clean up de rooms (aprendido de A1–B1)
+- Comparé tus A1/A2/A3/B1 con mis versiones: quitaste bloques sueltos, separaste bloques con huecos y pusiste borde de roca en todos los lados.
+- `tools/retile.py` recalcula los tiles de borde de Main Grass (bloque 0–5 × 2–7) según vecinos. Fuera de la room cuenta como aire. Con esa regla tus 4 rooms quedan casi sin cambios (0–3 celdas), así que la regla coincide con la tuya.
+- Aplicado a B2–E4 (excepto D3 y E5, que ya estaban bien): 1–3 celdas por room, sobre todo esquinas TR→top. Backups en `rooms/_bak_retile/`.
+- Pendiente de diseño (manual): separar bloques con huecos como en B1, y quitar islas sueltas como la de A1.
+
+## Fosos, fondo y río (2026-11-24)
+- **KillZone** (`scripts/kill_zone.gd`, class_name KillZone): Area2D que llama `die()` al jugador (layer 0, mask 2). Puesta en B2 bajo el foso (y = rows·16 + 32). Para otros fosos: copiar el nodo o añadir un Area2D con el script y un CollisionShape2D.
+- **Fosos y tierra oscura** (`Room._cover_below`): la tierra oscura del fondo ya no tapa los fosos (columnas sin terreno de hasta 12 tiles entre dos columnas con terreno) ni la columna de pared del foso, así la roca baja completa. Probé un fade negro en el foso y no gustó; se quitó.
+- **Fondo cercano**: la capa con relleno verde (Layer2_BG01) se escala `BG_NEAR_SCALE = 2.0` (anclada arriba, espejo ajustado) para cubrir hasta abajo sin relleno plano.
+- **Río** (`Room._add_river`, `_river_material`): capa de parallax `LayerRiver` entre Layer1_BG01 y Layer2_BG01 con BGWater, shader de corriente lenta, ondulación, brillos y bordes suaves. Constantes `RIVER_Y`, `RIVER_SCALE_Y`. En B3–E5 se reutiliza la capa `Layer3_BGWater` existente; en A1–B2 se crea.
+- **Clean up de rooms**: `tools/retile.py` retilea bordes de Main Grass según vecinos (coincide con tu limpieza de A1–B1); aplicado a B2–E4 (1–3 celdas por room). Backups en `rooms/_bak_retile/`.
+- Pendiente: capa duplicada `ForegroundTile2` en B2 (idéntica a ForegroundTile); KillZone en otros fosos (B1 y los que hagas); separar bloques/quitar islas a mano en el resto de rooms.

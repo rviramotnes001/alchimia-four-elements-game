@@ -19,6 +19,7 @@ var _t := 0.0
 
 
 func _ready() -> void:
+	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
 	add_to_group("checkpoints")
 	var area := Area2D.new()
 	area.collision_layer = 0

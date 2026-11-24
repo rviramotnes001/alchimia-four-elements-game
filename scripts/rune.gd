@@ -10,6 +10,7 @@ var _gem: Polygon2D
 
 
 func _ready() -> void:
+	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
 	var stem := Polygon2D.new()
 	stem.color = Color(0.3, 0.3, 0.36)
 	stem.polygon = PackedVector2Array([Vector2(-3, 0), Vector2(-3, -12), Vector2(3, -12), Vector2(3, 0)])

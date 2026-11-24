@@ -17,8 +17,9 @@ var _key := ""
 
 
 func _ready() -> void:
+	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
 	_spr = TreeArt.make(tree_kind, tree_col)
-	_spr.z_index = -1
+	_spr.z_index = 0
 	add_child(_spr)
 	_key = "fruit:%s:%s" % [TreeArt.room_id_of(self), name]
 	var w := TreeArt.world_of(self)

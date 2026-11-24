@@ -22,6 +22,7 @@ var _pulse: Tween
 
 
 func _ready() -> void:
+	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
 	_empty = Sprite2D.new()
 	_empty.texture = load("res://art/Decorations/Big Element Rock Not Filled.png")
 	_empty.centered = false

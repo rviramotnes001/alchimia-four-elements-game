@@ -29,6 +29,7 @@ var _timer: SceneTreeTimer
 
 
 func _ready() -> void:
+	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
 	# Las palancas normales recuerdan su estado entre visitas (las de cuenta atrás no).
 	var world := get_tree().get_first_node_in_group("world")
 	var key := _state_key()

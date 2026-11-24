@@ -20,6 +20,7 @@ var _t := 0.0
 
 
 func _ready() -> void:
+	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
 	var rock := Sprite2D.new()
 	rock.texture = ROCK
 	rock.centered = false

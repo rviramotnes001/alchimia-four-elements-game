@@ -14,6 +14,7 @@ var _timer: SceneTreeTimer
 
 
 func _ready() -> void:
+	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
 	collision_layer = 0
 	collision_mask = 2
 	body_entered.connect(_on_enter)

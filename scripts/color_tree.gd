@@ -14,8 +14,9 @@ var _tw: Tween
 
 
 func _ready() -> void:
+	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
 	_spr = TreeArt.make(tree_kind, tree_col)
-	_spr.z_index = -1
+	_spr.z_index = 0
 	add_child(_spr)
 	_halo = Sprite2D.new()
 	_halo.texture = TreeArt.soft_glow_texture(96)
@@ -23,7 +24,7 @@ func _ready() -> void:
 	_halo.position = Vector2(0, -_spr.texture.get_height() * 0.55)
 	_halo.scale = Vector2.ONE * (_spr.texture.get_width() / 48.0)
 	_halo.modulate = Color(rune_color.r, rune_color.g, rune_color.b, 0.0)
-	_halo.z_index = 0
+	_halo.z_index = 1
 	add_child(_halo)
 	var hb := Area2D.new()
 	hb.collision_layer = 16

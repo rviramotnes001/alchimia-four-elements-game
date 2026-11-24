@@ -133,6 +133,7 @@ func _cover_below() -> void:
 		if c.y >= rows - 2:
 			used[c.x] = true
 	var segments: Array = []   # [x_ini_px, x_fin_px]
+	var pit_walls: Array = []  # [columna_izq, columna_der] de las paredes de cada foso
 	var start := -96.0
 	if not used.is_empty():
 		var xs: Array = used.keys()
@@ -142,6 +143,7 @@ func _cover_below() -> void:
 			if gap > 0 and gap <= 12:
 				# La tierra oscura no tapa la columna de pared del foso: así la pared de roca sigue hacia abajo.
 				segments.append([start, float(xs[i - 1] * TILE)])
+				pit_walls.append([xs[i - 1], xs[i]])
 				start = float((xs[i] + 1) * TILE)
 	segments.append([start, cols * TILE + 96.0])
 	var idx := fg.get_index() + 1
@@ -155,6 +157,17 @@ func _cover_below() -> void:
 		add_child(rect)
 		move_child(rect, idx)
 		idx += 1
+	# Las paredes del foso siguen hacia abajo (sin la esquina redondeada del borde de la sala), así no se
+	# ven cortadas: se prolongan con el tile de pared de roca.
+	for w in pit_walls:
+		for side in 2:
+			var col: int = w[side]
+			var ref_src := fg.get_cell_source_id(Vector2i(col, rows - 2))
+			if ref_src < 0:
+				continue
+			var ax := 5 if side == 0 else 0
+			for y in range(rows - 1, rows + 40):
+				fg.set_cell(Vector2i(col, y), ref_src, Vector2i(ax, 3 + (col * 7 + y * 13) % 4))
 
 
 const RIVER_TEXTURE := "res://art/Background/Forest/BGWater.png"

@@ -563,4 +563,10 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 - `scripts/key_db.gd`: catálogo de llaves; cada una abre un solo cofre (`key` del cofre = id). Ids: `raiz`, `cascada`, `cripta` (+ genéricas `silver`/`gold`). Cada llave tiene nombre, tier (arte Diamond/Heart Key), color (tinte de la llave, HUD y brillo del cofre) y pista.
 - Botín `key:<id>`; bandera `keys:<id>`; `Pickup.key_id`; el HUD recorre el catálogo.
 - Cadena del capítulo 1: B3 (cofre libre) → `raiz` → cofre C1 → `cripta` → cofre de oro D3 (poción máxima). C3 (cofre alto, ruta de islas) → `cascada` → cofre E1.
-- Sin arte nuevo: se reutilizan Chest.png y las dos llaves con tinte. Pendiente: NPC de trueque, llave por mini-jefe, pistas (`hint`) para más llaves.
+- (Ver sección Inventario.) Sin arte nuevo: se reutilizan Chest.png y las dos llaves con tinte. Pendiente: NPC de trueque, llave por mini-jefe, pistas (`hint`) para más llaves.
+
+## Inventario (panel) y HUD sin cajas de objetos
+- Se quitó el marco `ItemHolder` de 3 ranuras del HUD (las llaves se salían de las cajas). El HUD queda con arma, corazones, energía elemental, monedas y esencias.
+- `scripts/inventory_panel.gd` (`InventoryPanel`, hijo del Hud): acción nueva `inventory` (tecla **I**, mando **Select/Back**) abre un panel pausado con lista vertical por secciones (Llaves, Esencias, Cartera), cursor ↑/↓ y descripción a la derecha; Esc/I cierra. Las llaves salen de `KeyDB`.
+- Gancho para el futuro: cada ítem puede traer `use` (Callable) y Enter/aceptar llama a `use_selected()` (pociones, comida...). Pendiente: añadir "inventory" a la lista de controles reasignables (`input_manager.gd` / `controls_panel.gd`), icono de ayuda en el HUD y arte propio del panel.
+- Punto de retorno antes de este cambio: etiqueta git `pre-inventario` (commit 8a65f83).

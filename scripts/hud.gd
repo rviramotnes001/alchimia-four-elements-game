@@ -1,7 +1,7 @@
 class_name Hud
 extends CanvasLayer
 ## HUD del juego (se coloca en cada nivel como instancia de res://scenes/hud.tscn).
-## Izquierda: arma activa, corazones de vida (medios corazones) y ranuras de objetos.
+## Izquierda: arma activa y corazones de vida. Los objetos (llaves, esencias...) viven en el InventoryPanel (I / Select).
 ## Derecha: monedas y cristales (esencias).
 
 const HEART_FULL := preload("res://art/UI/Health/Full_Heart.png")
@@ -22,7 +22,7 @@ var _arrows_flash: Tween
 
 
 func _ready() -> void:
-	_build_item_slots()
+	add_child(InventoryPanel.new())
 	set_coins(0)
 	set_essences(0)
 	_bind_player.call_deferred()
@@ -35,8 +35,7 @@ func _bind_player() -> void:
 		return
 	var world := get_tree().get_first_node_in_group("world")
 	if world != null and world.has_signal("flag_changed"):
-		world.flag_changed.connect(func(_k: String) -> void: _refresh_items(world))
-		_refresh_items(world)
+		world.flag_changed.connect(_on_flag_changed)
 	player.health_changed.connect(_on_health_changed)
 	player.weapon_changed.connect(_on_weapon_changed)
 	player.coins_changed.connect(set_coins)
@@ -119,54 +118,5 @@ func _on_health_changed(current: int, maximum: int) -> void:
 			heart.texture = HEART_EMPTY
 
 
-# ------------------------------------------------------------------ Mini inventario (3 ranuras)
-## Ranuras del marco `ItemHolder`. Centros en px del HUD; por ahora llaves (plata, oro); luego comida, pociones...
-const SLOT_CENTERS := [Vector2(27, 65), Vector2(52, 65), Vector2(77, 65)]
-var _slot_icons: Array[TextureRect] = []
-var _slot_counts: Array[Label] = []
-
-
-func _build_item_slots() -> void:
-	var left := $LeftHud
-	for i in SLOT_CENTERS.size():
-		var icon := TextureRect.new()
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.size = Vector2(14, 6)
-		icon.pivot_offset = icon.size * 0.5
-		icon.rotation_degrees = -90.0
-		icon.position = SLOT_CENTERS[i] - icon.size * 0.5
-		icon.scale = Vector2(1.5, 1.5)
-		icon.visible = false
-		left.add_child(icon)
-		_slot_icons.append(icon)
-		var lbl := Label.new()
-		lbl.add_theme_font_size_override("font_size", 8)
-		lbl.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.03, 0.95))
-		lbl.add_theme_constant_override("outline_size", 3)
-		lbl.position = SLOT_CENTERS[i] + Vector2(3, 0)
-		lbl.visible = false
-		left.add_child(lbl)
-		_slot_counts.append(lbl)
-
-
-func _refresh_items(world: Node) -> void:
-	var items := []
-	for id in KeyDB.KEYS:
-		items.append([KeyDB.flag(id), KeyDB.texture_path(id), KeyDB.color(id).lerp(Color.WHITE, 0.4)])
-	var slot := 0
-	for it in items:
-		var n := int(world.get_flag(it[0], 0))
-		if n > 0 and slot < _slot_icons.size():
-			_slot_icons[slot].texture = load(it[1])
-			_slot_icons[slot].modulate = it[2]
-			_slot_icons[slot].visible = true
-			_slot_counts[slot].text = "x%d" % n if n > 1 else ""
-			_slot_counts[slot].visible = n > 1
-			slot += 1
-	while slot < _slot_icons.size():
-		_slot_icons[slot].visible = false
-		_slot_counts[slot].visible = false
-		slot += 1
+func _on_flag_changed(_k: String) -> void:
+	pass

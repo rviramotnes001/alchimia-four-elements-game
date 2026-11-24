@@ -432,9 +432,9 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_yc43k")
+"texture": SubResource("AtlasTexture_h718p")
 }],
-"loop": false,
+"loop": 0,
 "name": &"fall",
 "speed": 8.0
 }, {

@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://art/Player/Weapons/arrow.png" id="2_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a"]
-size = Vector2(10, 4)
+size = Vector2(12, 4)
 
 [node name="Arrow" type="Area2D"]
 collision_layer = 0
@@ -15,5 +15,5 @@ script = ExtResource("1_arrow")
 texture = ExtResource("2_tex")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(1, 0)
+position = Vector2(3, 0)
 shape = SubResource("RectangleShape2D_a")

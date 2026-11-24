@@ -5,3 +5,40 @@ ELEMENT_EARTH,Earth,Tierra
 ELEMENT_FIRE,Fire,Fuego
 ELEMENT_AIR,Air,Aire
 ELEMENT_NONE,None,Ninguno
+CHECKPOINT_REST,Rest [E],Descansar [E]
+CHECKPOINT_SAVED,Progress saved,Progreso guardado
+COINS_RECOVERED,Coins recovered: %d,Monedas recuperadas: %d
+CS_INTRO_01,"In the kingdom of Alchimia, the four elements kept the land in harmony.","En el reino de Alchimia, los cuatro elementos mantenían la tierra en armonía."
+CS_INTRO_02,"Four shrines in the royal plaza guarded their power: Water, Earth, Fire and Air.","Cuatro santuarios en la plaza real guardaban su poder: Agua, Tierra, Fuego y Aire."
+CS_INTRO_03,The king called his son and warned him of the dangers that were coming.,El rey llamó a su hijo y le advirtió de los peligros que se acercaban.
+CS_INTRO_04,"One night, a wizard named Claytor arrived at the plaza, followed by hooded figures.","Una noche, un mago llamado Claytor llegó a la plaza, seguido de figuras encapuchadas."
+CS_INTRO_05,"He tore the magic from the shrines, and the whole plaza shook with lightning.",Arrancó la magia de los santuarios y la plaza entera tembló con relámpagos.
+CS_INTRO_06,The elements were ripped away and scattered across the land.,Los elementos fueron arrancados y se dispersaron por toda la tierra.
+CS_SKIP_HINT,Hold Esc to skip,Mantén Esc para saltar
+TITLE_MAIN,ALCHIMIA,ALCHIMIA
+TITLE_SUB,THE FOUR ELEMENTS,LOS CUATRO ELEMENTOS
+MENU_START,Start Game,Iniciar juego
+MENU_CONTINUE,Continue,Continuar
+MENU_OPTIONS,Options,Opciones
+MENU_QUIT,Quit,Salir
+MENU_LANGUAGE,Language: %s,Idioma: %s
+MENU_FULLSCREEN,Fullscreen: %s,Pantalla completa: %s
+MENU_ON,On,Sí
+MENU_OFF,Off,No
+MENU_BACK,Back,Volver
+MENU_YES,Yes,Sí
+MENU_NO,No,No
+MENU_CONFIRM_NEW,Start a new game? Your saved game is replaced at your first checkpoint.,¿Empezar una partida nueva? Tu partida guardada se reemplaza en tu primer checkpoint.
+PAUSE_TITLE,PAUSED,PAUSA
+MENU_RESUME,Resume,Reanudar
+MENU_TO_TITLE,Return to title,Volver al título
+TUT_MOVE,Move: {move_left} / {move_right},Muévete: {move_left} / {move_right}
+TUT_JUMP,Jump: {jump} (hold for higher),Salta: {jump} (mantén para más alto)
+TUT_ATTACK,Sword: {attack},Espada: {attack}
+TUT_ARROWS,"Swap to bow: {weapon_swap}, then {attack} to shoot","Cambia al arco: {weapon_swap}, luego {attack} para disparar"
+TUT_CHECKPOINT,Rest at the relic: {interact},Descansa en la reliquia: {interact}
+ARROWS_FULL,Quiver full,Carcaj lleno
+ALTAR_PROMPT,Touch the altar: {interact},Toca el altar: {interact}
+ALTAR_JET_GOT,Spark of Water! Turn it on or off with {element_wheel},¡Chispa de Agua! Actívala o desactívala con {element_wheel}
+TUT_LEVER,"Hit the lever with your sword or an arrow to open the gate","Golpea la palanca con la espada o una flecha para abrir la compuerta"
+TUT_JET,"Turn on Water ({element_wheel}), then hit the switch with your sword or an arrow","Activa el Agua ({element_wheel}) y golpea el interruptor con la espada o una flecha"

@@ -1,36 +1,117 @@
 class_name WaterSwitch
 extends Node2D
-## Interruptor lejano: se activa con agua (chorro o flecha de agua). Abre/cierra compuertas.
+## Interruptor / palanca. Con needs_water = true solo responde a armas con elemento Agua; con false (palanca)
+## basta un golpe normal de espada o flecha. Abre/cierra cosas con set_open(bool): compuertas, etc.
+##
+## Variantes (todas se configuran en el Inspector o en el spec de la sala):
+##  - one_shot: una vez activada ya no se apaga.
+##  - targets: se abren cuando la palanca está activa.
+##  - inverse_targets: al revés, se CIERRAN cuando está activa (empiezan abiertos, p. ej. Gate con is_open = true).
+##  - auto_reset_time > 0: se apaga sola pasado ese tiempo (palanca con cuenta atrás).
+## Si la palanca no es one_shot alterna en cada golpe.
 
 signal toggled(active: bool)
 
 @export var active: bool = false
 ## Si es true, una vez activado ya no se apaga.
 @export var one_shot: bool = false
-## Cosas con set_open(bool), p. ej. una compuerta (scenes/gate.tscn).
+## false = palanca: basta un golpe normal (capítulo 1, antes de tener el Agua).
+@export var needs_water: bool = true
+## Cosas con set_open(bool): se abren al activarla.
 @export var targets: Array[NodePath] = []
+## Cosas con set_open(bool): se cierran al activarla (y se abren al apagarla).
+@export var inverse_targets: Array[NodePath] = []
+## Segundos hasta apagarse sola (0 = no se apaga).
+@export var auto_reset_time: float = 0.0
 
 @onready var lamp: Polygon2D = $Lamp
+var _timer: SceneTreeTimer
 
 
 func _ready() -> void:
+	# Las palancas normales recuerdan su estado entre visitas (las de cuenta atrás no).
+	var world := get_tree().get_first_node_in_group("world")
+	var key := _state_key()
+	if auto_reset_time <= 0.0 and world != null and key != "" and world.flags.has(key):
+		active = bool(world.flags[key])
 	_apply(false)
 
 
 func on_element_hit(element: int, _source: Node) -> void:
 	if element != Elements.Type.WATER:
 		return
+	_toggle()
+
+
+## Golpe normal (sin elemento). Solo cuenta si esto es una palanca.
+func on_plain_hit(_source: Node) -> void:
+	if needs_water:
+		return
+	_toggle()
+
+
+func _toggle() -> void:
 	if active and one_shot:
 		return
 	active = not active
 	_apply(true)
+	if auto_reset_time <= 0.0:
+		var world := get_tree().get_first_node_in_group("world")
+		var key := _state_key()
+		if world != null and key != "":
+			world.flags[key] = active
 	toggled.emit(active)
+	if active and auto_reset_time > 0.0:
+		_timer = get_tree().create_timer(auto_reset_time)
+		var t := _timer
+		if auto_reset_time > WARN_TIME:
+			get_tree().create_timer(auto_reset_time - WARN_TIME).timeout.connect(func():
+				if _timer == t and active:
+					_warn_targets())
+		t.timeout.connect(func():
+			if _timer == t and active:
+				active = false
+				_apply(true, false)
+				toggled.emit(active))
 
 
-func _apply(notify: bool) -> void:
+## Segundos antes del cierre en los que las compuertas avisan temblando.
+const WARN_TIME := 1.4
+
+
+func _warn_targets() -> void:
+	for path in targets:
+		var target := get_node_or_null(path)
+		if target and target.has_method("warn_close"):
+			target.warn_close(WARN_TIME)
+
+
+func _state_key() -> String:
+	var n := get_parent()
+	while n != null and not (n is Room):
+		n = n.get_parent()
+	if n == null or (n as Room).room_id == &"":
+		return ""
+	return "lever:%s:%s" % [(n as Room).room_id, name]
+
+
+func _apply(notify: bool, persist: bool = true) -> void:
 	lamp.color = Color("3ed6c8") if active else Color("3a3a48")
-	if notify:
-		for path in targets:
-			var target := get_node_or_null(path)
-			if target and target.has_method("set_open"):
-				target.set_open(active)
+	if not notify:
+		return
+	for path in targets:
+		var target := get_node_or_null(path)
+		if target and target.has_method("set_open"):
+			_set_target(target, active, persist)
+	for path in inverse_targets:
+		var target := get_node_or_null(path)
+		if target and target.has_method("set_open"):
+			_set_target(target, not active, persist)
+
+
+## Gate acepta `persist`; otros objetos con set_open solo reciben el valor.
+func _set_target(target: Node, value: bool, persist: bool) -> void:
+	if target is Gate:
+		(target as Gate).set_open(value, persist)
+	else:
+		target.set_open(value)

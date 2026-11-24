@@ -127,7 +127,7 @@ Principio de diseño: cada poder hace **dos cosas** al menos, una de **combate**
 #### Agua (Capítulo 1)
 | Poder | Combate | Exploración / puzzle |
 |---|---|---|
-| **Chorro de agua** | Disparo a distancia, empuja enemigos | Apaga antorchas y fuegos, activa interruptores lejanos, hace crecer plantas |
+| **Chorro de agua** (la chispa del Altar) | No es un disparo aparte: con el elemento Agua activado, el ataque del arma equipada usa agua. Espada: golpe que empuja. Arco: flecha de agua que empuja. Sin el elemento activado, todo es normal | Apaga antorchas y fuegos, activa interruptores (con la espada de cerca o con la flecha de lejos), hace crecer plantas |
 | **Respiración acuática** | Pelear bajo el agua | Nadar y bucear: abre zonas sumergidas del bosque |
 | **Riego** | — | Hace brotar enredaderas/plataformas vegetales en puntos marcados |
 | *Espada/Flechas de agua* | Golpe que empuja, flecha que apaga y activa | Alcance largo para puzzles |
@@ -239,8 +239,8 @@ Gólem azul grande, con **3 fases** de pelea (**aprobado**; se podrá ampliar si
 
 ### Obtención del poder del Agua (**aprobado**)
 Para que el jugador pueda usar el agua **dentro** del capítulo (y no solo al final):
-- **Al inicio/primer tercio:** Erek encuentra una **chispa del elemento** en un altar o fuente y obtiene el **Chorro de agua**.
-- **Al vencer al Gólem:** recupera el **elemento completo** (cinemática) y desbloquea **Respiración acuática** y **Riego**.
+- **Cambio del 22 nov:** ya **no hay chispa antes del jefe**. Hasta el Gólem el jugador resuelve todo con espada, arco y entorno.
+- **Al vencer al Gólem:** recupera el **elemento completo** (cinemática): sus armas pueden atacar con agua cuando el elemento está activado (sin disparo aparte), y desbloquea **Respiración acuática** y **Riego**.
 - Después, el jugador puede **volver a salas ya visitadas** para abrir zonas sumergidas y secretos.
 
 ### Preguntas abiertas
@@ -251,12 +251,12 @@ Para que el jugador pueda usar el agua **dentro** del capítulo (y no solo al fi
 ### Capítulo 1: Bosque Cristalino (**recorrido de 5 sectores aprobado por el creador**)
 El creador delega en Claude el diseño de los puzzles concretos. **Monedas:** se usan para **comprar** (tienda en el castillo).
 
-**Recorrido en cinco sectores** (unas 18 salas más la arena del jefe):
+**Recorrido en cinco sectores** (decidido el 22 nov: 22 salas principales, la arena del jefe y 4 secretas; lista en `docs/CAPITULO1_SALAS.md`):
 
 | Sector | Salas | Qué pasa | Poder / progreso |
 |---|---|---|---|
 | **A. Camino de entrada** | 1–3 | Tutorial: moverse, saltar, atacar con la espada. Primeros enemigos (mandrágora). Primer checkpoint. | Sin poderes |
-| **B. Claro Cristalino** (centro del bosque) | 4–7 | Punto central de la zona; conecta con los otros 3 sectores. Aquí está el **Altar de la Chispa**. | **Obtiene el Chorro de agua** |
+| **B. Claro Cristalino** (centro del bosque) | 4–7 | Punto central de la zona; conecta con los otros 3 sectores. Primera palanca y compuerta (sin poderes). | Sin poderes |
 | **C. Río y Cascadas** | 8–11 | Puzzles de agua: compuertas, interruptores a distancia y caudal. Enemigos: lobo y avispa. | Primera **pieza de puzzle** + esencias |
 | **D. Raíces del Gran Árbol** | 12–14 | Zona de plantas y sátiros. Mini-jefe. Puzzle de llenar la **piedra elemental** (tu arte *Big Element Rock*). | Segunda **pieza de puzzle** |
 | **E. Lago del Gólem** | 15–17 + arena | El camino al jefe se abre al activar las piedras elementales. Pelea contra el **Gólem de Agua** (3 fases). | **Respiración acuática + Riego** |

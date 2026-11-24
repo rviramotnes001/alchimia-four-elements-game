@@ -4,15 +4,49 @@ extends Node2D
 ## Cambia de sala con un fundido: borra la sala vieja, instancia la nueva y coloca al jugador
 ## en el spawn pedido, con los límites de cámara de la nueva sala.
 ## Para añadir una sala: crea rooms/<id>.tscn y regístrala en ROOMS.
+##
+## También lleva la partida: último checkpoint, penalización por muerte (bolsa de monedas
+## recuperable), guardado en disco (SaveGame) y `flags` (cosas ya vistas/hechas: cutscenes, tutorial...).
 
 signal room_changed(room: Room)
+## Se emite cada vez que cambia una bandera (el HUD la usa para mostrar llaves).
+signal flag_changed(key: String)
+
+enum StartMode { AUTO, NEW, CONTINUE }
 
 const ROOMS := {
 	&"a1": "res://rooms/a1.tscn",
 	&"a2": "res://rooms/a2.tscn",
 	&"a3": "res://rooms/a3.tscn",
+	&"b1": "res://rooms/b1.tscn",
+	&"b2": "res://rooms/b2.tscn",
+	&"b3": "res://rooms/b3.tscn",
+	&"b4": "res://rooms/b4.tscn",
+	&"c1": "res://rooms/c1.tscn",
+	&"c2": "res://rooms/c2.tscn",
+	&"c3": "res://rooms/c3.tscn",
+	&"c4": "res://rooms/c4.tscn",
+	&"c5": "res://rooms/c5.tscn",
+	&"d1": "res://rooms/d1.tscn",
+	&"d2": "res://rooms/d2.tscn",
+	&"d3": "res://rooms/d3.tscn",
+	&"d4": "res://rooms/d4.tscn",
+	&"d5": "res://rooms/d5.tscn",
+	&"e1": "res://rooms/e1.tscn",
+	&"e2": "res://rooms/e2.tscn",
+	&"e3": "res://rooms/e3.tscn",
+	&"e4": "res://rooms/e4.tscn",
+	&"e5": "res://rooms/e5.tscn",
 }
 const FADE_TIME := 0.18
+## Fracción de las monedas que se pierde al morir (quedan en una bolsa en el sitio de la muerte).
+const LOSS_FRACTION := 0.25
+
+## Cómo arranca la partida. El menú de inicio lo pone en NEW o CONTINUE antes de cargar el mundo.
+## AUTO (por ahora, sin menú): continúa si hay guardado, si no empieza de cero.
+static var start_mode: StartMode = StartMode.AUTO
+## Flags con las que empieza una partida NUEVA (el menú anota aquí, p. ej., que la intro ya se vio).
+static var new_game_flags: Dictionary = {}
 
 @export var start_room: StringName = &"a1"
 @export var start_spawn: StringName = &"default"
@@ -22,7 +56,22 @@ var current_room: Room
 var visited: Dictionary = {}
 ## Enemigos vencidos por sala (id de sala -> nombres de nodo): no reaparecen al volver (vida única).
 var defeated: Dictionary = {}
+## Último checkpoint activado. Sin checkpoint (id vacío) se reaparece en la entrada de `start_room`.
+var checkpoint_room: StringName = &""
+var checkpoint_id: StringName = &""
+## Bolsa de monedas perdidas: {room, x, y, amount} o vacío.
+var lost: Dictionary = {}
+## Marcas de progreso (clave -> bool/int/String). Se guardan en disco.
+var flags: Dictionary = {}
+
 var _changing := false
+var _in_cutscene := false
+var _toast: Label
+var _toast_tween: Tween
+var _hint: RichTextLabel
+var _hint_owner: Node
+var _hint_key := ""
+var _hint_tween: Tween
 
 @onready var holder: Node2D = $RoomHolder
 @onready var player: Player = $Player
@@ -32,10 +81,53 @@ var _changing := false
 func _ready() -> void:
 	add_to_group("world")
 	fade.modulate.a = 1.0
-	_enter_room(start_room, start_spawn)
+	_build_toast()
+	add_child(PauseMenu.new())
+	player.auto_respawn = false
+	player.died.connect(_on_player_died)
+	checkpoint_room = start_room
+	# Las salidas ignoran al jugador mientras se coloca (el motor aún puede tener su posición vieja).
+	_changing = true
+	if start_mode != StartMode.NEW and SaveGame.exists():
+		var data := SaveGame.read()
+		if not data.is_empty():
+			_apply_save(data)
+	if start_mode == StartMode.NEW:
+		flags = new_game_flags.duplicate()
+		new_game_flags = {}
+	_enter_room(checkpoint_room, start_spawn if checkpoint_id == &"" else &"default")
+	_move_to_checkpoint()
 	await get_tree().physics_frame
 	await _fade_to(0.0)
+	_changing = false
 
+
+## ¿Se puede abrir el menú de pausa? No durante cargas, transiciones ni cutscenes.
+func can_pause() -> bool:
+	return not _changing and not _in_cutscene and player.state != Player.State.DEAD
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Depuración: Mayús+Retroceso borra el guardado y empieza de cero.
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo \
+			and event.shift_pressed and event.keycode == KEY_BACKSPACE:
+		SaveGame.delete()
+		start_mode = StartMode.NEW
+		get_tree().reload_current_scene()
+	# Depuración: C reproduce la cutscene "intro".
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo \
+			and not event.shift_pressed and event.keycode == KEY_C:
+		play_cutscene(&"intro", false)
+	# Depuración: [ y ] saltan a la sala anterior / siguiente (orden de ROOMS) para revisar cada nivel sin recorrerlo.
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo \
+			and (event.keycode == KEY_BRACKETLEFT or event.keycode == KEY_BRACKETRIGHT):
+		var ids: Array = ROOMS.keys()
+		var i: int = ids.find(current_room.room_id)
+		var step: int = 1 if event.keycode == KEY_BRACKETRIGHT else -1
+		change_room(ids[posmod(i + step, ids.size())], &"default")
+
+
+# ------------------------------------------------------------------ Salas
 
 ## Cambia de sala (lo llama RoomExit). Ignora ids sin registrar.
 func change_room(room_id: StringName, spawn_name: StringName) -> void:
@@ -65,16 +157,20 @@ func _enter_room(room_id: StringName, spawn_name: StringName) -> void:
 	var pos := current_room.get_spawn(spawn_name)
 	player.global_position = pos
 	player.velocity = Vector2.ZERO
-	# Si muere, reaparece a la entrada de esta sala (hasta que existan los checkpoints).
+	# Si muere, reaparece en el último checkpoint (ver _on_player_died).
 	player._spawn_position = pos
 	var cam := player.get_node("Camera2D") as Camera2D
 	current_room.apply_camera_limits(cam)
+	if cam is PixelCamera:
+		cam.reset_view()
+		cam.snap_now()
 	cam.reset_smoothing()
 	visited[room_id] = true
 	if OS.is_debug_build():
 		for problem in EnemyZones.check_room(current_room):
 			push_warning("Sala %s: %s" % [room_id, problem])
 	_track_enemies(room_id)
+	_spawn_lost_bag()
 	room_changed.emit(current_room)
 
 
@@ -109,3 +205,296 @@ func _fade_to(alpha: float) -> void:
 	var tween := create_tween()
 	tween.tween_property(fade, "modulate:a", alpha, FADE_TIME)
 	await tween.finished
+
+
+# ------------------------------------------------------------ Checkpoints y muerte
+
+func is_active_checkpoint(id: StringName) -> bool:
+	return checkpoint_id != &"" and checkpoint_id == id and current_room != null \
+		and current_room.room_id == checkpoint_room
+
+
+## Lo llama Checkpoint al pulsar E: cura, lo marca como el último y guarda en disco.
+func activate_checkpoint(cp: Checkpoint) -> void:
+	checkpoint_room = current_room.room_id
+	checkpoint_id = cp.checkpoint_id
+	for c in get_tree().get_nodes_in_group("checkpoints"):
+		c.set_active(c == cp)
+	player._spawn_position = cp.global_position
+	player.heal(player.max_health)
+	player.ensure_min_arrows()
+	if save_game():
+		show_toast(tr("CHECKPOINT_SAVED"))
+
+
+## Coloca al jugador en el checkpoint activo de la sala actual (si existe).
+func _move_to_checkpoint() -> void:
+	if checkpoint_id == &"":
+		return
+	for c in get_tree().get_nodes_in_group("checkpoints"):
+		if c.checkpoint_id == checkpoint_id and current_room.is_ancestor_of(c):
+			player.global_position = c.global_position
+			player._spawn_position = c.global_position
+			player.velocity = Vector2.ZERO
+			c.set_active(true)
+			return
+	push_warning("World: no se encontró el checkpoint '%s' en la sala %s." % [checkpoint_id, checkpoint_room])
+
+
+func _on_player_died() -> void:
+	# Penalización: pierde parte de las monedas; quedan en una bolsa donde murió.
+	var lost_amount := int(player.coins * LOSS_FRACTION)
+	if lost_amount > 0:
+		player.coins -= lost_amount
+		player.coins_changed.emit(player.coins)
+		lost = {
+			"room": String(current_room.room_id),
+			"x": player.global_position.x,
+			"y": _ground_y_below(player.global_position),
+			"amount": lost_amount,
+		}
+	await get_tree().create_timer(player.respawn_delay).timeout
+	while _changing:
+		await get_tree().process_frame
+	_changing = true
+	await _fade_to(1.0)
+	_enter_room(checkpoint_room, start_spawn if checkpoint_id == &"" else &"default")
+	_move_to_checkpoint()
+	player.respawn()
+	await get_tree().physics_frame
+	await _fade_to(0.0)
+	_changing = false
+
+
+func _ground_y_below(pos: Vector2) -> float:
+	var query := PhysicsRayQueryParameters2D.create(pos + Vector2(0, -8), pos + Vector2(0, 160), 1)
+	var hit := player.get_world_2d().direct_space_state.intersect_ray(query)
+	return hit.position.y if not hit.is_empty() else pos.y
+
+
+func _spawn_lost_bag() -> void:
+	if lost.is_empty() or StringName(str(lost.get("room", ""))) != current_room.room_id:
+		return
+	var bag := LostCoins.new()
+	bag.amount = int(lost.get("amount", 0))
+	current_room.add_child(bag)
+	bag.global_position = Vector2(float(lost.get("x", 0.0)), float(lost.get("y", 0.0)))
+	bag.collected.connect(_on_bag_collected)
+
+
+func _on_bag_collected(amount: int) -> void:
+	lost = {}
+	show_toast(tr("COINS_RECOVERED") % amount)
+
+
+# ------------------------------------------------------------------ Cutscenes
+
+## Reproduce una cutscene (ver scripts/cutscenes.gd): fundido a negro, pausa el juego, la muestra y
+## vuelve con otro fundido. Con `once` solo se ve la primera vez (queda en las flags como "cutscene_<id>").
+## Con `save_after` guarda la partida al terminar. Se puede llamar con `await` para esperar a que acabe.
+func play_cutscene(id: StringName, once: bool = true, save_after: bool = false) -> void:
+	var flag := "cutscene_" + String(id)
+	if once and get_flag(flag, false):
+		return
+	if _changing or _in_cutscene:
+		return
+	if not Cutscenes.exists(id):
+		push_warning("World: la cutscene '%s' no está registrada en Cutscenes.LIST." % id)
+		return
+	_in_cutscene = true
+	_changing = true  # bloquea las salidas de sala mientras dura
+	await _fade_to(1.0)
+	get_tree().paused = true
+	var cs := CutscenePlayer.play(self, id)
+	fade.modulate.a = 0.0  # el reproductor ya cubre la pantalla de negro (el fundido del mundo está en una capa superior)
+	await cs.finished
+	fade.modulate.a = 1.0  # tapa el corte cuando el reproductor se libera
+	get_tree().paused = false
+	set_flag(flag, true)
+	if save_after:
+		save_game()
+	await _fade_to(0.0)
+	_changing = false
+	_in_cutscene = false
+
+
+# ------------------------------------------------------------------ Flags y guardado
+
+func set_flag(key: String, value: Variant = true) -> void:
+	flags[key] = value
+	flag_changed.emit(key)
+
+
+func get_flag(key: String, default: Variant = false) -> Variant:
+	return flags.get(key, default)
+
+
+func save_game() -> bool:
+	return SaveGame.write(_build_save())
+
+
+## Datos que se guardan (separado de la escritura para poder probarlo sin tocar el archivo).
+func _build_save() -> Dictionary:
+	var defeated_out := {}
+	for room in defeated:
+		defeated_out[String(room)] = (defeated[room] as Array).map(func(n): return String(n))
+	var visited_out: Array = []
+	for room in visited:
+		visited_out.append(String(room))
+	var essences: Array = []
+	for n in player.essence_counts:
+		essences.append(n)
+	return {
+		"room": String(checkpoint_room),
+		"checkpoint": String(checkpoint_id),
+		"coins": player.coins,
+		"essences": essences,
+		"max_health": player.max_health,
+		"arrows": player.arrows,
+		"max_arrows": player.max_arrows,
+		"weapon": int(player.weapon),
+		"elements": Array(player.elemental.unlocked).map(func(e): return int(e)),
+		"element": int(player.elemental.current),
+		"powers": {
+			"water_jet": player.elemental.water_jet,
+			"water_breathing": player.elemental.water_breathing,
+			"irrigation": player.elemental.irrigation,
+		},
+		"defeated": defeated_out,
+		"visited": visited_out,
+		"lost": lost,
+		"flags": flags,
+	}
+
+
+func _apply_save(data: Dictionary) -> void:
+	var room := StringName(str(data.get("room", "")))
+	if ROOMS.has(room):
+		checkpoint_room = room
+	checkpoint_id = StringName(str(data.get("checkpoint", "")))
+	player.coins = int(data.get("coins", 0))
+	var essences: Array = data.get("essences", [])
+	for i in mini(essences.size(), 4):
+		player.essence_counts[i] = int(essences[i])
+	player.max_health = int(data.get("max_health", player.max_health))
+	player.health = player.max_health
+	player.max_arrows = int(data.get("max_arrows", player.max_arrows))
+	player.arrows = clampi(int(data.get("arrows", player.arrows)), 0, player.max_arrows)
+	player.ensure_min_arrows()
+	_apply_loadout(data)
+	defeated = {}
+	var defeated_in: Dictionary = data.get("defeated", {})
+	for room_key in defeated_in:
+		var names: Array = []
+		for n in defeated_in[room_key]:
+			names.append(StringName(str(n)))
+		defeated[StringName(room_key)] = names
+	visited = {}
+	for room_key in data.get("visited", []):
+		visited[StringName(str(room_key))] = true
+	lost = data.get("lost", {}) as Dictionary
+	flags = data.get("flags", {}) as Dictionary
+	player.coins_changed.emit(player.coins)
+	player.essences_changed.emit(player.essences_total())
+	player.health_changed.emit(player.health, player.max_health)
+	player.arrows_changed.emit(player.arrows, player.max_arrows)
+
+
+## Arma actual, elementos desbloqueados, elemento activo y poderes de Agua.
+func _apply_loadout(data: Dictionary) -> void:
+	var elemental := player.elemental
+	var powers: Dictionary = data.get("powers", {})
+	elemental.water_jet = bool(powers.get("water_jet", false))
+	elemental.water_breathing = bool(powers.get("water_breathing", false))
+	elemental.irrigation = bool(powers.get("irrigation", false))
+	var unlocked: Array[Elements.Type] = []
+	for e in data.get("elements", []):
+		var element := int(e)
+		if element in ElementalPower.WHEEL_SLOTS and not (element as Elements.Type) in unlocked:
+			unlocked.append(element as Elements.Type)
+	# Capítulo 1: el Agua llega al vencer al Gólem. Una partida guardada sin esa marca no puede traerla
+	# (por ejemplo de pruebas antiguas con el altar).
+	if not bool((data.get("flags", {}) as Dictionary).get("golem_defeated", false)):
+		elemental.water_jet = false
+		elemental.water_breathing = false
+		elemental.irrigation = false
+		unlocked.erase(Elements.Type.WATER)
+	elemental.unlocked = unlocked
+	var active := int(data.get("element", Elements.NONE))
+	elemental.current = active if active in unlocked else (unlocked[0] if not unlocked.is_empty() else Elements.NONE)
+	elemental._emit_state.call_deferred()
+	var weapon := int(data.get("weapon", Player.Weapon.SWORD))
+	player.weapon = (weapon as Player.Weapon) if weapon in [Player.Weapon.SWORD, Player.Weapon.BOW] else Player.Weapon.SWORD
+	player.weapon_changed.emit(player.weapon)
+
+
+# ------------------------------------------------------------------ Aviso en pantalla
+
+func _build_toast() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	_toast = Label.new()
+	_toast.add_theme_font_size_override("font_size", 10)
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
+	_toast.anchor_right = 1.0
+	_toast.anchor_left = 0.0
+	_toast.offset_left = 0.0
+	_toast.offset_right = 0.0
+	_toast.offset_top = 40.0
+	_toast.modulate.a = 0.0
+	layer.add_child(_toast)
+	_hint = RichTextLabel.new()
+	_hint.fit_content = true
+	_hint.scroll_active = false
+	_hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint.add_theme_font_size_override("normal_font_size", 16)
+	_hint.add_theme_color_override("default_color", Color("fff4dc"))
+	_hint.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.03, 0.95))
+	_hint.add_theme_constant_override("outline_size", 5)
+	_hint.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_hint.offset_top = 68.0
+	_hint.modulate.a = 0.0
+	layer.add_child(_hint)
+
+
+## Texto breve arriba de la pantalla (checkpoint guardado, monedas recuperadas...).
+func show_toast(text: String) -> void:
+	if _toast_tween:
+		_toast_tween.kill()
+	_toast.text = text
+	_toast_tween = create_tween()
+	_toast_tween.tween_property(_toast, "modulate:a", 1.0, 0.15)
+	_toast_tween.tween_interval(1.6)
+	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.5)
+
+
+## Aviso fijo del tutorial mientras el jugador está en una zona (TutorialHint).
+func show_hint(source: Node, text_key: String) -> void:
+	_hint_owner = source
+	_hint_key = text_key
+	InputGlyphs.fill_rich(_hint, tr(text_key))
+	if _hint_tween:
+		_hint_tween.kill()
+	_hint_tween = create_tween()
+	_hint_tween.tween_property(_hint, "modulate:a", 1.0, 0.25)
+
+
+func hide_hint(source: Node) -> void:
+	if source != _hint_owner:
+		return
+	_hint_owner = null
+	_hint_key = ""
+	if _hint_tween:
+		_hint_tween.kill()
+	_hint_tween = create_tween()
+	_hint_tween.tween_property(_hint, "modulate:a", 0.0, 0.3)
+
+
+func _input(event: InputEvent) -> void:
+	var was := InputGlyphs.using_gamepad
+	InputGlyphs.note_event(event)
+	if was != InputGlyphs.using_gamepad and _hint_key != "":
+		InputGlyphs.fill_rich(_hint, tr(_hint_key))

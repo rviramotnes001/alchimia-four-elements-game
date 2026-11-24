@@ -7,14 +7,24 @@ extends Area2D
 @export var damage: int = 1
 @export var lifetime: float = 1.4
 
+const TEXTURE_DIR := "res://art/Player/Weapons/arrows/"
+## Dibujo por elemento (el orden coincide con Elements.Type: agua, tierra, fuego, aire).
+const ELEMENT_TEXTURES := ["water", "earth", "fire", "air"]
+## Los dibujos miden 96 px de ancho; en el juego ~21 px.
+const SPRITE_SCALE := 0.22
+
 var direction: int = 1
 var element: int = Elements.NONE
 
 
 func _ready() -> void:
 	$Sprite.flip_h = direction < 0
+	var tex_name := "normal"
 	if element != Elements.NONE:
-		$Sprite.modulate = Elements.primary(element).lerp(Color.WHITE, 0.35)
+		tex_name = ELEMENT_TEXTURES[clampi(element, 0, ELEMENT_TEXTURES.size() - 1)]
+	$Sprite.texture = load(TEXTURE_DIR + tex_name + ".png")
+	$Sprite.scale = Vector2.ONE * SPRITE_SCALE
+	$Sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	area_entered.connect(_on_area_entered)
 	body_entered.connect(_on_body_entered)
 	get_tree().create_timer(lifetime).timeout.connect(queue_free)
@@ -34,6 +44,9 @@ func _on_area_entered(area: Area2D) -> void:
 		hit = true
 	if element != Elements.NONE and target.has_method("on_element_hit"):
 		target.on_element_hit(element, self)
+		hit = true
+	if element == Elements.NONE and target.has_method("on_plain_hit"):
+		target.on_plain_hit(self)
 		hit = true
 	if element == Elements.Type.WATER and target.has_method("push"):
 		target.push(direction, 90.0)

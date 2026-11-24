@@ -11,6 +11,8 @@ signal health_changed(current: int, maximum: int)
 signal coins_changed(amount: int)
 signal essences_changed(total: int)
 signal weapon_changed(weapon: int)
+signal arrows_changed(current: int, maximum: int)
+signal arrows_empty
 
 enum State { NORMAL, ATTACK, HURT, DEAD }
 enum Weapon { SWORD, BOW }
@@ -50,7 +52,7 @@ enum Weapon { SWORD, BOW }
 @export var bow_ground_move_factor: float = 0.0
 ## Al disparar en el aire la gravedad se reduce para apuntar (1 = normal).
 @export var bow_air_gravity_scale: float = 0.25
-@export var bow_muzzle: Vector2 = Vector2(18.0, -17.0)
+@export var bow_muzzle: Vector2 = Vector2(15.0, -17.0)
 @export var water_jet_scene: PackedScene = preload("res://scenes/water_jet.tscn")
 ## Fuerza extra del empujón del golpe de espada de agua.
 @export var water_sword_push: float = 150.0
@@ -72,6 +74,8 @@ enum Weapon { SWORD, BOW }
 ## En MEDIOS corazones: 6 = 3 corazones.
 @export var max_health: int = 6
 @export var respawn_delay: float = 1.5
+## Si es true el jugador reaparece solo al morir (escenas de prueba). World lo pone en false y se encarga él.
+var auto_respawn := true
 
 @export_group("Daño")
 @export var hurt_time: float = 0.4
@@ -280,7 +284,11 @@ func _move(delta: float) -> void:
 
 	# Ataque
 	if state == State.NORMAL and _attack_cd <= 0.0 and Input.is_action_just_pressed("attack"):
-		_start_attack()
+		if weapon == Weapon.BOW and arrows <= 0:
+			_attack_cd = 0.3
+			arrows_empty.emit()
+		else:
+			_start_attack()
 
 
 ## Nadar: brazada con el botón de salto, bajar con abajo (S / flecha abajo).
@@ -389,6 +397,8 @@ func _fire_arrow() -> void:
 		jet.global_position = spawn_pos
 		get_parent().add_child(jet)
 		return
+	arrows -= 1
+	arrows_changed.emit(arrows, max_arrows)
 	var arrow: Arrow = arrow_scene.instantiate()
 	arrow.direction = facing
 	arrow.damage = arrow_damage
@@ -423,7 +433,8 @@ func _on_sword_hit(area: Area2D) -> void:
 	if target == null or target in _hit_targets:
 		return
 	var reacts := target.has_method("on_element_hit") and _swing_element != Elements.NONE
-	if not target.has_method("take_damage") and not reacts:
+	var plain := target.has_method("on_plain_hit") and _swing_element == Elements.NONE
+	if not target.has_method("take_damage") and not reacts and not plain:
 		return
 	_hit_targets.append(target)
 	if target.has_method("take_damage"):
@@ -432,6 +443,8 @@ func _on_sword_hit(area: Area2D) -> void:
 		_hit_stop()
 	if reacts:
 		target.on_element_hit(_swing_element, self)
+	if plain:
+		target.on_plain_hit(self)
 	if _swing_element == Elements.Type.WATER and target.has_method("push"):
 		target.push(facing, water_sword_push)
 
@@ -485,8 +498,38 @@ func take_hit(from_x: float, damage: int = 1, with_knockback: bool = true) -> vo
 
 ## Cartera: monedas y esencias (viajan con el jugador entre salas).
 var coins: int = 0
+## Flechas: límite que crece con mejoras (tienda). Al descansar en un checkpoint se rellena hasta `rest_arrows`.
+var max_arrows: int = 10
+var arrows: int = 10
+const REST_ARROWS := 5
+## Píxeles que se hunde el dibujo en una pendiente de 45°.
+const SLOPE_SINK := 3.0
 ## Esencias por elemento (índice = Elements.Type: agua, tierra, fuego, aire).
 var essence_counts: Array[int] = [0, 0, 0, 0]
+
+
+func add_arrows(amount: int) -> bool:
+	if arrows >= max_arrows:
+		return false
+	arrows = mini(arrows + amount, max_arrows)
+	arrows_changed.emit(arrows, max_arrows)
+	return true
+
+
+## Descansar / reaparecer: asegura un mínimo de flechas para no quedarse sin arco.
+func ensure_min_arrows() -> void:
+	if arrows < REST_ARROWS:
+		arrows = REST_ARROWS
+		arrows_changed.emit(arrows, max_arrows)
+
+
+## Para la tienda: gasta monedas si alcanzan. Devuelve true si se pudo pagar.
+func spend_coins(amount: int) -> bool:
+	if coins < amount:
+		return false
+	coins -= amount
+	coins_changed.emit(coins)
+	return true
 
 
 func add_coins(amount: int) -> void:
@@ -532,16 +575,20 @@ func die() -> void:
 	sprite.visible = true
 	sprite.play("dead")
 	died.emit()
+	if not auto_respawn:
+		return
 	await get_tree().create_timer(respawn_delay).timeout
 	respawn()
 
 
-## Reaparece con la vida llena. Más adelante será en el último checkpoint.
+## Reaparece con la vida llena en `_spawn_position` (World lo pone en el último checkpoint).
 func respawn() -> void:
 	global_position = _spawn_position
 	velocity = Vector2.ZERO
 	health = max_health
+	oxygen = max_oxygen
 	health_changed.emit(health, max_health)
+	ensure_min_arrows()
 	state = State.NORMAL
 	_invulnerable = 1.0
 	sprite.play("idle")
@@ -560,7 +607,17 @@ func _update_invulnerability(delta: float) -> void:
 
 func _update_animation() -> void:
 	visual.scale.x = float(facing)
-	sword_hitbox.position.x = 17.0 * facing
+	sword_hitbox.position.x = 14.0 * facing
+	# En pendientes el cuerpo (con esquinas) queda un poco por encima del suelo bajo los pies:
+	# se hunde el dibujo unos píxeles para que los pies toquen la ladera.
+	# Se mide el suelo justo bajo los pies: en llano (o en el borde de una cuesta) no se hunde nada.
+	var slope_sink := 0.0
+	if is_on_floor() and absf(get_floor_normal().x) > 0.2:
+		var q := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -6), global_position + Vector2(0, 10), 1)
+		var hit := get_world_2d().direct_space_state.intersect_ray(q)
+		if hit:
+			slope_sink = clampf(hit.position.y - global_position.y, 0.0, SLOPE_SINK)
+	visual.position.y = move_toward(visual.position.y, roundf(slope_sink), 1.0)
 	# La animación de muerte es más alta (50 px) y necesita subirse 7 px.
 	sprite.offset.y = -7.0 if sprite.animation == "dead" else 0.0
 
@@ -585,3 +642,18 @@ func _update_animation() -> void:
 
 	if sprite.animation != anim:
 		sprite.play(anim)
+
+
+## Linterna: halo cálido alrededor del jugador, más fuerte entre más oscura es la sala.
+func set_lantern(darkness: float) -> void:
+	var l := get_node_or_null("Lantern") as PointLight2D
+	if l == null:
+		l = PointLight2D.new()
+		l.name = "Lantern"
+		l.texture = TreeArt.soft_glow_texture(128)
+		l.color = Color(1.0, 0.88, 0.65)
+		l.position = Vector2(0, -16)
+		add_child(l)
+	l.visible = darkness > 0.01
+	l.energy = 0.25 + 0.35 * darkness
+	l.texture_scale = 2.4 + 1.0 * darkness

@@ -1,6 +1,6 @@
 # Bitácora de Alchimia: The Four Elements
 
-Resumen de todo lo hecho hasta ahora (2026-11-18). Reescrita desde cero. Las entradas nuevas se agregan arriba de la sección "Historial".
+Resumen de todo lo hecho hasta ahora (actualizada 2026-11-21). Las entradas nuevas se agregan arriba de la sección "Historial" (más reciente primero; las entradas del 18-nov hacia abajo están en orden aproximado).
 
 ## 1. Proyecto y herramientas
 - Godot 4.7.2, GDScript, Forward+, Jolt. Metroidvania 2D cozy. Diseño en `docs/GDD.md`.
@@ -64,25 +64,66 @@ Resumen de todo lo hecho hasta ahora (2026-11-18). Reescrita desde cero. Las ent
 - Esencias solo para mejoras/puertas; energía aparte y recargable. Piezas de puzzle son otro sistema.
 - Muerte = reaparecer en el último checkpoint y perder ~25% de monedas (recuperables). Flechas limitadas según GDD.
 
-## 10. Pendiente / huecos conocidos
-- Todo probado con input simulado; falta sentir a mano (gamepad, flechas nadando, zonas de agua solapadas).
-- Sin arte de nado, de elementos ni de props; flechas infinitas y no recargan energía; no hay clase base de enemigo; reaparición solo en el spawn inicial; cámara sin límites ni salas; `player.gd` grande (conviene dividir); acentos/ñ en Kenney Mini por revisar.
+## 10. Estado actual (2026-11-21) y pendientes
+**Hecho:** jugador completo (espada, arco, nado, oxígeno), HUD, poderes de Agua, rueda de elementos, armas elementales (4 colores), 6 enemigos con sprites (Rata, Lobo, Avispa, Sátiro, Mandrágora, Gota), botín, zonas/ritmo de enemigos (`EnemyZones`), patrullas designadas, sistema de salas (`World`/`Room`/`RoomExit`), Terrains + pendientes de 45° + capas traseras, Sector A (A1→A2→A3) rediseñado con props autorales y fondo en capas.
+**Pendiente (por prioridad sugerida):**
+1. ~~Checkpoints, muerte con penalización y guardado en disco~~ (hecho 2026-11-21).
+2. ~~Sistema de cutscenes~~ (hecho 2026-11-21, ver `docs/CUTSCENES.md`); siguiente: menú de inicio (que lance la intro en "Nueva partida") y tutorial.
+3. Flechas limitadas (y recarga de energía con flechas).
+4. Sector B (Claro Cristalino): B1 cuelga de la cima de A3 (su salida derecha sigue con muro).
+5. Revertir valores temporales (sección 8) y atarlos al Altar de la Chispa / Gólem.
+6. Efectos de Tierra, Fuego y Aire (poder K y efecto sobre enemigos); hoy solo el Agua tiene chorro y empuja.
+7. Arte de nado, usos de las esencias, llaves/pociones (arte en `art/Collectibles`), textos de letreros, `room_title` → Localization.
+8. Detalles: masa oscura bajo las laderas de A3; `player.gd` muy grande (dividir); acentos/ñ en Kenney Mini; todo probado con input simulado, falta sentir a mano (gamepad, nado con flechas, zonas de agua solapadas).
+**Avisos de trabajo:** A1 fue editada a mano: no regenerar con `sector_a_builder`. Para colocar enemigos en el editor, instanciar `scenes/enemy_*.tscn`, no duplicar uno ya colocado.
 
-## 11. Roadmap acordado
-1. Sistema de salas + límites y transiciones de cámara.
-2. Flechas limitadas (y recarga de energía con flechas).
-3. Enemigo base.
-4. Último checkpoint al morir + pérdida de monedas.
-5. Detalles sueltos y commit de git.
-6. Tiles (16 px, con los assets del usuario) y sala A1 (Camino de entrada), luego B1 y demás.
-7. Después: arte de nado, visuales de armas elementales, esencias/coleccionables, textos de letreros/diálogos, poderes de Tierra, Fuego y Aire.
+## 11. Roadmap
+Hecho: sistema de salas, enemigo base (y 6 tipos), botín, tiles/Terrains, sala A1-A3.
+Siguiente: ver sección 10 (checkpoints → flechas limitadas → guardado → Sector B).
+Después: poderes de Tierra, Fuego y Aire, arte de nado, esencias/coleccionables, diálogos, jefes (Gólem de Agua, mini-jefe del sector D).
 
 ## 12. Mapa de archivos
-- `scripts/`: player, elemental_power, elements, element_energy, element_wheel, oxygen_meter, hud, arrow, water_jet, elemental_torch, water_switch, gate, water_zone, irrigation_point, training_dummy, hazard.
-- `scenes/`: test_level, hud, arrow, water_jet, elemental_torch, water_switch, gate, water_zone, irrigation_point, etc.
-- `art/`: Collectibles, Font, Player (incl. `erek_frames.tres`), UI. `translations/texts.csv`. Docs: GDD, COMO_CREAR_SALAS, ARTE_PROMPTS, SUBIR_A_GITHUB.
+- `scenes/`: world (principal), player, hud, test_level (prueba), enemy_slime/boar/bat/satyr/mandrake/water, arrow, water_jet, props (gate, hazard, torch, switch, water_zone, irrigation_point, training_dummy).
+- `rooms/`: a1, a2, a3. `_old_rooms*/`: respaldos de generaciones anteriores.
+- `scripts/`: player, elemental_power, elements, element_*, oxygen_meter, hud, arrow, water_jet; world, room, room_exit; enemy + tipos, enemy_shot, enemy_zones, pickup; terrain_tools, terrain_shapes, forest_ground; props; localization.
+- `tools/sector_a_builder.gd`: generador de salas (props autorales, fondo, capas traseras).
+- `tiles/forest_tileset.tres` (con respaldos `.before_*`), `art/`, `translations/texts.csv`.
+- Docs: GDD, BITACORA, ENEMIGOS, MAPA, COMO_CREAR_SALAS, ARTE_PROMPTS, SUBIR_A_GITHUB.
 
 ## Historial
+### 2026-11-21 · Cutscenes: texto tipo subtítulo de cine
+- La caja de pergamino tapaba parte de la imagen. Ahora el texto por defecto es un subtítulo: degradado oscuro suave en el borde (se desvanece hacia la imagen) + texto crema con contorno, centrado y más compacto. La caja anterior sigue disponible cambiando `CutscenePlayer.TEXT_STYLE` a `"box"`.
+### 2026-11-21 · Cutscenes: movimiento sin "shake"
+- El zoom/paneo moviendo y escalando el `TextureRect` daba saltos: el motor redondea la posición de los nodos a pixeles enteros (`snap_2d_transforms_to_pixel`) y la imagen grande brincaba de pixel en pixel. Ahora el movimiento va **dentro de un shader** (`zoom` y `pan` en UV; el nodo no se mueve) con filtro lineal, y las 6 imágenes de la intro tienen mipmaps. Zoom máximo 1.06 (antes 1.08), 10 s por defecto. Medido: el zoom avanza en pasos continuos y el nodo se queda en posición/escala fijas.
+- Si aun así no gusta, quitar `motion` de los planos en `Cutscenes.LIST` (queda solo el fundido).
+### 2026-11-21 · Sistema de cutscenes (imágenes fijas con texto)
+- Ver `docs/CUTSCENES.md`. `Cutscenes.LIST` (registro por datos) + `CutscenePlayer` (fundido cruzado/negro/corte, movimiento lento tipo Ken Burns, texto con máquina de escribir en caja con el arte de `Dialog Box.png`, saltar manteniendo Esc) + `World.play_cutscene(id, once, save_after)` + `CutsceneTrigger` para las salas. Las cutscenes vistas quedan en `World.flags` (`cutscene_<id>`).
+- Intro: las 6 imágenes de `art/Cut Scenes/Intro/` se renombraron a `intro_01_reino.jpg` ... `intro_06_claytor_orbe.jpg` (algunas tenían un "…" en el nombre; se mantuvieron los UID). Orden y textos (`CS_INTRO_01..06`) son un borrador.
+- Aprendido: el `Fade` del mundo está en la capa 100 (encima de la cutscene, capa 50): al empezar una cutscene se apaga porque el reproductor ya cubre la pantalla de negro, y al terminar se pone a 1 antes de liberarlo para que no haya corte. Kenney Mini sí trae á é ñ ¿ ¡ (ya se puede quitar de pendientes).
+- Probado: intro completa con capturas, avance (1.ª pulsación completa el texto), saltar con Esc, `once`, trigger de sala y reanudación del juego.
+### 2026-11-21 · Cámara pixel-perfect y parallax más estable (arregla el "shake")
+- Causa: con aspecto `expand` el ancho visible puede ser impar (en la ventana de prueba 745 px). La cámara seguía al jugador con el centro en un entero, así que la esquina de la vista caía en medios pixeles (suelo en `x.5`, jugador en `380.5`) y el redondeo de empates a pixel (`snap_2d_transforms_to_pixel`) era distinto por objeto: temblor de 1 px y fondo que "se recorre raro". En el límite de la sala la cámara se pegaba a un entero + 0.5 y el salto entre ambos modos se notaba.
+- `scripts/pixel_camera.gd` (`PixelCamera`, en `Player/Camera2D`): `top_level`, sigue al jugador con `follow_offset` (0,-20) y redondea para que la esquina superior izquierda de la vista siempre sea un pixel entero (también contra los límites, que son enteros). `World._enter_room` llama a `snap_now()` tras aplicar los límites. Medido: 0 cuadros con suelo en posición fraccionaria en A1, A2 y A3.
+- Parallax: `motion_scale` de las capas pasó de 0.05/0.12/0.3 a 1/16, 1/8 y 1/4 (potencias de 2) en `a1`, `a2`, `a3` y en `tools/sector_a_builder.gd`; con la esquina entera las capas avanzan en pasos regulares.
+- Nota: el `Camera2D` ya no hereda la posición del jugador (`top_level`); el desfase vertical se controla con `follow_offset`.
+### 2026-11-21 · Paso 1: checkpoints, muerte con penalización y guardado en disco
+- `scripts/save_game.gd` (`SaveGame`, estático): JSON en `user://save.json` (escribe a `.tmp` y renombra). `World.save_game()` / `World._apply_save()` guardan sala y checkpoint, monedas, esencias, `max_health`, enemigos vencidos, salas visitadas, bolsa perdida y `flags`.
+- `scripts/checkpoint.gd` + `scenes/checkpoint.tscn` (`Checkpoint`): es una **reliquia** (decisión: reliquia azul = Agua, el primer elemento; la amarilla/Aire queda decorativa). Apagada se ve gris; al activarla se enciende con brillo y chispas (`relic_texture`, `glow_color` configurables para otros elementos). E cerca: cura, lo marca como último y guarda ("Progreso guardado"). `checkpoint_id` único por sala. Colocados: A2 `altar` (440,275; sustituye a la `BlueReliquia_9` decorativa) y A3 `mirador` (920,213). Se coloca con los pies en el suelo; para uno nuevo, instanciar la escena en la sala.
+- Muerte: `Player.auto_respawn` (true en escenas de prueba, `World` lo pone en false). Al morir pierde 25 % de las monedas (`World.LOSS_FRACTION`); quedan en una bolsa (`scripts/lost_coins.gd`, `LostCoins`) donde murió, que se recoge caminando encima y no desaparece. Una muerte nueva con monedas reemplaza la bolsa vieja; sin monedas que perder, la vieja se queda. Fundido, reaparece en el último checkpoint (sin checkpoint: entrada de `start_room`), vida y oxígeno al máximo. Los enemigos vencidos siguen vencidos.
+- `World.start_mode` (`AUTO`/`NEW`/`CONTINUE`, estático): el menú de inicio lo fijará antes de cargar el mundo. Mientras no haya menú, `AUTO` continúa si hay guardado. Mayús+Retroceso (solo debug) borra el guardado y reinicia.
+- `World.flags` + `set_flag(key, valor)` / `get_flag(key, default)`: marcas de progreso guardadas en disco (para cutscenes vistas, tutorial, etc.). `World.show_toast(texto)` para avisos breves.
+- Bugs encontrados al probar: (1) la bolsa se recogía sola al reaparecer porque el motor aún tenía al jugador en el sitio de la muerte: la bolsa se activa 0.6 s después de nacer; (2) al cargar directo en A2 el jugador tocaba la salida izquierda con su posición vieja y saltaba a A1: `World._changing` bloquea las salidas hasta que el jugador está colocado.
+- Probado con game_eval: checkpoint guarda el JSON esperado, continuar carga sala/monedas/checkpoint, morir lejos deja 75 de 100 monedas y reaparece en el altar, la bolsa (25) aparece en el lugar y se recupera.
+- Pendiente: guardar poderes/elementos desbloqueados (cuando se reviertan los valores temporales), guardar arma actual, pantalla de muerte opcional, arte real del checkpoint, textos de `COINS_RECOVERED` en otros idiomas.
+### 2026-11-21 · Rediseño de A1/A2/A3 (salas tranquilas y compuestas a mano)
+- Pedido: menos plataformas/repetición, salas únicas y con detalle profesional.
+- `tools/sector_a_builder.gd`: nuevo sistema de **props autorales** (`props` en cada spec): `{f|tree+c, x, l (b/m/f), tint, flip, row, dy}`. Recorta cada sprite a su rect opaco y lo ancla por la base al suelo. Capas: `Props_b` (z -4, árboles lejanos teñidos), `Props_m` (z -1), `Props_f` (z 3, plantas pequeñas al frente). Árboles salen de `Trees TileSet.png` (filas willow_s/willow_l/round_m/round_l/pine_s/pine_l, 4 colores).
+- **A1 Claro de entrada**: sendero casi plano bajo sauces, cartel, cerco, tronco, farol y roca elemental al fondo; 2 islas pequeñas con plantas. Ratas + Gota.
+- **A2 Altar del bosque**: santuario central (2 reliquias, roca elemental vacía, faroles) entre coníferas rojas/moradas; 2 islas. Sátiro, Mandrágora, Avispa, Lobo.
+- **A3 La ladera**: 6 terrazas amplias de 3 tiles, sin plataformas, un árbol distinto por terraza y un mirador arriba.
+- Respaldo de las salas anteriores: `_old_rooms2/` (y `_old_rooms/`).
+- Ajuste posterior: decoración reducida a ~10 props por sala (un árbol protagonista + 1-2 hitos); el relleno de suelo ahora baja 10 filas bajo la sala para que el borde rocoso inferior no se vea.
+- Ajuste: se quitaron las plataformas flotantes de A1–A3 y la decoración se agrupó en rincones con sentido (entrada con cartel y cerco, arboleda, santuario de salida/altar); sin árboles de fondo, porque ya hay background.
 ### 2026-11-19 · A1 rehecha desde cero (prueba de estilo)
 - Problema visto en las salas viejas: cielo en degradado plano sin fondo en capas (el arte `art/Background/Forest/BG01.png` no se usaba), suelo como franja delgada sobre un vacío oscuro liso, terreno casi plano y decoración suelta.
 - `tools/sector_a_builder.gd`: nuevo spec `"bg": true` → `_build_background()` crea un `ParallaxBackground` (capas: nubes con desvanecido hacia abajo, colinas BG01 lejanas más claras y colinas BG01 cercanas; `motion_scale.y = 0`, repetición horizontal de 400 px).
@@ -239,12 +280,254 @@ Resumen de todo lo hecho hasta ahora (2026-11-18). Reescrita desde cero. Las ent
 ### Antes · Base
 - Movimiento, espada, vida/daño, HUD inicial, localización.
 
-## Rediseño de A1/A2/A3 (salas tranquilas y compuestas a mano)
-- Pedido: menos plataformas/repetición, salas únicas y con detalle profesional.
-- `tools/sector_a_builder.gd`: nuevo sistema de **props autorales** (`props` en cada spec): `{f|tree+c, x, l (b/m/f), tint, flip, row, dy}`. Recorta cada sprite a su rect opaco y lo ancla por la base al suelo. Capas: `Props_b` (z -4, árboles lejanos teñidos), `Props_m` (z -1), `Props_f` (z 3, plantas pequeñas al frente). Árboles salen de `Trees TileSet.png` (filas willow_s/willow_l/round_m/round_l/pine_s/pine_l, 4 colores).
-- **A1 Claro de entrada**: sendero casi plano bajo sauces, cartel, cerco, tronco, farol y roca elemental al fondo; 2 islas pequeñas con plantas. Ratas + Gota.
-- **A2 Altar del bosque**: santuario central (2 reliquias, roca elemental vacía, faroles) entre coníferas rojas/moradas; 2 islas. Sátiro, Mandrágora, Avispa, Lobo.
-- **A3 La ladera**: 6 terrazas amplias de 3 tiles, sin plataformas, un árbol distinto por terraza y un mirador arriba.
-- Respaldo de las salas anteriores: `_old_rooms2/` (y `_old_rooms/`).
-- Ajuste posterior: decoración reducida a ~10 props por sala (un árbol protagonista + 1-2 hitos); el relleno de suelo ahora baja 10 filas bajo la sala para que el borde rocoso inferior no se vea.
-- Ajuste: se quitaron las plataformas flotantes de A1–A3 y la decoración se agrupó en rincones con sentido (entrada con cartel y cerco, arboleda, santuario de salida/altar); sin árboles de fondo, porque ya hay background.
+## Menú principal (2026-11-21)
+- `scenes/main_menu.tscn` + `scripts/main_menu.gd` (`MainMenu`) es ahora la escena principal (F6 sigue corriendo `world.tscn`).
+- Fondo = `intro_01_reino.jpg` con zoom lento (shader de `CutscenePlayer`). Título ALCHIMIA, subtítulo y fila de botones: Continuar (solo si hay partida), Iniciar juego, Opciones (idioma, pantalla completa guardada en `user://settings.cfg`), Salir. Esc/cancelar vuelve atrás.
+- Iniciar juego (con confirmación si hay partida) lanza la intro desde el mismo fondo (`from_menu`, `start_zoom`) sin corte y luego carga el mundo con `World.start_mode = NEW` y `new_game_flags = {cutscene_intro: true}`.
+- `Localization` no estaba registrado como autoload: ahora sí.
+- Textos nuevos en texts.csv: TITLE_*, MENU_*.
+- Siguiente: menú de pausa.
+
+## Menú de pausa (2026-11-21)
+- `scripts/pause_menu.gd` (`PauseMenu`, CanvasLayer 60, process_mode ALWAYS), creado por `World._ready`. Esc / Start lo abre y cierra; pausa el árbol.
+- Opciones: Reanudar, Opciones (idioma, pantalla completa), Volver al título (fundido, sin guardar), Salir.
+- `World.can_pause()` lo bloquea durante cargas, transiciones, cutscenes y muerte.
+- Textos nuevos: PAUSE_TITLE, MENU_RESUME, MENU_TO_TITLE.
+- Siguiente: tutorial en A1/A2.
+
+## Tutorial: avisos con glifos de entrada (2026-11-21)
+- `scripts/input_glyphs.gd` (`InputGlyphs`): `format("Salta: {jump}")` cambia `{accion}` por la tecla o el botón real según el último dispositivo usado (teclado o mando; `World._input` lo sigue).
+- `scripts/tutorial_hint.gd` (`TutorialHint`, @tool Area2D): zona con `text_key` y `size`; mientras el jugador está dentro, `World.show_hint` pone el texto arriba (capa 30).
+- A1: Mover, Saltar, Espada, Arco (cambiar arma). A2: descansar en la reliquia (`interact`). Textos TUT_* en texts.csv.
+- Arreglado: `element_wheel` (Q, LB) y `weapon_swap` (Tab, RB) usaban índices de mando de Godot 3 (4 y 5); ahora 9 y 10.
+- Pendiente del tutorial: revertir valores temporales de `elemental_power.gd`, flechas limitadas con recarga.
+
+## Valores temporales revertidos (2026-11-21)
+- `elemental_power.gd`: `unlocked` empieza vacío y `water_jet`, `water_breathing`, `irrigation` en false. El jugador arranca sin elementos ni poderes.
+- Depuración: la tecla U (solo builds de debug) llama `debug_unlock_all()`: los 4 elementos y los poderes de agua.
+- Sin elementos no hay forma de desbloquearlos todavía: falta el Altar de la Chispa (Sector B) y el Gólem. Los poderes/elementos tampoco se guardan en disco aún.
+- Siguiente: flechas limitadas con recarga de energía.
+
+## Flechas limitadas (2026-11-21)
+- Diseño: la energía es solo para los elementos; las flechas son un recurso aparte. Empiezas con 10 (máximo 10, sube con mejoras de la futura tienda).
+- `Player`: `arrows`, `max_arrows`, `add_arrows()`, `ensure_min_arrows()` (mínimo `REST_ARROWS` = 5), `spend_coins(n)` (para la tienda), señales `arrows_changed` y `arrows_empty`. Sin flechas el arco no dispara y el contador parpadea en rojo. El Chorro de agua (poder del Agua en el slot del arco) no gasta flechas.
+- `Pickup.Kind.ARROW`: flechas sueltas; con `persistent` quedan fijas en la sala (A1 una pila cerca del aviso del arco, A2 dos). Los enemigos sueltan 2 flechas con 12% (`Enemy.ARROW_DROP_CHANCE`). Con el carcaj lleno no se recogen.
+- HUD: contador `n/máx` en el icono del arma, solo con el arco equipado.
+- Checkpoint y reaparecer rellenan hasta 5 flechas como mínimo. Se guardan `arrows` y `max_arrows` en disco.
+- Probado: disparar gasta, a 0 no dispara y emite `arrows_empty`, recoger suma. SIN probar: relleno/guardado en checkpoint (evité sobrescribir tu guardado real).
+- La tienda del castillo (flechas, pociones, mejoras con monedas) queda pendiente; ya existe `Player.spend_coins`.
+
+### Arreglo flechas recogibles (2026-11-21)
+- Las flechas fijas colocadas a mano caían bajo el mundo (una estaba sobre un hueco): ahora, con `persistent`, buscan el suelo bajo ellas con un rayo al nacer (espera 3 cuadros de física) y se asientan. Todo `Pickup` que cae por debajo de y=4000 se elimina.
+- Con el carcaj lleno la flecha ya no se imanta hacia el jugador (se quedaba pegada y sin poder recogerse): `_quiver_full()`.
+
+### Arte de flechas por elemento (2026-11-21)
+- Nuevos dibujos del usuario en `art/Player/Weapons/{normal,fire,water,earth,air}-arrow.png` (2730x1536, 4-6 MB cada uno). Se dejaron como originales y se generaron versiones de juego recortadas a su contenido y reducidas a 96 px de ancho en `art/Player/Weapons/arrows/{normal,water,earth,fire,air}.png`.
+- `Arrow`: usa la textura según `element` (sin elemento = normal), ya no se tiñe con color. `SPRITE_SCALE` 0.22 (~21 px). Colisión 12x4. La flecha recogible del suelo usa `normal.png`.
+- Probado con disparos reales: sin elemento -> normal, Agua -> water, Tierra -> earth, Fuego -> fire, Aire -> air; cada disparo gasta 1 flecha y 5 de energía si hay elemento.
+- Sugerencia: borrar o mover los originales gigantes fuera del proyecto si no se usan (hacen pesado el repo y se importan en vano).
+
+### Jugador "flotando" en pendientes (2026-11-21)
+- Causa: (1) el cuerpo era un rectángulo de 14 px: en una ladera de 45° se apoya en una esquina y el centro queda ~7 px sobre el suelo; (2) el dibujo estaba 3 px hacia delante del centro del cuerpo, así que al mirar cuesta abajo los pies quedaban aún más en el aire (medido: hasta 10 px; cuesta arriba, ~0).
+- Arreglo: cuerpo `ConvexPolygonShape2D` con la base achaflanada (4 px de ancho abajo); `Sprite` movido de x=8 a x=5 (pies centrados en el cuerpo); `SwordHitbox` 17 -> 14 y `bow_muzzle.x` 18 -> 15 para conservar la alineación con el dibujo; y `SLOPE_SINK` (3 px): en `_update_animation` el dibujo se hunde hasta 3 px según la inclinación del suelo.
+- Medido en una ladera de 45°: espacio entre pies y suelo de 3.5–10.5 px (cuesta abajo) a -2.5..3.5 px, simétrico en ambos sentidos. En plano no cambia nada.
+
+### Ajustes tras probar (2026-11-21)
+- `SLOPE_SINK` ya no depende solo de la inclinación: se mide con un rayo el suelo bajo los pies y el dibujo se hunde solo esa distancia (máx. 3 px). En llano y en el borde superior de una cuesta no se hunde (antes la capa/pies se metían bajo el pasto de `GrassFront`). Medido en A2: 2-3 px en la cuesta, 0 arriba.
+- Pilas de flechas (`persistent`): estáticas (sin gravedad ni imán, solo esperan a ser recogidas) y con filtro suave. Se ajustan al suelo con un rayo corto desde su posición; una estaba posada sobre un farol de piedra. Posiciones: A1 (580,352), A2 (300,272) y (900,272).
+
+### Drops con rebote y flotando (2026-11-22)
+- `Pickup`: al caer rebota hasta 3 veces (`MAX_BOUNCES`, cada rebote con la mitad de velocidad, `BOUNCE_FACTOR` 0.5) y al quedarse quieto sube a flotar 5 px sobre el suelo (`HOVER_HEIGHT`) con el vaivén suave de siempre. Las pilas fijas de las salas no cambian.
+
+### Carcaj en vez de flechas sueltas (2026-11-22)
+- Las flechas tiradas (pilas y drops) no se entendían como objeto. Ahora todo recogible de flechas usa un carcaj (`art/Collectibles/Quiver.png`, 26x32, pixel art propio) a escala 0.75, flotando como las monedas. Las pilas fijas conservan su posición pero ya no están "tiradas".
+- El arte es un primer borrador generado por código: si tienes uno mejor, reemplaza `Quiver.png`.
+
+### Carcaj: brillo y aviso de "lleno" (2026-11-22)
+- Los recogibles de flechas llevan un brillo dorado suave detrás (`Pickup._make_glow`, mezcla aditiva, pulsa) para que se note que son objetos.
+- Con el carcaj lleno, al tocar uno sale el aviso "Carcaj lleno" / "Quiver full" arriba (`ARROWS_FULL`, a lo más uno cada 3 s) y el carcaj se queda en el suelo.
+
+### Capa detrás del suelo (2026-11-22)
+- `Player.z_index = -1`: el jugador se dibuja detrás de las capas de suelo (`Ground` z 0, `GrassTips` 1, `GrassFront` 2) y delante de los props de fondo (z -1 o menos, por orden en el árbol). Así la parte que se hunde en una cuesta (capa, botas) queda tapada por el terreno en vez de pasar por encima.
+- Efecto secundario esperado: enemigos y objetos con z 0 se dibujan sobre el jugador si se solapan. SIN verificar a ojo todavía (la partida del editor estaba en uso); revisar cuestas, bordes y el checkpoint.
+- Si no gusta: volver a z_index 0 en `scenes/player.tscn` (y bajar `SLOPE_SINK`).
+- Verificado (2026-11-22): tras corregir el .tscn, `Player.z_index` = -1 en juego. Aviso: en archivos `.tscn` los comentarios van con `;`, no con `#`; un `#` hace que Godot ignore la propiedad siguiente en silencio (así se perdió el primer intento).
+
+## Prueba de sprites con IA: Claytor (experimento)
+- Hoja original: `art/Characters/Claytor/Claytor Sprite Sheet.png` (2730x1536, conservada).
+- Atlas procesado: `claytor_atlas.png` (celdas 144x56; idle 5, attack1-3 6, hurt 4, die 6) + `claytor_frames.tres` (SpriteFrames).
+- Preview en `scenes/test_level.tscn` (nodo `ClaytorPreview`, `scripts/claytor_preview.gd`, método `freeze(anim, frame)` para capturas).
+- Hallazgos: segmenta limpio, tamaño coherente con Erek (~34 px), efectos (bola de fuego, chispas) sobreviven; NO es rejilla de píxel real (se ve un poco más suave); no trae walk/jump; celdas anchas por los efectos.
+- Veredicto: viable para jefe/NPC estático con ataques; para algo con movimiento hay que generar walk/cast aparte.
+
+### Claytor: limpieza (22 nov)
+Se borró la hoja vieja y todo lo de la prueba anterior. Solo queda el ataque nuevo (fuego desde el suelo, 10 cuadros):
+- `art/Characters/Claytor/claytor_attack_source.png` (original de la IA, fondo verde), `claytor_attack_atlas.png` (10 celdas de 44x49, fondo quitado, escala 0.16), `claytor_frames.tres` (animación `attack2`, 10 fps).
+- Preview en bucle en `scenes/test_level.tscn` (`ClaytorPreview`, `scripts/claytor_preview.gd`, `freeze(frame)` para capturas).
+
+### Claytor: ataque v2 (22 nov)
+Ataque de fuego rehecho con la IA: 14 cuadros (antes 10), con intermedios del bastón subiendo y bajando. Se quita el fondo verde, cada cuadro se alinea por la cabeza (la IA no los centra igual y el cuerpo temblaba) y los tiempos por cuadro son distintos (carga larga, golpe corto, pico del fuego largo). Celda 42x42, 12 fps, anclaje en (19,40).
+
+## Guardado de poderes, elementos y arma (22 nov)
+- `World._build_save()` (separado de `save_game()` para poder probarlo sin escribir el archivo) ahora incluye: `weapon`, `elements` (desbloqueados), `element` (activo) y `powers` (`water_jet`, `water_breathing`, `irrigation`).
+- `World._apply_loadout(data)` los restaura al cargar y vuelve a emitir las señales para que el HUD se actualice. Los saves viejos sin esos campos cargan con espada y sin elementos.
+- Probado en el juego: ida y vuelta por JSON, save viejo y valores inválidos (se ignoran). No probado con el archivo real en disco ni con un reinicio completo.
+
+## Sector B: sala B1 y Altar de la Chispa (22 nov)
+- `rooms/b1.tscn` (80x24, generada con `SectorABuilder.build_only(tree, &"b1")`, que genera una sala sin tocar A1 a A3) y registrada en `World.ROOMS` y `EnemyZones.ROOMS` (sector B, presupuesto 1: una rata). A3 tiene ahora `ExitRight` hacia B1.
+- Contenido de B1 (nodos añadidos a mano al .tscn): `AltarChispa` (`scripts/spark_altar.gd`), `Checkpoint` `claro`, `Puzzle/Switch` + `Puzzle/Gate` (compuerta de ~97 px, no se salta) y un aviso `TUT_JET`.
+- Altar: con E da `water_jet`, desbloquea y selecciona el elemento Agua, pone la bandera `spark_altar` (se guarda) y guarda la partida. Textos nuevos: ALTAR_PROMPT, ALTAR_JET_GOT, TUT_JET.
+- Probado en el juego: altar (`_grant`, sin escribir el save), Chorro que abre la compuerta, ida y vuelta A3 <-> B1.
+- Arte provisional: Big Element Rock Not Filled + water_element.png (altar), polígonos (interruptor, compuerta). Falta: arte propio del altar, interruptor y compuerta; la compuerta abierta se queda flotando arriba (conviene que se desvanezca); el estado de la compuerta no se guarda.
+
+## Cambio de diseño: el Agua actúa a través del arma equipada (22 nov)
+Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento completo, con Respiración acuática y Riego, llega al vencer al Gólem), y el Chorro de agua **ya no es un disparo aparte**.
+- Con el elemento Agua activado (Q), el ataque del arma equipada es de agua: espada = golpe de agua (cuerpo a cuerpo); arco = flecha de agua. Con el elemento apagado todo es normal. Cuesta energía como antes.
+- `ElementalPower.try_weapon_element` no aplica el Agua si falta la chispa (`water_jet`); `use_power` (tecla K) no hace nada con Agua (queda para los otros elementos).
+- Código del disparo viejo (`water_jet.gd`, `Player._start_cast`) sigue en el proyecto pero ya no se usa; se puede borrar.
+- `scenes/water_switch.tscn`: el área de golpe del interruptor ahora es de 16x34 para que las flechas (salen a la altura del arco) le den.
+- Textos nuevos: ALTAR_JET_GOT y TUT_JET hablan de activar el Agua con {element_wheel} y golpear con la espada o una flecha.
+- Probado en el juego: espada de agua abre la compuerta, espada normal no; flecha de agua la abre (3 de 3 intentos en la última tanda; hubo una tanda previa que falló), flecha normal no; sin la chispa el Agua no se aplica; K con Agua no dispara ni gasta energía.
+
+## Mandrágora solo en plano + plataformas móviles
+- `enemy_mandrake.gd`: solo se entierra en suelo plano (3 puntos a ±10 px con diferencia ≤1 px). Al spawnear se acomoda al plano más cercano; si está lejos de un plano, pasa al estado RETURN y camina hasta uno antes de enterrarse. Ya no queda "flotando" en pendientes.
+- `scenes/moving_platform.tscn` + `scripts/moving_platform.gd`: plataforma móvil pintada con los tiles Small Grass del bosque. Los tiles no traen colisión, así que un AnimatableBody2D one-way (hijo) viaja con la capa. Parámetros: width_tiles, travel, speed, pause, start_phase. Verificado en test_level: el jugador viaja encima (posición relativa constante) y está en el suelo.
+
+## Compuerta con tiles
+- `gate.gd`: el pilar de relleno se sustituye por el terreno "Pilar" del tileset (columna de piedra con tope de pasto). Nuevo export `height_tiles` (alto en tiles de 16 px); la colisión se ajusta sola. B1 usa `height_tiles = 6` (sin escalar el nodo).
+
+## Capítulo 1 sin chispa (22 nov)
+- Decisión del creador: el Agua solo llega al derrotar al Gólem. Se quita el Altar de la Chispa de B1 (el script `spark_altar.gd` queda sin usar).
+- `water_switch.gd` tiene `needs_water` (false = palanca): responde a golpe normal vía `on_plain_hit` (player.gd y arrow.gd lo llaman). B1 usa la palanca; verificado en juego que un golpe de espada abre la compuerta.
+- Texto del tutorial nuevo `TUT_LEVER`. Plan de 22 salas + arena + 4 secretas en `docs/CAPITULO1_SALAS.md`.
+
+## Herramienta de arte IA: PixelLab (decisión 22 nov)
+- El creador usará **PixelLab** (pixellab.ai) para personajes, enemigos, animaciones y tilesets provisionales; luego él limpia. Se conecta al agente con su servidor MCP (`https://api.pixellab.ai/mcp`, cabecera `Authorization: Bearer <token>`), con el token de su cuenta; el token no se pasa por el chat.
+- Pendiente: que el creador cree la cuenta y conecte el MCP; después, prueba pequeña (un enemigo o tile) antes de usarlo en serio.
+
+## Capítulo 1: 18 salas generadas (22 nov)
+- `tools/chapter1_rooms.gd` (nuevo) con los specs de B2–E5; `SectorABuilder` ahora soporta `objects` (palancas, compuertas, plataformas móviles, checkpoints) y `build_chapter1`. Registradas en `World.ROOMS` y `EnemyZones.ROOMS` (presupuestos por sala). B1 ya tiene salida derecha → B2.
+- Todo es borrador para que el creador limpie. No regenerar una sala ya editada a mano.
+
+## Fondo vertical + cámara de vistazo (22 nov)
+- `room.gd` (`_fit_background`): el parallax ahora también es vertical (cada capa se mueve en Y a su velocidad horizontal) y el arte se desplaza para que el diseño original valga con la cámara abajo; al subir las capas bajan y el relleno bajo las colinas cubre toda la caída. Se aplica a TODAS las salas sin regenerarlas. Además `scroll_ignore_camera_zoom` para que el fondo no se descuadre con el zoom.
+- `scripts/camera_zone.gd` (nuevo, `CameraZone`): zona de vistazo. Al entrar el jugador la cámara se aleja (`zoom_level`, por defecto 0.5, exacto para pixel art) y opcionalmente encuadra un punto (`has_focus` + `focus`); al salir vuelve a 1.0 exacto. Úsala poco, solo donde haga falta informar.
+- `pixel_camera.gd`: zoom suave, encuadre a la zona y **enfoque de combate** (con un enemigo a menos de 150 px el encuadre se desplaza hasta 40 px hacia él, sin zoom ni temblor). `World` reinicia la vista al cambiar de sala.
+- Verificado en juego: zona de prueba en C1 (zoom 0.5 con fondo intacto, regreso a 1.0 exacto) y desplazamiento de 35 px junto a una rata. No añadí zonas reales a las salas todavía.
+
+## Cámara suave + fondo/terreno sin bordes (22 nov, noche)
+- Causa de "el fondo se corta y el terreno tiene un final": la ventana del creador es más alta que 16:9 (modo `expand`), así que la vista es mayor que 640x360 y la sala (384 px de alto) quedaba más baja que la pantalla; además el espejo del parallax (2 copias de 400 px) se quedaba corto en pantallas muy anchas.
+- `room.gd`: `_cover_below` pone tierra oscura (#211b26) bajo cada sala (tapa el borde inferior del terreno); `apply_camera_limits` deja el espacio sobrante SIEMPRE abajo (nunca se ve más allá del techo); `_fit_background` usa la altura real de la ventana, se recalcula al redimensionar y el espejo se amplía a 1600 px. Verificado en juego emulando 945x457.
+- `pixel_camera.gd` reescrita: seguimiento suave con deslizamiento (X 5, Y 3.5), adelanto hacia donde mira el jugador (36 px), zona muerta vertical (la cámara sigue el nivel del suelo, no los saltos), corre en el paso de física junto al jugador (sin temblor relativo) y mantiene la posición final redondeada al pixel. Valores ajustables en el Inspector de la cámara del jugador.
+
+## Mecánicas de puzzle nuevas + B2 grande (22 nov, noche)
+- `WaterSwitch` (palanca): `inverse_targets` (cierra al activarse), `auto_reset_time` (cuenta atrás), alterna salvo `one_shot`. Nuevos: `PressurePlate` (`latch_time`: sigue abierta unos segundos tras soltarla), `Rune` + `SequenceLock` (runas golpeables en un orden; el panel de la cerradura muestra los colores del orden y un error apaga todas). Escenas en `scenes/`. `Gate` admite `is_open` (empieza abierta).
+- Builder: `objects` acepta `script` (para `CameraZone`), y convierte `targets`, `inverse_targets`, `order` y `lock` de nombres a NodePath. Helpers en `tools/chapter1_rooms.gd`: `_lever2`, `_plate`, `_rune`, `_lock`, `_zone`.
+- **B2 Cruce del Claro rehecha como sala grande (144x54 tiles)**: 4 tramos con puzzles distintos (palanca que alterna, placa con tiempo, elevador + palanca con cuenta atrás, runas en secuencia), 3 enemigos, checkpoint y zona de vistazo en la meseta. Verificado por script: palanca alterna, orden erróneo reinicia, orden correcto abre, la placa mantiene 7 s y se cierra, la palanca temporizada se apaga. Vista de la zona con zoom 0.5 comprobada en pantalla.
+- Pendiente: caja empujable; el terreno del generador es una sola superficie por columna (sin cuevas ni techos), así que el relieve multinivel se logra con islas; para algo tipo la referencia de cuevas habría que añadir bloques de terreno sueltos.
+
+## Ajustes tras probar B2 (22 nov, noche)
+- **Zona de vistazo suave:** el zoom depende de cuánto te adentras en la zona (`feather` 120 px, con suavizado) además del suavizado en el tiempo; al cruzar el borde no hay salto. B2: zona 520x400.
+- **Compuertas más altas:** 8 tiles (128 px) en vez de 5–6; con salto de ~57 px más una pendiente de 16 px aún se podía rozar por encima. Parcheadas B1 y las salas generadas.
+- **El Agua solo con el Gólem:** `World._apply_loadout` quita Agua (chispa, respiración, riego y elemento) de cualquier partida guardada sin la marca `golem_defeated`. Esa marca la pondrá la cinemática del jefe. Así las partidas de pruebas con el altar ya no la traen.
+
+## 22 Nov 2026 (noche) — Intentos de arreglar el fondo REVERTIDOS
+- Se probaron: parallax cuantizado, zoom con muelle, interpolación de física, SubViewport con scroll sub-píxel y vista amplia con fundido. El usuario los rechazó (peor aspecto) y se revirtió todo a la cámara anterior (`pixel_camera.gd` con zoom por peso de zona, redondeo a píxel; `room.gd` con motion_scale (k,k); sin game_view/shader; sin physics_interpolation).
+- Pendiente: pedir al usuario una referencia concreta (video/juego) de cómo quiere que se vea el fondo y el zoom antes de volver a tocar la cámara.
+- Referencia del usuario: video "Insignia gameplay" (GogetaSuperx), min 5+. Fondo oscuro y de poco contraste, vista amplia, sin zoom animado visible.
+- Aplicado (22:50): `room.gd::_tone_layer` apaga las 3 capas del parallax (nubes 0.55 alfa, copa más oscura, árboles cercanos aún más). Reversible: quitar la llamada `_tone_layer(pl, k)` en `_fit_background`.
+- Pendiente (a decisión del usuario): quitar el zoom-out de CameraZone y subir la resolución base (p. ej. 768x432) para ver más escenario sin zoom.
+- Zoom-out de CameraZone APAGADO (`PixelCamera.ZONE_ZOOM_ENABLED := false`). La zona "Vistazo" de B2 queda inerte (no tiene `has_focus`). No se subió la resolución base: con ventana de 720 px de alto el escalado entero solo da 2x a 360 de alto; con 432 caería a 1x y todo se vería diminuto. Para ver más escenario hay que diseñar las salas/encuadres (zonas con focus) o usar monitor/ventana mayor.
+- Enemigos legibles (22:58): contorno claro de 1 px (`shaders/enemy_outline.gdshader`, color/alfa ajustables con `outline_color`) aplicado a todos los sprites de enemigos desde `enemy.gd` (`_outline_material()`). Para quitarlo: borrar la línea `_sprite.material = ...` en `enemy.gd`.
+- Contorno de enemigos REVERTIDO (al usuario no le gustó; shader borrado).
+- Barra de vida de enemigos (23:05): `scripts/enemy_health_bar.gd` (class EnemyHealthBar), creada en `enemy.gd::_build_body` como hijo "HealthBar" (no se voltea con el sprite). Rombo oscuro con borde claro y gema roja + barra roja con marcas por punto de vida (si max_health <= 8). Se muestra si el enemigo está herido o el jugador está a < 110 px (`NEAR_DIST`), con fundido; desaparece al morir. La vida mostrada baja suavemente. Ajustes: posición en `enemy.gd` (`-top - 13`), tamaño `BAR_W/BAR_H`.
+- Zoom de zona de nuevo ACTIVO pero como corte seco (23:10): `ZONE_ZOOM_ENABLED := true` en `pixel_camera.gd`; al entrar (peso > 0.45) pasa de golpe a `zoom_level` (0.5 en B2) y al salir (peso < 0.15) vuelve de golpe a 1.0, sin animación. Ajustar `ZONE_ENTER`/`ZONE_EXIT`. Para apagarlo: `ZONE_ZOOM_ENABLED := false`.
+- Zoom de zona estilo Insignia (23:25): el usuario rechazó el corte seco y mandó un video de referencia (zoom suave ~0.8 s, arranque y frenado graduales). Ahora: transición smoothstep de `ZOOM_TIME := 0.85` s, avanzada en `_process` (frecuencia de pantalla) y SIN redondear la cámara al píxel mientras dura el zoom (el redondeo con zoom fraccionario causaba el shake); al terminar vuelve al redondeo. Medido: 1.0→0.5 en ~0.7 s sin saltos, y de vuelta igual. Diferencia con el video: allá el fondo también escala con el zoom; aquí el fondo conserva su tamaño de pantalla.
+- Ajustes tras probar el zoom (23:35): `ZOOM_TIME` 0.85 -> 1.15 s (algo más lento). Las nubes (capa k<0.1) ahora se desvanecen también por ARRIBA (`room.gd::_cloud_material`, reemplaza el shader de cada sala): con zoom-out se veía el borde superior recto del arte.
+- Reliquias amarillas quitadas (23 Nov): se borró el decorado "Yellow Reliquia" de `rooms/a2.tscn` y `rooms/b1.tscn` y de las listas de `tools/sector_a_builder.gd`. Los checkpoints azules (Checkpoint, reliquia azul) se mantienen. La reliquia amarilla se reservará para una interacción futura (el sprite `art/Decorations/Yellow Reliquia.png` sigue en el proyecto).
+- Encuadre vertical (23 Nov): `follow_offset.y` -20 -> -30 en `pixel_camera.gd`; el jugador queda ~60% de la altura de pantalla (un poco por debajo del centro, más cielo/arriba visible). En salas donde la cámara topa con el límite inferior queda más abajo (hasta ~70%).
+- Aviso de cierre en puzles con cuenta atrás (23 Nov): `Gate.warn_close(duration)` hace temblar la compuerta abierta (±1 px y luego ±2 px, cada vez más rápido) los últimos `WARN_TIME := 1.4` s antes de cerrarse. Lo disparan `WaterSwitch` (palanca con `auto_reset_time`) y `PressurePlate` (con `latch_time`) sobre sus `targets`. Probado en B2 (PalancaT → PuertaC): empieza 1.4 s antes, termina en su sitio y cierra bien. Solo avisa si el tiempo total > 1.4 s.
+
+## 23 Nov 2026 — Capítulo 1: salas B3–E5 rehechas como salas grandes
+- B3–E5 (17 salas) regeneradas desde `tools/chapter1_rooms.gd` (80–128 tiles de ancho, relieve con islas/pendientes), con puzzles variados: palancas que alternan, con cuenta atrás, placas con tiempo, runas en secuencia (C4, D4), elevadores (B3, D2), compuertas encadenadas (C5), doble puerta placa+palanca (D3, E2). D5 = arena con 2 sátiros; E5 = antesala de la puerta del Gólem. B2 intacta (pendiente de revisión del usuario).
+- Persistencia: compuertas y palancas no temporizadas guardan su estado en `world.flags` (`gate:<sala>:<nombre>`, `lever:<sala>:<nombre>`); al volver a una sala siguen como se dejaron (evita quedar atrapado al retroceder). `Gate.set_open(value, persist)`; plate/timer no sobrescriben el estado recordado.
+- `Gate.closed_y`: posición cerrada explícita; arregla compuertas generadas abiertas que se cerraban en una y equivocada (B3, C5). Verificado por script.
+- Verificado: todas cargan y colocan al jugador en el suelo; lógica de B3, C4 y C5. NO jugadas a mano: la viabilidad de saltos se comprobó solo por geometría.
+
+## 23 Nov 2026 (noche) — Ronda "bosque que se oscurece" (B3–E5)
+- **Scripts nuevos** (`scripts/`): `tree_art.gd` (recorta árboles del atlas, brillos), `color_tree.gd` (árbol de color golpeable para `SequenceLock`; sustituye a las runas en C4 y D4), `fruit_tree.gd` (golpéalo y cae fruta que cura; recuerda lo tumbado en `world.flags`), `chest.gd` (cofre con animación de 5 frames; el botín sube desde dentro, tapado por `front_chest`; llaves "silver"/"gold" que se gastan; queda abierto), `element_rock.gd` (roca elemental: E deposita esencias azules, se llena con brillo/luz; abre sus `targets` solo cuando TODAS las rocas de esa puerta están llenas), `lamp.gd` (farol "post"/"hang" con luz y parpadeo), `scenery.gd` (cascada, charco/río animado, puente).
+- **Pickup**: nuevos `KEY` (0 plata = Diamond Key, 1 oro = Heart Key; contador en `world.flags["keys:silver|gold"]`) y `POTION` (0 cura 3 corazones, 1 poción máxima +1 corazón). Las esencias de enemigos son siempre azules (`CHAPTER_ESSENCE = 0`).
+- **Luz**: `Room.darkness` (0–1) pone un `CanvasModulate` azul-oscuro y `Player.set_lantern()` una linterna cálida; B3 0.18 → E5 0.70 (tabla `DEPTH` en `chapter1_rooms.gd`). Más árboles y más oscuros/violetas entre más profundo (`_trees(cols, depth)`). Lobos, sátiros y ratas ganan ojos brillantes en salas con darkness ≥ 0.25 (`Enemy._add_eyes`).
+- **Constructor**: objetos aceptan `snap` (busca columna plana) y `above` (filas sobre el suelo local). `_extras()` en `chapter1_rooms.gd` añade a cada sala faroles, carteles (Tall Sign), frutales, cofres, agua/cascadas/puente y "rutas altas" de islas (`_climb`).
+- **Progresión**: B4 = 3 rocas (2 esencias c/u) que abren `PuertaSantuario`; E2 = 3 rocas (3 c/u) abren `PuertaRocas`. Llaves: B3 (plata) → cofre de plata en C1 (da llave de oro) → cofre de oro en D3 (poción máxima). Más llave de plata en C3 alta → cofre de plata en E1.
+- Verificado en juego: cofre sin llave abre y suelta llave+esencias, manzano suelta fruta, roca se llena y la puerta espera a las 3, secuencia de árboles de D4. Sin probar a mano: saltos de las escaleras de islas, cofre con llave, llave de oro, ni la poción máxima en HUD.
+
+## 23 Nov 2026 (madrugada) — Ajustes tras revisar: luces, ojos y agua en el terreno
+- Ojos brillantes de enemigos QUITADOS (`_add_eyes` borrado de `enemy.gd`).
+- Luces más suaves: `TreeArt.soft_glow_texture` (caída suave) en faroles, linterna del jugador, rocas, árboles de color y cofres; menos energía y halo casi imperceptible.
+- Agua construida en el terreno: `SectorABuilder` acepta en el spec `basins` (poza excavada en suelo plano: x, w, depth=2) y `falls` (cueva con cascada en un muro vertical: wall = columna de la cima, w = ancho de la poza, size 0-2, top = filas bajo la cima donde empieza el techo). Excava celdas ANTES de pintar el terreno (el Terrain dibuja los bordes), recalcula la superficie y evita decorado en esas zonas. Agua animada = `Scenery` (pool/waterfall/bridge). Definidas en `WATER` de `tools/chapter1_rooms.gd`: pozas en C1, C4 (con puente), D4, E1, E3; cascadas en cuevas de muro en C2 y C3.
+- Cascada: remate de roca + cuerpo recortado a la caída, gotas y neblina; cae dentro de la cueva hasta la poza.
+
+## Ambiente nocturno, globos de interacción, río de fondo y cascada oscura
+- **Globos de interacción** (`scripts/prompt_bubble.gd`, `PromptBubble`): "!" = se puede interactuar; "?" = falta algo (cofre sin llave, roca sin esencias). Van en una capa propia, así la oscuridad de la sala no los apaga. Sustituyen a las etiquetas "E" de `chest.gd` y `element_rock.gd`.
+- **Mini inventario del HUD**: 3 ranuras (`hud.gd`, `_build_item_slots`/`_refresh_items`) que muestran llaves de plata y oro (vertical, con `xN` si hay varias). `World.set_flag` emite `flag_changed`. Reservadas para comida, pociones, etc.
+- **Brillos tipo "emission"**: farolas, rocas y árboles de color con halos más anchos y mucho más tenues (lamp halo 0.10, luz 0.4 / escala 2.4; roca 0.04–0.18; árbol de color 0.2).
+- **Noche azul-violeta**: `Room._apply_darkness` tiñe a (0.30, 0.30, 0.56); el parallax (que no recibe CanvasModulate) se oscurece en `_tone_layer`, las nubes viran a morado y el cielo (`Sky/Gradient`) se tiñe con `_tint_sky`.
+- **Río de fondo**: capa `BGWater` del parallax (`spec.river`, lista `RIVER_ROOMS` en `chapter1_rooms.gd`: b3, c2, c3, c4, d4, e3).
+- **Árboles gigantes** (prop `scale`, 1.55) y **adornos de fondo** (arbustos, troncos, rocas, plantas; capa "b") generados por `_trees`.
+- **Cascada con cueva oscura** (`Scenery.dark_px`, falls `{"dark": true, "nw": N}`): panel negro-azulado con niebla; nueva en B3 (muro x=26). Las de C2/C3 no se tocaron.
+- Salas B3–E5 reconstruidas con estos cambios (B2 sigue intacta).
+
+## Depuración: saltar entre salas
+- Solo builds de debug: `]` va a la sala siguiente y `[` a la anterior (orden de `World.ROOMS`, aparece en el spawn "default"). Sirve para revisar cada nivel sin recorrerlo. Otros atajos de debug: `C` intro, `U` desbloquea todo, Mayús+Retroceso borra guardado.
+
+## Terrains de Most Cave + decoración (TileSet `tiles/forest_tileset.tres`)
+- Investigación: el Terrain Set usa modo "Match Corners and Sides" (8 vecinos). Cada tile lleva sus bits (lados y esquinas) asignados a un terreno; un bit sin asignar = "no importa". Se configuran por script con `TileData.set_terrain_peering_bit`.
+- Unity viejo (`Alchimia Adventure (Official Chapter 1) (2019 )`): no usaba Rule Tiles sino tiles sueltos en una paleta y estos tilemaps: `Foreground` (collider + composite), `Bridge` (collider), `Wall (No Collider)` / `Structs` / `Wall To Be Alpha` (fondo sin collider), `Back Decorations` (orden 1) y `Front Decorations` (orden 2, árboles de `Trees TileSet`). Es la base de las capas nuevas.
+- Terrenos del set 0: 0 `Ground (Main Grass)` y 1 `Island (Small Grass)` (con colisión, sin cambios), 2 `Pilar`, y nuevos SIN colisión: 3 `Cave Back` (fondo, bloque 4..9 × 8..13), 4 `Cave Frame` (marco de roca, 8..15 × 2..7; relleno central 10..11 × 4..5), 5 `Cave Ceiling` (techos 6..11 y 12..15 × 0..1), 6 `Cave Platform` (3 plataformas de Most Cave: 4, 6 y 2 tiles de ancho, 2 filas de alto).
+- Fuentes de atlas: 0 Main Grass, 1 Small Grass, 2 Pilares, 3 Most Cave (216 tiles), 4 Trees TileSet (739 tiles de 16×16 para decorar pieza por pieza).
+- Cómo pintar: pestaña Terrains del panel TileSet → elige el terreno → pinta; bloques mínimos: Cave Back 2×2+, Frame 3×3+, Plataforma 2 de ancho × 2 de alto.
+- Backup previo: `tiles/forest_tileset.tres.bak_antes_terrains`.
+- Pendiente: capas del generador (quitar `GrassTips`/`GrassFront` y renombrar a Ground / Background / Decor), terrains finos para piezas sueltas (diamante, trozos de borde).
+
+## Patrones de suelo (TileSet → pestaña Patterns)
+- El Terrain de Godot solo mira a los 8 vecinos inmediatos, así que no puede saber "qué tan lejos del borde" está un tile. Por eso el bloque de Main Grass pintado con Terrain pierde el anillo interior de sombra del original (tiles (1..4,3..6) del borde interior) y queda plano.
+- Solución: 24 patrones guardados en el TileSet, que reproducen el bloque original con sus tiles intermedios: anchos 6, 8, 10, 12, 16, 20 × altos 6, 8, 10, 12. Anillo exterior de roca/pasto + anillo de sombra + núcleo oscuro aleatorio. Uso: pestaña **Patterns** del panel TileMap → elige el tamaño → pinta (un clic estampa el bloque).
+- El Terrain `Ground` sigue disponible para formas irregulares; los patrones son para bloques grandes con el acabado original.
+
+## Crash de Godot al abrir el proyecto (diagnóstico)
+- Godot 4.7.2 se cerraba ~4 s después de abrir (null deref durante carga de recursos) tras ampliar `tiles/forest_tileset.tres`.
+- Para aislar la causa, el TileSet se redujo: se quitaron los 24 `TileMapPattern` y la fuente 4 (Trees TileSet, 739 tiles). Se conservan Most Cave (fuente 3) y los Terrains 0–6.
+- Backups: `forest_tileset.tres.bak_antes_terrains` (original), `forest_tileset.tres.bak_con_patrones` (con patrones + Trees).
+- Si sigue fallando: restaurar el original y reañadir pieza por pieza (Most Cave → terrains → patrones → Trees).
+- Confirmado: con el TileSet reducido Godot abre bien. Culpable = patrones o fuente Trees TileSet. Siguiente prueba: candidato `forest_tileset.tres.cand_patrones` (patrones sin Trees).
+- Probando candidato con patrones sin Trees (copia del reducido: forest_tileset.tres.bak_reducido).
+- Candidato con patrones: Godot CIERRA al abrir. Revertido al reducido. Culpable = patrones (TileMapPattern).
+- Auditoría de terrains (TileSet reducido): Main Grass 36/66 tiles con bits; Small Grass 20/40 con bits (32 con terrain_set); Pilares 6/6; Most Cave 108/216 (el resto son tiles sueltos/decoración).
+- Sospecha del crash: en los TileMapPattern generados, el 3er valor de cada celda trae la palabra alta 0xFFFF (alternative_tile=65535); Godot lo lee mal. No verificado.
+- Small Grass (terrain 1 Island): filas 3 y 4 (cols 0–5) ahora son "medio" (top+bottom) y la fila 5 es el "fondo" (solo top), igual que cols 6–7. Islas con mínimo 3 de alto. Backup: forest_tileset.tres.bak_antes_bits.
+- Main Grass: 12 tiles del borde interior (1..4, 3..6) tienen probability 0.0 → el terrain nunca los pone (por eso al pintar falta el degradado del interior). Sin patrones, solo se puede igualar subiéndoles probability (no es exacto).
+- tools/_preview/ contiene capturas temporales ampliadas de los sheets (se pueden borrar).
+- Eliminadas las capas GrassTips, GrassFront y GrassTipsBack de las 22 salas (backup en rooms/_bak_grass/, con .gdignore). El generador ya no las guarda; forest_ground.gd solo hace el sombreado interior. Los Terrains del TileSet NO se tocaron.
+- TileSet: borrados TODOS los terrains (Terrain Set 0), bits y probabilities. Tiles/colisiones intactos. Backup con terrains: forest_tileset.tres.bak_con_terrains.
+## Capas de tiles renombradas (todas las salas)
+- ForegroundTile = antes Ground + Platforms (suelo con colisión donde pisa el jugador; las plataformas ya no van delante del jugador).
+- BackgroundTile (z -3) = antes BackWall + DecorBack + TileBack + GroundBack + PlatformsBack. Para fondo/cascadas/decoración. Con colisión activada: solo chocan los tiles que tengan polígono de colisión en el TileSet (así "solo algunos" se pueden pisar). En A2/A3 la colisión está desactivada y se mantienen los salientes de una vía (BackLedges); conservan el tinte oscuro.
+- FrontgroundTile (z 3, sin colisión) = antes DecorFront. Dibujos delante del jugador.
+- Backups: rooms/_bak_capas/ (con .gdignore). tools/sector_a_builder.gd queda como LEGADO (ya no hay terrains).
+- A1: el .tscn guardado desde Godot ya no traía TileBack; copia con él en rooms/_bak_grass/a1.tscn.
+- gate.gd: columna de pilares ahora con set_cell explícito (fuente 2) en vez de terrain.
+- Cofres: z_index -2 en chest.gd para que el jugador se dibuje delante. Cofres en b3 (ArcaPlata, ArcaAlta), b4, c1, c3, d1, d3, e1, e4.
+## Controles: teclado / mando, prompts y reasignación
+- Íconos de `art/Commands`: keyboard_dark + keyboard_arrows (teclado) y playstation_buttons (DualShock, botones grises). Mandos Xbox/Switch: de momento solo texto (A/B/X/Y); hay sheets xbox/switch en la carpeta para agregarlos después.
+- `scripts/input_glyphs.gd` (@tool, estático): dispositivo activo, recortes de las hojas, `action_glyph()`, `action_text()`, `fill_rich()` (texto con íconos en RichTextLabel).
+- `scripts/input_manager.gd` (autoload `InputManager`): detecta teclado vs mando por la última entrada (al abrir, mando si hay uno conectado), señal `device_changed`; añade la cruceta al movimiento; reasigna con `set_key` / `set_button` (cambia la tecla principal, intercambia si hay conflicto) y guarda en `user://controls.cfg`; `reset_all()`.
+- `scripts/controls_panel.gd`: sección "Controles" (Opciones → Controles, en título y pausa). Clic en una acción → pulsa tecla/botón (Esc cancela). Cambia entre editar Teclado y Mando.
+- Interacción: el globo "!" de cofres y rocas muestra al lado la tecla/botón de `interact` (E / Triángulo). Los avisos del tutorial (world.gd) ahora son RichTextLabel con íconos.
+
+## Resumen de la sesión (commit)
+- TileSet: terrains y patrones eliminados (los patrones causaban el crash al abrir Godot); quedan 4 fuentes (Main Grass, Small Grass, Pilares, Most Cave) con colisiones intactas.
+- Capas de tiles: ForegroundTile / BackgroundTile / FrontgroundTile en las 22 salas; GrassTips/GrassFront eliminadas. Generador `sector_a_builder.gd` marcado como legado.
+- Agua detrás del suelo: Z Index -6 en el nodo del agua. Cofres con z -2 (el jugador se dibuja delante).
+- Controles: autoload InputManager, íconos de teclado/DualShock, prompts de interacción con ícono, menú Controles con reasignación (ver sección anterior).
+- Pendiente: íconos Xbox/Switch, probar con DualShock físico, colisión en tiles de fondo elegidos (Most Cave), probabilidad/degradado del interior de Main Grass, plataformas ya no delante del jugador (revisar).

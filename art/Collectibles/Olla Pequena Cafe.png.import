@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dct33ysnuh7y3"
-path="res://.godot/imported/Olla Pequena Cafe.png-10a7298366cbe101fb863c1ee8162626.ctex"
+path="res://.godot/imported/Olla Pequena Cafe.png-d1bb153f29244a98be4fc40943afba59.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://art/Collectibles/Olla Pequena Cafe.png"
-dest_files=["res://.godot/imported/Olla Pequena Cafe.png-10a7298366cbe101fb863c1ee8162626.ctex"]
+dest_files=["res://.godot/imported/Olla Pequena Cafe.png-d1bb153f29244a98be4fc40943afba59.ctex"]
 
 [params]
 

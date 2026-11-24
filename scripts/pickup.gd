@@ -5,7 +5,9 @@ extends CharacterBody2D
 ## (monedas y esencias). Desaparece solo tras un rato (parpadea antes).
 ## Se crea con Pickup.spawn(...) o Pickup.roll_loot(...).
 
-enum Kind { COIN, HEART, ESSENCE }
+## Esencia que sueltan los enemigos en el capítulo actual (0 = agua/azul, Capítulo 1).
+const CHAPTER_ESSENCE := 0
+enum Kind { COIN, HEART, ESSENCE, ARROW, KEY, POTION }
 
 const COIN_TEXTURES := {
 	1: "res://art/Collectibles/Bronze Coin.png",
@@ -24,6 +26,12 @@ const ESSENCE_TEXTURES := [
 	"res://art/Collectibles/Essence/Yellow Essence.png",
 ]
 
+## Carcaj con flechas (26x32 px): se ve claro a qué objeto es.
+const ARROW_TEXTURE := "res://art/Collectibles/Quiver.png"
+## Rebotes al caer, restitución de cada uno y altura a la que flota al quedarse quieto (px).
+const MAX_BOUNCES := 3
+const BOUNCE_FACTOR := 0.5
+const HOVER_HEIGHT := 5.0
 const GRAVITY := 700.0
 const LIFETIME := 14.0
 const BLINK_TIME := 3.0
@@ -32,13 +40,18 @@ const MAGNET_SPEED := 170.0
 ## Tamaño en el mundo respecto al dibujo original (los iconos son grandes para el HUD).
 const WORLD_SCALE := 0.6
 
-var kind: int = Kind.COIN
+@export var kind: int = Kind.COIN
 ## Moneda: valor (1, 5, 10). Comida: medios corazones. Esencia: índice del elemento (0-3).
-var value: int = 1
+@export var value: int = 1
+## Fijo en la sala (no desaparece solo): para flechas colocadas a mano.
+@export var persistent := false
 
 var _age := 0.0
-var _bounced := false
+var _bounces := 0
 var _collected := false
+var _hover := 0.0
+var _glow: Sprite2D
+static var _last_full_msg := -10.0
 var _sprite: Sprite2D
 var _grab: Area2D
 
@@ -71,7 +84,7 @@ static func roll_loot(parent: Node, pos: Vector2, chance: float, w_coin: float, 
 		elif r < w_coin + w_heart:
 			spawn(parent, pos, Kind.HEART, 2 if randf() < 0.5 else 1)
 		else:
-			spawn(parent, pos, Kind.ESSENCE, randi_range(0, 3))
+			spawn(parent, pos, Kind.ESSENCE, CHAPTER_ESSENCE)
 	return true
 
 
@@ -87,12 +100,17 @@ func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.texture = load(_texture_path())
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_sprite.scale = Vector2.ONE * WORLD_SCALE
-	var h := _sprite.texture.get_height() * WORLD_SCALE
+	var sc := 0.75 if kind == Kind.ARROW else (0.8 if kind == Kind.KEY or kind == Kind.POTION else WORLD_SCALE)
+	_sprite.scale = Vector2.ONE * sc
+	var h := _sprite.texture.get_height() * sc
 	_sprite.position = Vector2(0, -h / 2.0 - 2.0)
 	_sprite.z_index = 3
 	add_child(_sprite)
 
+	if kind == Kind.ARROW or kind == Kind.KEY or kind == Kind.POTION:
+		_make_glow()
+	if persistent:
+		_snap_to_ground()
 	_grab = Area2D.new()
 	_grab.collision_layer = 0
 	_grab.collision_mask = 2
@@ -110,6 +128,12 @@ func _texture_path() -> String:
 			return FOOD_TEXTURES.get(value, FOOD_TEXTURES[1])
 		Kind.ESSENCE:
 			return ESSENCE_TEXTURES[clampi(value, 0, 3)]
+		Kind.ARROW:
+			return ARROW_TEXTURE
+		Kind.KEY:
+			return "res://art/Collectibles/Keys/Heart Key.png" if value == 1 else "res://art/Collectibles/Keys/Diamond Key.png"
+		Kind.POTION:
+			return "res://art/Collectibles/Max Health Poision.png" if value == 1 else "res://art/Collectibles/Health Poision.png"
 	return COIN_TEXTURES.get(value, COIN_TEXTURES[1])
 
 
@@ -117,15 +141,21 @@ func _physics_process(delta: float) -> void:
 	if _collected:
 		return
 	_age += delta
-	if _age >= LIFETIME:
+	if persistent:
+		_persistent_tick()
+		return
+	if global_position.y > 4000.0:
+		queue_free()  # cayó fuera del mundo
+		return
+	if _age >= LIFETIME and not persistent:
 		queue_free()
 		return
-	if _age > LIFETIME - BLINK_TIME:
+	if _age > LIFETIME - BLINK_TIME and not persistent:
 		_sprite.visible = int(_age * 12.0) % 2 == 0
 
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	var magnet := false
-	if player and kind != Kind.HEART and _age > 0.35:
+	if player and kind != Kind.HEART and _age > 0.35 and not _quiver_full(player):
 		var to := player.global_position + Vector2(0, -12) - global_position
 		if to.length() < MAGNET_RANGE:
 			magnet = true
@@ -134,18 +164,92 @@ func _physics_process(delta: float) -> void:
 		velocity.y += GRAVITY * delta
 		velocity.x = move_toward(velocity.x, 0.0, 60.0 * delta)
 	var was_air := not is_on_floor()
+	var fall_speed := velocity.y
 	move_and_slide()
-	if not magnet and is_on_floor() and was_air and not _bounced:
-		_bounced = true
-		velocity.y = -70.0  # un rebotito
-	# Flota suavemente cuando está quieto.
-	if is_on_floor():
-		_sprite.offset.y = sin(_age * 4.0) * 1.2
+	# Rebota al caer (cada rebote más bajo) y luego queda flotando un poco sobre el suelo.
+	if not magnet and is_on_floor() and was_air and _bounces < MAX_BOUNCES and fall_speed > 50.0:
+		_bounces += 1
+		velocity.y = -fall_speed * BOUNCE_FACTOR
+	if is_on_floor() and _bounces >= MAX_BOUNCES or (is_on_floor() and fall_speed <= 50.0):
+		_hover = move_toward(_hover, HOVER_HEIGHT, 30.0 * delta)
+		_sprite.offset.y = -_hover + sin(_age * 4.0) * 1.2
+	_sync_glow()
 
 	if _age > 0.25:
 		for body in _grab.get_overlapping_bodies():
 			if body.is_in_group("player") and _try_collect(body):
 				return
+
+
+## Las pilas colocadas a mano no se mueven (ni caen ni se imantan): solo esperan a que las recojas.
+func _persistent_tick() -> void:
+	# Flota sobre el suelo con un vaivén suave, como los demás recogibles.
+	_hover = move_toward(_hover, HOVER_HEIGHT, 30.0 * get_physics_process_delta_time())
+	_sprite.offset.y = -_hover + sin(_age * 4.0) * 1.2
+	_sync_glow()
+	if _age < 0.25 or _grab == null:
+		return
+	for body in _grab.get_overlapping_bodies():
+		if body.is_in_group("player") and _try_collect(body):
+			return
+
+
+## Con el carcaj lleno la flecha no se imanta (si no, se quedaría pegada al jugador).
+func _quiver_full(player: Node) -> bool:
+	return kind == Kind.ARROW and player.arrows >= player.max_arrows
+
+
+## Las colocadas a mano buscan el suelo bajo ellas (por si el diseño de la sala cambió).
+## Brillo suave dorado detrás del carcaj, para que se note que es un objeto recogible.
+func _make_glow() -> void:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1.0, 0.85, 0.45, 0.9))
+	gradient.set_color(1, Color(1.0, 0.85, 0.45, 0.0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = gradient
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 32
+	tex.height = 32
+	_glow = Sprite2D.new()
+	_glow.texture = tex
+	_glow.scale = Vector2.ONE * 1.6
+	_glow.z_index = 2
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glow.material = mat
+	add_child(_glow)
+	var tw := create_tween().set_loops()
+	tw.tween_property(_glow, "modulate:a", 0.45, 0.9).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_glow, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
+
+
+func _sync_glow() -> void:
+	if _glow:
+		_glow.position = _sprite.position + _sprite.offset
+
+
+func _snap_to_ground() -> void:
+	for i in 3:  # el suelo de la sala tarda unos cuadros en registrarse en la física
+		await get_tree().physics_frame
+	var query := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -6), global_position + Vector2(0, 24), 1)
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	if hit:
+		global_position = hit.position
+	else:
+		push_warning("Pickup '%s': no hay suelo bajo su posición." % name)
+
+
+## Aviso arriba de la pantalla cuando el carcaj está lleno (como máximo uno cada 3 s).
+func _notify_full() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_full_msg < 3.0:
+		return
+	_last_full_msg = now
+	var world := get_tree().get_first_node_in_group("world")
+	if world and world.has_method("show_toast"):
+		world.show_toast(tr("ARROWS_FULL"))
 
 
 func _try_collect(player: Node) -> bool:
@@ -154,10 +258,30 @@ func _try_collect(player: Node) -> bool:
 			player.add_coins(value)
 		Kind.ESSENCE:
 			player.add_essence(value)
+		Kind.ARROW:
+			if not player.add_arrows(value):
+				_notify_full()
+				return false  # carcaj lleno: se queda en el suelo
 		Kind.HEART:
 			if player.health >= player.max_health:
 				return false  # con la vida llena se queda en el suelo por si la necesitas
 			player.heal(value)
+		Kind.KEY:
+			var w := get_tree().get_first_node_in_group("world")
+			var k := "keys:gold" if value == 1 else "keys:silver"
+			if w != null:
+				w.set_flag(k, int(w.get_flag(k, 0)) + 1)
+				if w.has_method("show_toast"):
+					w.show_toast("Llave de oro" if value == 1 else "Llave de plata")
+		Kind.POTION:
+			if value == 1:
+				player.max_health += 2
+				player.health = player.max_health
+				player.health_changed.emit(player.health, player.max_health)
+			else:
+				if player.health >= player.max_health:
+					return false
+				player.heal(6)
 	_collected = true
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_sprite, "position:y", _sprite.position.y - 10.0, 0.18)

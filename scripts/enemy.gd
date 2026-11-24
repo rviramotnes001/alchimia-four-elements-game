@@ -44,6 +44,8 @@ signal died
 ## Probabilidad de soltar algo al morir (0 a 1) y cuántos objetos (mín, máx).
 @export_range(0.0, 1.0, 0.05) var drop_chance: float = 0.5
 @export var drop_count := Vector2i(1, 2)
+## Probabilidad extra de soltar 2 flechas.
+const ARROW_DROP_CHANCE := 0.12
 ## Pesos para repartir entre monedas, comida (recupera vida) y esencias.
 @export var drop_weight_coin: float = 6.0
 @export var drop_weight_food: float = 2.0
@@ -124,6 +126,18 @@ func _build_body() -> void:
 			Vector2(half.x, 0), Vector2(-half.x, 0)])
 		visual = poly
 	add_child(visual)
+
+	# Barra de vida flotante (no se voltea con el sprite).
+	var bar := EnemyHealthBar.new()
+	bar.name = "HealthBar"
+	var top := body_size.y
+	if _sprite != null:
+		var t := _sprite.sprite_frames.get_frame_texture(_sprite.sprite_frames.get_animation_names()[0], 0)
+		if t != null:
+			top = maxf(top, float(t.get_height()) - _sprite_anchor().y)
+	bar.position = Vector2(0, -top - 13.0)
+	add_child(bar)
+	bar.setup(self)
 
 	hurtbox = Area2D.new()
 	hurtbox.name = "Hurtbox"
@@ -395,6 +409,8 @@ func _spawn_loot(parent: Node, pos: Vector2) -> void:
 		return
 	Pickup.roll_loot(parent, pos, drop_chance, drop_weight_coin, drop_weight_food,
 		drop_weight_essence, drop_count)
+	if randf() < ARROW_DROP_CHANCE:
+		Pickup.spawn(parent, pos, Pickup.Kind.ARROW, 2)
 
 
 func dx_to_player() -> float:
@@ -475,3 +491,5 @@ static func new_frames() -> SpriteFrames:
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
 	return sf
+
+

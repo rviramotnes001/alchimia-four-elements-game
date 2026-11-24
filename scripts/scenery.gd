@@ -1,0 +1,228 @@
+@tool
+class_name Scenery
+extends Node2D
+## Decorado de agua construido en el terreno. Lo coloca SectorABuilder (basins / falls) o una sala a mano.
+##  - "pool": agua animada que se apoya en el fondo de una poza excavada (origen = esquina izquierda del fondo;
+##    sube `depth_px`). width_tiles = ancho en tiles.
+##  - "waterfall": cascada con su remate de roca (origen = centro, techo de la cueva); cae `length_px`.
+##    fall_size 0/1/2 = estrecha / media / ancha.
+##  - "bridge": puente de madera (width_tiles múltiplo de 6) con piso de una sola vía.
+
+@export_enum("waterfall", "pool", "bridge") var kind: String = "pool":
+	set(v):
+		kind = v
+		_rebuild()
+@export var width_tiles: int = 6:
+	set(v):
+		width_tiles = v
+		_rebuild()
+@export var length_px: float = 96.0:
+	set(v):
+		length_px = v
+		_rebuild()
+@export_range(0, 2) var fall_size: int = 1:
+	set(v):
+		fall_size = v
+		_rebuild()
+## Cueva oscura tras la cascada: tamaño (ancho, alto) en px del vacío; (0,0) = sin cueva oscura.
+@export var dark_px := Vector2.ZERO:
+	set(v):
+		dark_px = v
+		_rebuild()
+@export var depth_px: int = 24:
+	set(v):
+		depth_px = v
+		_rebuild()
+
+const FALL_COLS := [Vector2(0, 29), Vector2(43, 47), Vector2(95, 64)]
+const LIP_H := 30
+
+
+## Reconstruye el decorado al cambiar una propiedad (así se edita en vivo en el editor, sin darle Play).
+func _rebuild() -> void:
+	if not is_node_ready():
+		return
+	for c in get_children():
+		c.free()
+	_ready()
+
+
+func _ready() -> void:
+	match kind:
+		"waterfall":
+			_waterfall()
+		"pool":
+			_pool()
+		"bridge":
+			_bridge()
+
+
+func _waterfall() -> void:
+	var tex := load("res://art/Decorations/Cascadas.png") as Texture2D
+	var c: Vector2 = FALL_COLS[fall_size]
+	var w := c.y
+	if dark_px != Vector2.ZERO:
+		_dark_cave()
+	# Cuerpo del agua (se recorta por abajo si la caída es corta, se estira si es larga).
+	var body_h := maxf(length_px - LIP_H + 4.0, 8.0)
+	var body := Sprite2D.new()
+	var at := AtlasTexture.new()
+	at.atlas = tex
+	var src_h := minf(body_h, 130.0)
+	at.region = Rect2(c.x, LIP_H, w, src_h)
+	body.texture = at
+	body.centered = false
+	body.position = Vector2(-w * 0.5, LIP_H - 4.0)
+	body.scale.y = body_h / src_h
+	body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	body.z_index = 3
+	add_child(body)
+	# Remate de roca con el agua que sale de abajo.
+	var lip := Sprite2D.new()
+	var lat := AtlasTexture.new()
+	lat.atlas = tex
+	lat.region = Rect2(c.x, 0, w, LIP_H)
+	lip.texture = lat
+	lip.centered = false
+	lip.position = Vector2(-w * 0.5, -2)
+	lip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	lip.z_index = 4
+	add_child(lip)
+	# Brillo del agua: el cuerpo respira un poco y corren gotas finas.
+	var tw := create_tween().set_loops()
+	tw.tween_property(body, "modulate:a", 0.86, 0.9).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(body, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
+	var drops := CPUParticles2D.new()
+	drops.position = Vector2(0, LIP_H)
+	drops.amount = 16
+	drops.lifetime = 0.9
+	drops.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	drops.emission_rect_extents = Vector2(w * 0.4, 1)
+	drops.direction = Vector2(0, 1)
+	drops.spread = 3.0
+	drops.gravity = Vector2(0, 60)
+	drops.initial_velocity_min = 40.0
+	drops.initial_velocity_max = 70.0
+	drops.scale_amount_min = 0.8
+	drops.scale_amount_max = 1.2
+	drops.color = Color(0.9, 1.0, 1.0, 0.45)
+	drops.z_index = 4
+	add_child(drops)
+	# Neblina de la caída.
+	var mist := CPUParticles2D.new()
+	mist.position = Vector2(0, length_px)
+	mist.amount = 14
+	mist.lifetime = 1.4
+	mist.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	mist.emission_rect_extents = Vector2(w * 0.4, 2)
+	mist.direction = Vector2(0, -1)
+	mist.spread = 40.0
+	mist.gravity = Vector2(0, -8)
+	mist.initial_velocity_min = 6.0
+	mist.initial_velocity_max = 16.0
+	mist.scale_amount_min = 1.5
+	mist.scale_amount_max = 3.0
+	mist.color = Color(0.85, 1.0, 1.0, 0.3)
+	mist.z_index = 4
+	add_child(mist)
+
+
+func _pool() -> void:
+	var w0 := load("res://art/Decorations/Water Anim/Water0.png") as Texture2D
+	var w1 := load("res://art/Decorations/Water Anim/Water1.png") as Texture2D
+	var frames := SpriteFrames.new()
+	frames.add_animation("flow")
+	frames.set_animation_speed("flow", 2.2)
+	for tex in [w0, w1]:
+		var at := AtlasTexture.new()
+		at.atlas = tex
+		at.region = Rect2(0, 0, 32, depth_px)
+		frames.add_frame("flow", at)
+	var n := ceili(width_tiles * 16.0 / 32.0)
+	for i in n:
+		var s := AnimatedSprite2D.new()
+		s.sprite_frames = frames
+		s.centered = false
+		s.position = Vector2(i * 32.0, -depth_px)
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		s.z_index = 3
+		s.modulate = Color(1, 1, 1, 0.86)
+		s.play("flow")
+		s.frame = i % 2
+		add_child(s)
+
+
+func _bridge() -> void:
+	var tex := load("res://art/Decorations/Bridge.png") as Texture2D
+	var n := maxi(1, width_tiles / 6)
+	for i in n:
+		var s := Sprite2D.new()
+		s.texture = tex
+		s.centered = false
+		s.position = Vector2(i * 96.0, -32)
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		s.z_index = 5
+		add_child(s)
+	var body := StaticBody2D.new()
+	var cs := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(n * 96.0, 4)
+	cs.shape = rect
+	cs.one_way_collision = true
+	cs.position = Vector2(n * 48.0, 2)
+	body.add_child(cs)
+	add_child(body)
+
+
+## Interior de la cueva con el tile "CAVE BACK" de Most Cave.png (el fondo de roca oscura del tileset), repetido, y una
+## viñeta suave encima para dar profundidad. Así la cueva usa el mismo arte que el terreno.
+const CAVE_SHEET := "res://art/Tiles/Forest/Most Cave.png"
+static var _cave_back: ImageTexture = null
+
+
+static func cave_back_texture() -> ImageTexture:
+	if _cave_back == null:
+		var img := (load(CAVE_SHEET) as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		_cave_back = ImageTexture.create_from_image(img.get_region(Rect2i(68, 134, 84, 82)))
+	return _cave_back
+
+
+func _dark_cave() -> void:
+	var back := Sprite2D.new()
+	back.texture = cave_back_texture()
+	back.centered = false
+	back.region_enabled = true
+	back.region_rect = Rect2(0, 0, dark_px.x, dark_px.y)
+	back.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	back.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	back.position = Vector2(-dark_px.x * 0.5, 0)
+	back.z_index = 2
+	add_child(back)
+	# Viñeta: más oscuro hacia dentro de la roca y arriba.
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 1.0])
+	g.colors = PackedColorArray([Color(0.02, 0.02, 0.06, 0.05), Color(0.02, 0.02, 0.06, 0.6)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2(0, 0.5)
+	gt.fill_to = Vector2(1, 0.5)
+	gt.width = 64
+	gt.height = 64
+	var shade := Sprite2D.new()
+	shade.texture = gt
+	shade.centered = false
+	shade.position = back.position
+	shade.scale = Vector2(dark_px.x / 64.0, dark_px.y / 64.0)
+	shade.z_index = 2
+	add_child(shade)
+	# Niebla azulada subiendo desde la poza.
+	var mist := Sprite2D.new()
+	mist.texture = TreeArt.soft_glow_texture(64)
+	mist.position = Vector2(0, dark_px.y - 6.0)
+	mist.scale = Vector2(dark_px.x / 40.0, 1.2)
+	mist.modulate = Color(0.35, 0.55, 0.95, 0.10)
+	mist.material = TreeArt.additive()
+	mist.z_index = 2
+	add_child(mist)

@@ -31,11 +31,12 @@ signal power_failed
 @export var weapon_cost_arrow: float = 5.0
 
 @export_group("Poderes de Agua")
-## TEMPORAL para pruebas. En el juego: el Chorro se obtiene en el Altar de la Chispa;
-## Respiración acuática y Riego, al vencer al Gólem.
-@export var water_jet: bool = true
-@export var water_breathing: bool = true
-@export var irrigation: bool = true
+## El Chorro se obtiene en el Altar de la Chispa; Respiración acuática y Riego, al vencer al Gólem.
+## `water_jet` = la chispa de Agua: con ella, el ataque del arma equipada (espada o flecha) usa agua.
+## Depuración: la tecla U los desbloquea todos (y los 4 elementos).
+@export var water_jet: bool = false
+@export var water_breathing: bool = false
+@export var irrigation: bool = false
 @export var jet_cost: float = 25.0
 @export var irrigation_cost: float = 20.0
 
@@ -45,10 +46,8 @@ signal power_failed
 @export var stick_deadzone: float = 0.5
 
 @export_group("Elementos")
-## TEMPORAL para pruebas: luego empieza vacío y se desbloquea en el juego.
-@export var unlocked: Array[Elements.Type] = [
-	Elements.Type.WATER, Elements.Type.EARTH, Elements.Type.FIRE, Elements.Type.AIR,
-]
+## Empieza vacío; se desbloquea en el juego.
+@export var unlocked: Array[Elements.Type] = []
 
 ## Posición de cada elemento en la rueda (arriba, derecha, abajo, izquierda).
 const WHEEL_SLOTS: Array[int] = [
@@ -92,6 +91,21 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ Desbloqueo
+
+## Depuración: desbloquea los 4 elementos y los poderes de agua.
+func debug_unlock_all() -> void:
+	water_jet = true
+	water_breathing = true
+	irrigation = true
+	for element in WHEEL_SLOTS:
+		unlock(element)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo \
+			and event.keycode == KEY_U:
+		debug_unlock_all()
+
 
 func is_unlocked(element: int) -> bool:
 	return element in unlocked
@@ -164,6 +178,9 @@ const WEAPON_ELEMENTS: Array[int] = [
 func try_weapon_element(cost: float) -> int:
 	if current not in WEAPON_ELEMENTS or energy < cost:
 		return Elements.NONE
+	# El Agua solo sirve en las armas una vez obtenida la chispa (Altar de la Chispa).
+	if current == Elements.Type.WATER and not water_jet:
+		return Elements.NONE
 	spend_energy(cost)
 	return current
 
@@ -180,11 +197,11 @@ func use_power() -> void:
 		return
 	if wheel_is_open:
 		return
-	var cost := power_cost
+	# El Agua no tiene disparo propio: actúa a través del arma equipada (espada o flecha de agua).
+	# La tecla K queda libre para los poderes de los demás elementos.
 	if current == Elements.Type.WATER:
-		if not water_jet:
-			return
-		cost = jet_cost
+		return
+	var cost := power_cost
 	if not spend_energy(cost):
 		power_failed.emit()
 		return

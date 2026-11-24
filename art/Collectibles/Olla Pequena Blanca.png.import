@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cy5ir7c4pxafg"
-path="res://.godot/imported/Olla Pequena Blanca.png-14bdb667807f85da85655a895a9c00c6.ctex"
+path="res://.godot/imported/Olla Pequena Blanca.png-ec0ff46437180a0492c68d95a49fb669.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://art/Collectibles/Olla Pequena Blanca.png"
-dest_files=["res://.godot/imported/Olla Pequena Blanca.png-14bdb667807f85da85655a895a9c00c6.ctex"]
+dest_files=["res://.godot/imported/Olla Pequena Blanca.png-ec0ff46437180a0492c68d95a49fb669.ctex"]
 
 [params]
 

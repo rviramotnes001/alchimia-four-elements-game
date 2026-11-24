@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://scenes/enemy_satyr.tscn" id="13_sat"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_mandrake.tscn" id="14_man"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_water.tscn" id="15_wat"]
+[ext_resource type="Script" path="res://scripts/claytor_preview.gd" id="99_claytor"]
+[ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="99_mplat"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_paw1w"]
 size = Vector2(2000, 40)
@@ -122,3 +124,19 @@ position = Vector2(-600, 80)
 
 [node name="Water" parent="." instance=ExtResource("15_wat")]
 position = Vector2(-690, 80)
+
+[node name="ClaytorPreview" type="Node2D" parent="."]
+position = Vector2(-210, 80)
+script = ExtResource("99_claytor")
+
+[node name="MovingPlatformH" parent="." instance=ExtResource("99_mplat")]
+position = Vector2(620, 40)
+width_tiles = 4
+travel = Vector2(128, 0)
+
+[node name="MovingPlatformV" parent="." instance=ExtResource("99_mplat")]
+position = Vector2(900, 48)
+width_tiles = 3
+travel = Vector2(0, -80)
+start_phase = 0.25
+

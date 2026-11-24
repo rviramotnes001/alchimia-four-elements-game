@@ -1,3 +1,4 @@
+## LEGADO: este generador ya no se usa. Los Terrains del TileSet se borraron y las salas se editan a mano (capas ForegroundTile / BackgroundTile / FrontgroundTile).
 class_name SectorABuilder
 extends RefCounted
 ## Genera rooms/a1.tscn, a2.tscn y a3.tscn (Sector A: Camino de entrada y Subida al Claro).
@@ -117,7 +118,7 @@ static func specs() -> Array:
 				# Árboles lejanos entre el fondo y el sendero.
 				T.call("pine_l", 0, 12, "b", DIM), T.call("round_l", 0, 38, "b", DIM), T.call("pine_l", 0, 58, "b", DIM),
 				# La meseta del altar: faroles, reliquias y la roca elemental vacía en el centro.
-				P.call("Horn Light", 18), P.call("Yellow Reliquia", 21), P.call("Big Element Rock Not Filled", 24),
+				P.call("Horn Light", 18), P.call("Big Element Rock Not Filled", 24),
 				P.call("Blue Reliquia", 27), P.call("Horn Light", 30),
 				# Bajada: tronco caído y flores.
 				P.call("Tronco", 36.5, "m"), P.call("Red Flowers", 39, "f"),
@@ -166,12 +167,62 @@ static func specs() -> Array:
 				P.call("Small Element Rock", 57), P.call("Horn Light", 59), P.call("Bigger Light", 62),
 			],
 		},
+		{
+			# B1 · Claro Cristalino (entrada): se sube a una meseta con el Altar de la Chispa, y más adelante
+			# un interruptor de agua y una compuerta alta cierran el paso hacia el resto del Claro (B2, pendiente).
+			"id": &"b1", "title": "ROOM_B1", "cols": 80, "rows": 24, "base": 17,
+			"segments": [[18, 40, 15]], "decor": false, "bg": true,
+			"platforms": [],
+			"pillars": [],
+			"spawns": {"default": 4, "left": 3, "right": 76},
+			"exits": [
+				{"side": RoomExit.ExitSide.LEFT, "room": &"a3", "spawn": &"right"},
+			],
+			"enemies": [{"k": "Rat", "x": 46}],
+			"dummies": [],
+			"fixed": [],
+			"props": [
+				# Entrada: letrero y un sauce.
+				P.call("sign_no_text", 2.5), T.call("willow_l", 1, 7.5, "m"), P.call("Blue Flowers", 11, "f"),
+				# Árboles lejanos.
+				T.call("round_l", 0, 10, "b", DIM), T.call("pine_l", 0, 36, "b", DIM), T.call("round_l", 0, 62, "b", DIM),
+				# La meseta del altar: faroles y reliquias a los lados (el altar es un nodo aparte).
+				P.call("Horn Light", 21), P.call("Blue Reliquia", 35),
+				P.call("Horn Light", 38),
+				# Pasillo hacia la compuerta.
+				P.call("Small Rock", 44, "f"), P.call("Orange Flowers", 48, "f"), P.call("Small Plant", 57, "f"),
+				P.call("Bigger Light", 59),
+				# Más allá de la compuerta (B2, pendiente).
+				T.call("round_l", 1, 70, "m"), P.call("Big Rock", 74, "m", true),
+			],
+		},
 	]
+
+
+## Salas del Capítulo 1 (B2 en adelante): están en tools/chapter1_rooms.gd.
+static func chapter1_specs() -> Array:
+	return (load("res://tools/chapter1_rooms.gd") as GDScript).call("specs")
 
 
 static func build_all(tree: SceneTree) -> Dictionary:
 	var report := {}
 	for spec in specs():
+		report[String(spec.id)] = build_room(tree, spec)
+	return report
+
+
+## Genera solo una sala (por id), sin tocar las demás (A1 está editada a mano).
+static func build_only(tree: SceneTree, id: StringName) -> Dictionary:
+	for spec in specs() + chapter1_specs():
+		if spec.id == id:
+			return build_room(tree, spec)
+	return {"error": "sala no encontrada: %s" % id}
+
+
+## Genera todas las salas del Capítulo 1 (no toca A1-A3 ni B1, que están editadas a mano).
+static func build_chapter1(tree: SceneTree) -> Dictionary:
+	var report := {}
+	for spec in chapter1_specs():
 		report[String(spec.id)] = build_room(tree, spec)
 	return report
 
@@ -201,6 +252,61 @@ static func build_room(tree: SceneTree, spec: Dictionary) -> Dictionary:
 		for c in prof.cells:
 			if c.x >= 0 and c.x < cols:
 				surf[c.x] = mini(surf[c.x], c.y)
+	# --- agua construida en el terreno: pozas excavadas ("basins") y cascadas que salen de una cueva
+	# en un muro ("falls"). Se excavan celdas del terreno ANTES de pintarlo, así el Terrain dibuja los bordes. ---
+	var water_nodes: Array = []
+	var water_avoid: Array = []
+	var fall_fixes: Array[Vector2i] = []
+	if spec.has("profile") and (spec.has("basins") or spec.has("falls")):
+		var carve := {}
+		var water_px := 24
+		for bsn in spec.get("basins", []):
+			var bx: int = bsn.x
+			var bw: int = bsn.w
+			var bd: int = bsn.get("depth", 2)
+			var row: int = surf[bx]
+			for x in range(bx, bx + bw):
+				if surf[x] != row:
+					push_warning("Sala %s: la poza en x=%d no está sobre suelo plano (columna %d)." % [spec.id, bx, x])
+				for y in range(row, row + bd):
+					carve[Vector2i(x, y)] = true
+			water_nodes.append({"kind": "pool", "pos": Vector2(bx * TILE, (row + bd) * TILE),
+					"props": {"width_tiles": bw, "depth_px": water_px}})
+			water_avoid.append(Vector2(bx * TILE - 8.0, (bx + bw) * TILE + 8.0))
+		for f in spec.get("falls", []):
+			var wall: int = f.wall
+			var size: int = f.get("size", 1)
+			var nw: int = f.get("nw", [2, 3, 4][size])
+			var bw2: int = f.get("w", 8)
+			var top_row: int = surf[wall]
+			var low_row: int = surf[wall - 1]
+			var ceil_row: int = top_row + int(f.get("top", 2))
+			var depth := 2
+			for x in range(wall - bw2, wall):
+				for y in range(low_row, low_row + depth):
+					carve[Vector2i(x, y)] = true
+			# La cueva: hueco bajo la cima del muro, abierto hacia el valle, hasta el fondo de la poza.
+			for x in range(wall, wall + nw):
+				for y in range(ceil_row, low_row + depth):
+					carve[Vector2i(x, y)] = true
+			var surface_y: float = (low_row + depth) * TILE - water_px
+			water_nodes.append({"kind": "pool", "pos": Vector2((wall - bw2) * TILE, (low_row + depth) * TILE),
+					"props": {"width_tiles": bw2 + nw, "depth_px": water_px}})
+			water_nodes.append({"kind": "waterfall", "pos": Vector2((wall + nw * 0.5) * TILE, ceil_row * TILE),
+					"props": {"fall_size": size, "length_px": surface_y - ceil_row * TILE,
+					"dark_px": Vector2(nw * TILE, surface_y - ceil_row * TILE) if f.get("dark", false) else Vector2.ZERO}})
+			water_avoid.append(Vector2((wall - bw2) * TILE - 8.0, (wall + nw) * TILE + 8.0))
+			fall_fixes.append(Vector2i(wall + nw, ceil_row - 1))
+		var kept: Array[Vector2i] = []
+		for c in prof.cells:
+			if not carve.has(c):
+				kept.append(c)
+		prof.cells = kept
+		spec["_water_avoid"] = water_avoid
+		surf.fill(rows)
+		for c in prof.cells:
+			if c.x >= 0 and c.x < cols:
+				surf[c.x] = mini(surf[c.x], c.y)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(String(spec.id))
 
@@ -209,6 +315,7 @@ static func build_room(tree: SceneTree, spec: Dictionary) -> Dictionary:
 	root.room_id = spec.id
 	root.room_title = spec.title
 	root.cols = cols
+	root.darkness = float(spec.get("darkness", 0.0))
 	root.rows = rows
 	tree.root.add_child(root)
 
@@ -221,7 +328,7 @@ static func build_room(tree: SceneTree, spec: Dictionary) -> Dictionary:
 	tips.name = "GrassTips"
 	tips.tile_set = ts
 	tips.z_index = 1
-	_add(root, tips, root)
+	# GrassTips ya no se guarda en las salas (solo auxiliar de pintado, no se añade a la escena)
 	var platforms := TileMapLayer.new()
 	platforms.name = "Platforms"
 	platforms.tile_set = ts
@@ -232,7 +339,16 @@ static func build_room(tree: SceneTree, spec: Dictionary) -> Dictionary:
 	front.tile_set = ts
 	front.z_index = 2
 	front.material = TerrainTools.make_front_material()
-	_add(root, front, root)
+	# GrassFront ya no se guarda en las salas
+	# Capas VACÍAS para pintar a mano en el editor (sin colisión): fondo de roca/cueva, decoración detrás y delante del suelo.
+	for dl in [["BackWall", -5], ["DecorBack", -2], ["DecorFront", 3]]:
+		var layer := TileMapLayer.new()
+		layer.name = dl[0]
+		layer.tile_set = ts
+		layer.z_index = dl[1]
+		layer.collision_enabled = false
+		layer.navigation_enabled = false
+		_add(root, layer, root)
 
 	# --- capas de terreno DETRÁS del suelo (se ven más lejos y oscuras, pero tienen colisión: se pueden subir) ---
 	if spec.has("back") or spec.has("platforms_back"):
@@ -247,7 +363,6 @@ static func build_room(tree: SceneTree, spec: Dictionary) -> Dictionary:
 		back_tips.tile_set = ts
 		back_tips.z_index = BACK_Z
 		back_tips.modulate = BACK_TINT
-		_add(root, back_tips, root)
 		var back_cells: Array[Vector2i] = []
 		var back_slopes: Array = []
 		var back_tops := {}  # columna -> fila de la superficie del saliente
@@ -315,6 +430,9 @@ static func build_room(tree: SceneTree, spec: Dictionary) -> Dictionary:
 		for c in cells:
 			solid[c] = true
 		TerrainTools.paint(ground, tips, cells, prof.slopes)
+		# Esquina del techo de la cueva: el atlas no trae esquinas interiores y quedaba un cuadro de relleno.
+		for fc in fall_fixes:
+			ground.set_cell(fc, 0, Vector2i(3, 7))
 		var extra: Array[Vector2i] = []
 		for pl in spec.get("platforms", []):
 			for px in range(pl[0], pl[0] + pl[2]):
@@ -340,6 +458,15 @@ static func build_room(tree: SceneTree, spec: Dictionary) -> Dictionary:
 	spawns.name = "Spawns"
 	_add(root, spawns, root)
 	var avoid: Array = []
+	avoid.append_array(water_avoid)
+	for wn in water_nodes:
+		var sc := Scenery.new()
+		sc.name = "Agua%d" % water_nodes.find(wn)
+		sc.kind = wn.kind
+		for k in wn.props:
+			sc.set(k, wn.props[k])
+		sc.position = wn.pos
+		_add(root, sc, root)
 	for key in spec.spawns:
 		var tx: int = spec.spawns[key]
 		var m := Marker2D.new()
@@ -417,6 +544,52 @@ static func build_room(tree: SceneTree, spec: Dictionary) -> Dictionary:
 			_add(holder, inst, root)
 			avoid.append(Vector2(inst.position.x - 20, inst.position.x + 20))
 
+	# --- objetos de puzzle: palancas, compuertas, plataformas móviles, checkpoints ---
+	# {scene, name, x (tile), y (fila; por defecto la superficie del suelo), dx/dy (px), props {...}}.
+	# "targets" en props son nombres de otros objetos de la misma sala.
+	var objs: Array = spec.get("objects", [])
+	if not objs.is_empty():
+		var puzzle := Node2D.new()
+		puzzle.name = "Puzzle"
+		_add(root, puzzle, root)
+		for o in objs:
+			var oi: Node2D
+			if o.has("script"):
+				oi = (load(o.script) as GDScript).new() as Node2D
+			else:
+				oi = (load(o.scene) as PackedScene).instantiate() as Node2D
+			oi.name = o.name
+			var otx: int = o.x
+			if o.has("snap") and not o.has("y"):
+				# Busca la columna plana más cercana (la mitad del ancho "snap" en tiles) para apoyar el objeto.
+				var hw: int = int(o.snap)
+				var best := otx
+				for step in range(0, 14):
+					var found := false
+					for dir in ([1, -1] if step > 0 else [1]):
+						var cx: int = otx + dir * step
+						if _flat_under(ground, surf, (cx - hw) * TILE, (cx + hw + 1) * TILE - 1):
+							best = cx
+							found = true
+							break
+					if found:
+						break
+				otx = best
+			var orow: int = o.get("y", surface_at(surf, otx) - int(o.get("above", 0)))
+			oi.position = Vector2(otx * TILE + float(o.get("dx", 8)), orow * TILE + float(o.get("dy", 0)))
+			for k in o.get("props", {}):
+				if k in ["targets", "inverse_targets", "order"]:
+					var tg: Array[NodePath] = []
+					for n in o.props[k]:
+						tg.append(NodePath("../" + String(n)))
+					oi.set(k, tg)
+				elif k == "lock":
+					oi.set(k, NodePath("../" + String(o.props[k])))
+				else:
+					oi.set(k, o.props[k])
+			_add(puzzle, oi, root)
+			avoid.append(Vector2(oi.position.x - 20, oi.position.x + 20))
+
 	# --- decoración ---
 	var decor := Node2D.new()
 	decor.name = "Decor"
@@ -432,7 +605,7 @@ static func build_room(tree: SceneTree, spec: Dictionary) -> Dictionary:
 
 	count += _build_props(root, spec, surf)
 	if spec.get("bg", false):
-		_build_background(root)
+		_build_background(root, spec.get("river", false))
 
 	var ps := PackedScene.new()
 	var pack_err := ps.pack(root)
@@ -492,6 +665,7 @@ static func _build_props(root: Node, spec: Dictionary, surf: Array) -> int:
 	# Zonas bajo plataformas traseras (hasta 5 tiles por encima del suelo): ahí un prop de suelo se ve
 	# "enterrado" dentro de la plataforma, así que se evita.
 	var back_zones: Array = []
+	back_zones.append_array(spec.get("_water_avoid", []))
 	for pl in spec.get("platforms_back", []):
 		var gy: int = surface_at(surf, int(pl[0]) + int(pl[2]) / 2)
 		if gy - int(pl[1]) <= 5:
@@ -519,6 +693,7 @@ static func _build_props(root: Node, spec: Dictionary, surf: Array) -> int:
 		spr.centered = false
 		spr.offset = Vector2(-used.size.x * 0.5, -used.size.y)
 		spr.flip_h = p.get("flip", false)
+		spr.scale = Vector2.ONE * float(p.get("scale", 1.0))
 		var px: float = float(p.x)
 		if not p.has("row") and ground != null:
 			# Árboles: solo importa que el tronco (centro) esté en plano; el resto: todo el ancho.
@@ -564,17 +739,21 @@ const BG_DIR := "res://art/Background/Forest/"
 
 ## Fondo en capas (parallax): nubes lejanas y dos filas de colinas boscosas (BG01), una más clara y lejana.
 ## Las capas van ancladas a la pantalla (motion_scale.y = 0) y se repiten en horizontal.
-static func _build_background(root: Node) -> void:
+static func _build_background(root: Node, river := false) -> void:
 	var bg := ParallaxBackground.new()
 	bg.name = "Background"
 	bg.layer = -5
 	_add(root, bg, root)
+	# Escalas de movimiento potencias de 2 (1/16, 1/8, 1/4): con la cámara en pixeles enteros las capas avanzan en pasos regulares.
 	# [textura, motion_scale x, y en pantalla (parte alta de la imagen), tinte, ancho]
 	var layers := [
-		["BGClouds", 0.05, 62.0, Color(1, 1, 1, 0.75), 400],
-		["BG01", 0.12, 100.0, Color(0.78, 0.9, 0.9, 0.9), 400],
-		["BG01", 0.30, 175.0, Color(1, 1, 1, 1), 400],
+		["BGClouds", 0.0625, 36.0, Color(1, 1, 1, 0.75), 500],
+		["BG01", 0.125, 66.0, Color(0.78, 0.9, 0.9, 0.9), 400],
+		["BG01", 0.25, 106.0, Color(1, 1, 1, 1), 400],
 	]
+	if river:
+		# Orden (de lejos a cerca): cielo, nubes, BG01, BG01 y, al frente de todo el fondo, el río.
+		layers.append(["BGWater", 0.25, 196.0, Color(1, 1, 1, 1), 400])
 	var i := 0
 	for l in layers:
 		var pl := ParallaxLayer.new()
@@ -589,6 +768,8 @@ static func _build_background(root: Node) -> void:
 		spr.position = Vector2(0, l[2])
 		spr.modulate = l[3]
 		if l[0] == "BGClouds":
+			spr.scale = Vector2(1.25, 1.25)
+		if l[0] == "BGClouds":
 			# Las nubes tienen el borde inferior cortado en seco: se desvanecen hacia abajo.
 			var sh := Shader.new()
 			sh.code = "shader_type canvas_item;\nvoid fragment() {\n\tvec4 c = texture(TEXTURE, UV);\n\tc.a *= smoothstep(1.0, 0.45, UV.y);\n\tCOLOR = c * COLOR;\n}\n"
@@ -596,7 +777,7 @@ static func _build_background(root: Node) -> void:
 			mat.shader = sh
 			spr.material = mat
 		_add(pl, spr, root)
-		if i == layers.size() - 1:
+		if i == 2:
 			# Relleno bajo las colinas cercanas (en salas altas la cámara ve más abajo que la imagen).
 			var tex := spr.texture as Texture2D
 			var img := tex.get_image()

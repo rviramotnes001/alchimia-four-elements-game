@@ -1,0 +1,195 @@
+@tool
+class_name Chest
+extends Node2D
+## Cofre: pulsa E junto a él. Si es de plata u oro necesita la llave correspondiente (se gasta).
+## El botín sale desde dentro hacia arriba (queda detrás del frente del cofre) y luego cae como recogible.
+## loot: lista separada por comas: coin:N, heart:N, potion, maxpotion, arrows:N, essence:E:N, key:silver, key:gold.
+## Una vez abierto se queda abierto aunque salgas y vuelvas a la sala.
+
+@export var key: String = ""
+@export var loot: String = "coin:5"
+
+var opened := false
+var _spr: Sprite2D
+var _front: Sprite2D
+var _bubble: PromptBubble
+var _player: Player = null
+var _flag := ""
+var _busy := false
+
+
+func _ready() -> void:
+	z_index = -2  # detrás del jugador (el jugador está en z -1) y delante del fondo
+	_spr = Sprite2D.new()
+	_spr.texture = load("res://art/Decorations/Chest.png")
+	_spr.hframes = 5
+	_spr.centered = false
+	_spr.offset = Vector2(-16, -32)
+	_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_spr)
+	_front = Sprite2D.new()
+	_front.texture = load("res://art/Decorations/Chest Component/front_chest.png")
+	_front.centered = false
+	_front.offset = Vector2(-15, -16)
+	_front.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_front.z_index = 2
+	_front.visible = false
+	add_child(_front)
+	# Cofres con llave: brillo del color de la llave en la cerradura.
+	if key != "":
+		var g := Sprite2D.new()
+		g.name = "KeyGlow"
+		g.texture = TreeArt.soft_glow_texture(32)
+		g.material = TreeArt.additive()
+		g.modulate = Color(0.8, 0.9, 1.0, 0.5) if key == "silver" else Color(1.0, 0.8, 0.3, 0.55)
+		g.position = Vector2(0, -17)
+		add_child(g)
+		var tw := create_tween().set_loops()
+		tw.tween_property(g, "modulate:a", 0.2, 0.9).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(g, "modulate:a", 0.6, 0.9).set_trans(Tween.TRANS_SINE)
+	var area := Area2D.new()
+	area.collision_layer = 0
+	area.collision_mask = 2
+	var cs := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(44, 28)
+	cs.shape = rect
+	cs.position = Vector2(0, -14)
+	area.add_child(cs)
+	add_child(area)
+	area.body_entered.connect(func(b: Node):
+		if b is Player and not opened:
+			_player = b
+			b.interactable = self)
+	area.body_exited.connect(func(b: Node):
+		if b is Player:
+			if b.interactable == self:
+				b.interactable = null
+			_player = null)
+	if Engine.is_editor_hint():
+		return  # en el editor solo se ven los sprites
+	_bubble = PromptBubble.attach(self, Vector2(0, -38))
+	_flag = "chest:%s:%s" % [TreeArt.room_id_of(self), name]
+	var w := TreeArt.world_of(self)
+	if w != null and w.get_flag(_flag, false):
+		opened = true
+		_spr.frame = 4
+		_front.visible = false
+
+
+func _process(_delta: float) -> void:
+	if Engine.is_editor_hint() or _bubble == null:
+		return
+	var near := _player != null and not opened and not _busy
+	var sym := "!"
+	if near and key != "":
+		var w := TreeArt.world_of(self)
+		if w == null or int(w.get_flag(_key_flag(), 0)) <= 0:
+			sym = "?"  # falta la llave
+	_bubble.show_bubble(near, sym)
+
+
+func _key_flag() -> String:
+	return "keys:%s" % key
+
+
+func interact(player: Player) -> void:
+	if opened or _busy:
+		return
+	var w := TreeArt.world_of(self)
+	if key != "":
+		var have := int(w.get_flag(_key_flag(), 0)) if w != null else 0
+		if have <= 0:
+			_shake()
+			if w != null and w.has_method("show_toast"):
+				w.show_toast("Necesitas una llave de %s" % ("plata" if key == "silver" else "oro"))
+			return
+		w.set_flag(_key_flag(), have - 1)
+	_open()
+
+
+func _shake() -> void:
+	var tw := create_tween()
+	for i in 4:
+		tw.tween_property(_spr, "position:x", 1.5 if i % 2 == 0 else -1.5, 0.04)
+	tw.tween_property(_spr, "position:x", 0.0, 0.04)
+
+
+func _open() -> void:
+	_busy = true
+	var w := TreeArt.world_of(self)
+	if w != null:
+		w.set_flag(_flag, true)
+	_front.visible = true
+	var tw := create_tween()
+	for f in range(1, 5):
+		tw.tween_callback(func(): _spr.frame = f)
+		tw.tween_interval(0.08)
+	await tw.finished
+	for token in loot.split(",", false):
+		_spawn_item(token.strip_edges())
+		await get_tree().create_timer(0.35).timeout
+	opened = true
+	_busy = false
+	if _player != null and _player.interactable == self:
+		_player.interactable = null
+
+
+func _spawn_item(token: String) -> void:
+	var parts := token.split(":")
+	var kind := Pickup.Kind.COIN
+	var value := 1
+	var count := 1
+	match parts[0]:
+		"coin":
+			var n := int(parts[1]) if parts.size() > 1 else 5
+			count = maxi(1, n / 5)
+			value = 5 if n >= 5 else 1
+		"heart":
+			kind = Pickup.Kind.HEART
+			value = int(parts[1]) if parts.size() > 1 else 2
+		"potion":
+			kind = Pickup.Kind.POTION
+			value = 0
+		"maxpotion":
+			kind = Pickup.Kind.POTION
+			value = 1
+		"arrows":
+			kind = Pickup.Kind.ARROW
+			value = int(parts[1]) if parts.size() > 1 else 3
+		"essence":
+			kind = Pickup.Kind.ESSENCE
+			value = int(parts[1]) if parts.size() > 1 else 0
+			count = int(parts[2]) if parts.size() > 2 else 1
+		"key":
+			kind = Pickup.Kind.KEY
+			value = 1 if (parts.size() > 1 and parts[1] == "gold") else 0
+	for i in count:
+		_rise_item(kind, value)
+
+
+## El objeto sube desde dentro del cofre (detrás del frente) y al salir se convierte en recogible.
+func _rise_item(kind: int, value: int) -> void:
+	var tp := Pickup.new()
+	tp.kind = kind
+	tp.value = value
+	var path := tp._texture_path()
+	tp.free()
+	var s := Sprite2D.new()
+	s.texture = load(path)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	s.scale = Vector2.ONE * 0.8
+	s.position = Vector2(randf_range(-5, 5), -10)
+	s.z_index = 1
+	add_child(s)
+	var glow := Sprite2D.new()
+	glow.texture = TreeArt.soft_glow_texture(32)
+	glow.material = TreeArt.additive()
+	glow.scale = Vector2.ONE * 0.9
+	glow.modulate = Color(1, 0.95, 0.7, 0.3)
+	s.add_child(glow)
+	var tw := create_tween()
+	tw.tween_property(s, "position:y", -42.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func():
+		Pickup.spawn(get_parent(), s.global_position + Vector2(0, 6), kind, value)
+		s.queue_free())

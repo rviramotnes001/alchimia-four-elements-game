@@ -1,6 +1,6 @@
 # Cómo funcionan las salas (sistema real)
 
-Reescrita el 2026-11-18. La versión anterior describía un sistema por datos (`rooms/*.gd`) que nunca existió.
+Reescrita el 2026-11-18, revisada el 2026-11-21. La versión anterior describía un sistema por datos (`rooms/*.gd`) que nunca existió.
 
 ## Piezas
 | Archivo | Qué hace |
@@ -34,7 +34,14 @@ Reescrita el 2026-11-18. La versión anterior describía un sistema por datos (`
 Tile = 16 px. Pantalla 640x360 (40 x 22,5 tiles). Salto de Erek ≈ 57 px (3,5 tiles), sin escalón automático: un escalón de 1 tile exige saltar. Escalones de 2 tiles se suben bien; 3 tiles es el límite.
 
 ## Límites actuales
-- La sala se genera con terreno rectangular; las pendientes diagonales y cuevas aún no existen.
+- Pendientes de 45° y capas traseras ya existen (`TerrainTools`, `back`/`platforms_back`); las cuevas aún no.
+- Spec del generador también acepta `props`, `enemies`, `bg`, `tileset` y `range` (ver bitácora 2026-11-19/20). A1 está editada a mano: no regenerar.
 - Reaparición: en la entrada de la sala actual (aún sin checkpoints).
 - Lo que se recuerda entre salas (monedas, checkpoint, enemigos) aún no está implementado.
 - Textos: `room_title` es una clave pendiente de conectar a Localization.
+
+## Plataformas móviles
+Instancia `scenes/moving_platform.tscn` en la sala. Origen = esquina superior izquierda. Ajusta `width_tiles`, `travel` (px relativos, ej. (128,0) o (0,-80)), `speed`, `pause`, `start_phase`. Se puede atravesar desde abajo.
+
+## Zona de vistazo (cámara)
+Añade un nodo `CameraZone` (Area2D) a la sala. `size` cubre el área, `zoom_level` 0.5 (recomendado, es exacto en pixel art), y si quieres que encuadre un punto marca `has_focus` y mueve `focus` (relativo al centro de la zona). Úsala solo donde el jugador necesite ver el conjunto.

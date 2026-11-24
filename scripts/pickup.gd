@@ -45,6 +45,8 @@ const WORLD_SCALE := 0.6
 @export var value: int = 1
 ## Fijo en la sala (no desaparece solo): para flechas colocadas a mano.
 @export var persistent := false
+## Llave: id de KeyDB (qué cofre abre).
+@export var key_id := "silver"
 
 var _age := 0.0
 var _bounces := 0
@@ -102,6 +104,8 @@ func _ready() -> void:
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var sc := 0.75 if kind == Kind.ARROW else (0.8 if kind == Kind.KEY or kind == Kind.POTION else WORLD_SCALE)
 	_sprite.scale = Vector2.ONE * sc
+	if kind == Kind.KEY:
+		_sprite.modulate = KeyDB.color(key_id).lerp(Color.WHITE, 0.45)
 	var h := _sprite.texture.get_height() * sc
 	_sprite.position = Vector2(0, -h / 2.0 - 2.0)
 	_sprite.z_index = 3
@@ -131,7 +135,7 @@ func _texture_path() -> String:
 		Kind.ARROW:
 			return ARROW_TEXTURE
 		Kind.KEY:
-			return "res://art/Collectibles/Keys/Heart Key.png" if value == 1 else "res://art/Collectibles/Keys/Diamond Key.png"
+			return KeyDB.texture_path(key_id)
 		Kind.POTION:
 			return "res://art/Collectibles/Max Health Poision.png" if value == 1 else "res://art/Collectibles/Health Poision.png"
 	return COIN_TEXTURES.get(value, COIN_TEXTURES[1])
@@ -268,11 +272,11 @@ func _try_collect(player: Node) -> bool:
 			player.heal(value)
 		Kind.KEY:
 			var w := get_tree().get_first_node_in_group("world")
-			var k := "keys:gold" if value == 1 else "keys:silver"
+			var k := KeyDB.flag(key_id)
 			if w != null:
 				w.set_flag(k, int(w.get_flag(k, 0)) + 1)
 				if w.has_method("show_toast"):
-					w.show_toast("Llave de oro" if value == 1 else "Llave de plata")
+					w.show_toast(KeyDB.key_name(key_id))
 		Kind.POTION:
 			if value == 1:
 				player.max_health += 2

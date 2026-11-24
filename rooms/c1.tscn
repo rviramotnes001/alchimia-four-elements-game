@@ -313,8 +313,8 @@ count = 2
 [node name="ArcaPlata" type="Node2D" parent="Puzzle" unique_id=33859510]
 position = Vector2(408, 576)
 script = ExtResource("17_nk5ra")
-key = "silver"
-loot = "key:gold,essence:0:2"
+key = "raiz"
+loot = "key:cripta,essence:0:2"
 
 [node name="Decor" type="Node2D" parent="." unique_id=1896144357]
 

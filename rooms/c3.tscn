@@ -378,7 +378,7 @@ speed = 36.0
 [node name="ArcaAlta" type="Node2D" parent="Puzzle" unique_id=1119720401]
 position = Vector2(1160, 368)
 script = ExtResource("19_kt3hh")
-loot = "key:silver,heart:2"
+loot = "key:cascada,heart:2"
 
 [node name="Decor" type="Node2D" parent="." unique_id=123829436]
 

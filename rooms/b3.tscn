@@ -309,7 +309,7 @@ count = 2
 z_index = -2
 position = Vector2(744, 432)
 script = ExtResource("19_s5k04")
-loot = "key:silver,essence:0:3"
+loot = "key:raiz,essence:0:3"
 
 [node name="Alta1" parent="Puzzle" unique_id=882499823 instance=ExtResource("13_u63nn")]
 z_index = 2

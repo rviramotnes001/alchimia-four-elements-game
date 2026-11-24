@@ -153,15 +153,15 @@ func _build_item_slots() -> void:
 
 
 func _refresh_items(world: Node) -> void:
-	var items := [
-		["keys:silver", "res://art/Collectibles/Keys/Diamond Key.png"],
-		["keys:gold", "res://art/Collectibles/Keys/Heart Key.png"],
-	]
+	var items := []
+	for id in KeyDB.KEYS:
+		items.append([KeyDB.flag(id), KeyDB.texture_path(id), KeyDB.color(id).lerp(Color.WHITE, 0.4)])
 	var slot := 0
 	for it in items:
 		var n := int(world.get_flag(it[0], 0))
 		if n > 0 and slot < _slot_icons.size():
 			_slot_icons[slot].texture = load(it[1])
+			_slot_icons[slot].modulate = it[2]
 			_slot_icons[slot].visible = true
 			_slot_counts[slot].text = "x%d" % n if n > 1 else ""
 			_slot_counts[slot].visible = n > 1

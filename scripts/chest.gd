@@ -1,9 +1,9 @@
 @tool
 class_name Chest
 extends Node2D
-## Cofre: pulsa E junto a él. Si es de plata u oro necesita la llave correspondiente (se gasta).
+## Cofre: pulsa E junto a él. Si tiene `key` (id de KeyDB, p. ej. "raiz") necesita esa llave exacta (se gasta).
 ## El botín sale desde dentro hacia arriba (queda detrás del frente del cofre) y luego cae como recogible.
-## loot: lista separada por comas: coin:N, heart:N, potion, maxpotion, arrows:N, essence:E:N, key:silver, key:gold.
+## loot: lista separada por comas: coin:N, heart:N, potion, maxpotion, arrows:N, essence:E:N, key:<id de KeyDB>.
 ## Una vez abierto se queda abierto aunque salgas y vuelvas a la sala.
 
 @export var key: String = ""
@@ -41,7 +41,7 @@ func _ready() -> void:
 		g.name = "KeyGlow"
 		g.texture = TreeArt.soft_glow_texture(32)
 		g.material = TreeArt.additive()
-		g.modulate = Color(0.8, 0.9, 1.0, 0.5) if key == "silver" else Color(1.0, 0.8, 0.3, 0.55)
+		g.modulate = Color(KeyDB.color(key), 0.55)
 		g.position = Vector2(0, -17)
 		add_child(g)
 		var tw := create_tween().set_loops()
@@ -87,12 +87,12 @@ func _process(_delta: float) -> void:
 		var w := TreeArt.world_of(self)
 		if w == null or int(w.get_flag(_key_flag(), 0)) <= 0:
 			sym = "?"  # falta la llave
-			txt = "Falta llave de %s" % ("plata" if key == "silver" else "oro")
+			txt = "Falta: %s" % KeyDB.key_name(key)
 	_bubble.show_bubble(near, sym, txt)
 
 
 func _key_flag() -> String:
-	return "keys:%s" % key
+	return KeyDB.flag(key)
 
 
 func interact(player: Player) -> void:
@@ -104,7 +104,7 @@ func interact(player: Player) -> void:
 		if have <= 0:
 			_shake()
 			if w != null and w.has_method("show_toast"):
-				w.show_toast("Necesitas una llave de %s" % ("plata" if key == "silver" else "oro"))
+				w.show_toast("Necesitas la %s" % KeyDB.key_name(key) + (" — " + String(KeyDB.info(key)["hint"]) if String(KeyDB.info(key)["hint"]) != "" else ""))
 			return
 		w.set_flag(_key_flag(), have - 1)
 	_open()
@@ -142,6 +142,7 @@ func _spawn_item(token: String) -> void:
 	var kind := Pickup.Kind.COIN
 	var value := 1
 	var count := 1
+	var key_id := "silver"
 	match parts[0]:
 		"coin":
 			var n := int(parts[1]) if parts.size() > 1 else 5
@@ -165,16 +166,17 @@ func _spawn_item(token: String) -> void:
 			count = int(parts[2]) if parts.size() > 2 else 1
 		"key":
 			kind = Pickup.Kind.KEY
-			value = 1 if (parts.size() > 1 and parts[1] == "gold") else 0
+			key_id = parts[1] if parts.size() > 1 else "silver"
 	for i in count:
-		_rise_item(kind, value)
+		_rise_item(kind, value, key_id)
 
 
 ## El objeto sube desde dentro del cofre (detrás del frente) y al salir se convierte en recogible.
-func _rise_item(kind: int, value: int) -> void:
+func _rise_item(kind: int, value: int, key_id := "silver") -> void:
 	var tp := Pickup.new()
 	tp.kind = kind
 	tp.value = value
+	tp.key_id = key_id
 	var path := tp._texture_path()
 	tp.free()
 	var s := Sprite2D.new()
@@ -194,5 +196,6 @@ func _rise_item(kind: int, value: int) -> void:
 	var tw := create_tween()
 	tw.tween_property(s, "position:y", -42.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func():
-		Pickup.spawn(get_parent(), s.global_position + Vector2(0, 6), kind, value)
+		var pk := Pickup.spawn(get_parent(), s.global_position + Vector2(0, 6), kind, value)
+		pk.key_id = key_id
 		s.queue_free())

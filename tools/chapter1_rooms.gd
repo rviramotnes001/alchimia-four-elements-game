@@ -354,7 +354,7 @@ static func _ftree(name: String, x: int, fruit := "apple", count := 3, kind := "
 			"props": {"tree_kind": kind, "tree_col": col, "fruit": fruit, "count": count}}
 
 
-## Cofre. key "" / "silver" / "gold". above = filas sobre el suelo (para islas), sin above se ajusta al suelo plano.
+## Cofre. key "" o id de KeyDB (raiz, cascada, cripta). above = filas sobre el suelo (para islas), sin above se ajusta al suelo plano.
 static func _chest(name: String, x: int, key := "", loot := "coin:5", above := -1) -> Dictionary:
 	var o := {"script": S_CHEST, "name": name, "x": x, "props": {"key": key, "loot": loot}}
 	if above >= 0:
@@ -403,7 +403,7 @@ static func _extras() -> Dictionary:
 	return {
 		&"b3": {"objects": [_lamp("Farol1", 5), _lamp("Farol2", 33),
 				_ftree("Manzano", 14, "apple", 2),
-				_chest("ArcaPlata", 46, "", "key:silver,essence:0:3", 13)]
+				_chest("ArcaPlata", 46, "", "key:raiz,essence:0:3", 13)]
 				+ _climb("Alta", 52, 4, 3, 2) + [_chest("ArcaAlta", 68, "", "potion,coin:10,essence:0:2", 9)],
 			"props": [_sign(3.0)]},
 		&"b4": {"objects": [_rock("Roca1", 40, 2, ["PuertaSantuario"]), _rock("Roca2", 49, 2, ["PuertaSantuario"]),
@@ -415,14 +415,14 @@ static func _extras() -> Dictionary:
 			"props": [_sign(3.0), _sign(80.0)]},
 		&"c1": {"objects": [_lamp("Farol1", 10), _lamp("Farol2", 44, "hang"), _lamp("Farol3", 98),
 				_ftree("Manzano", 24, "apple", 2),
-				_chest("ArcaPlata", 25, "silver", "key:gold,essence:0:2", 3)],
+				_chest("ArcaPlata", 25, "raiz", "key:cripta,essence:0:2", 3)],
 			"props": [_sign(3.0)]},
 		&"c2": {"objects": [_lamp("Farol1", 6), _lamp("Farol2", 118),
 				_lamp("Farol3", 90, "hang")],
 			"props": [_sign(3.0)]},
 		&"c3": {"objects": [_lamp("Farol1", 8), _lamp("Farol2", 40), _lamp("Farol3", 86),
 				_ftree("Platano", 40, "banana", 3)]
-				+ _climb("Alta", 56, 4, 3, 2) + [_chest("ArcaAlta", 72, "", "key:silver,heart:2", 9)],
+				+ _climb("Alta", 56, 4, 3, 2) + [_chest("ArcaAlta", 72, "", "key:cascada,heart:2", 9)],
 			"props": [_sign(3.0)]},
 		&"c4": {"objects": [_lamp("Farol1", 8), _lamp("Farol2", 30), _lamp("Farol3", 70, "hang"),
 				_scn("Puente", 54, "bridge", {"width_tiles": 6})],
@@ -437,7 +437,7 @@ static func _extras() -> Dictionary:
 		&"d2": {"objects": [_lamp("Farol1", 8), _lamp("Farol2", 60, "hang"), _ftree("Manzano", 5, "apple", 2)],
 			"props": [_sign(3.0)]},
 		&"d3": {"objects": [_lamp("Farol1", 6), _lamp("Farol2", 44), _lamp("Farol3", 86), _lamp("Farol4", 108),
-				_chest("ArcaOro", 104, "gold", "maxpotion,coin:20,essence:0:3")],
+				_chest("ArcaOro", 104, "cripta", "maxpotion,coin:20,essence:0:3")],
 			"props": [_sign(3.0)]},
 		&"d4": {"objects": [_lamp("Farol1", 8), _lamp("Farol2", 48, "hang"), _lamp("Farol3", 90),
 				],
@@ -446,7 +446,7 @@ static func _extras() -> Dictionary:
 				_ftree("Manzano", 8, "apple", 3, "round_l", 0)],
 			"props": [_sign(3.0)]},
 		&"e1": {"objects": [_lamp("Farol1", 6), _lamp("Farol2", 44), _lamp("Farol3", 94),
-				_chest("ArcaPlata", 100, "silver", "potion,arrows:6,essence:0:3")],
+				_chest("ArcaPlata", 100, "cascada", "potion,arrows:6,essence:0:3")],
 			"props": [_sign(3.0)]},
 		&"e2": {"objects": [_rock("Roca1", 30, 3, ["PuertaRocas"]), _rock("Roca2", 38, 3, ["PuertaRocas"]),
 				_rock("Roca3", 52, 3, ["PuertaRocas"]), _gate("PuertaRocas", 92),

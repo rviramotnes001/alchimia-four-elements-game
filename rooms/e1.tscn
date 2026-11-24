@@ -343,7 +343,7 @@ script = ExtResource("13_vgcer")
 [node name="ArcaPlata" type="Node2D" parent="Puzzle" unique_id=93362832]
 position = Vector2(1608, 560)
 script = ExtResource("14_mkr5y")
-key = "silver"
+key = "cascada"
 loot = "potion,arrows:6,essence:0:3"
 
 [node name="Decor" type="Node2D" parent="." unique_id=520417093]

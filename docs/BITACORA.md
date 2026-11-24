@@ -558,3 +558,9 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 
 - **Cofre y frutales (ajustes)**: la tapa frontal del cofre y el objeto que sube quedan al mismo z (-2) con orden de nodos cuerpo→objeto→tapa, así el jugador siempre va delante. Frutales: fruta más pequeña (0.4), `drop_chance` 0.6 por golpe, `fruit_look` auto/visible/hidden (auto = por nombre del árbol, estable: unos muestran fruta y otros no, pero todos pueden soltarla al golpearlos). Marca de consistencia: todos los árboles de fruta tienen un destello dorado suave y periódico en la copa; los demás árboles no.
 - **Avisos de interacción**: `PromptBubble` ya no dibuja "!" ni "?": muestra solo la tecla/botón (atenuado si falta algo) y texto de la acción junto al glifo de la tecla/botón ("Abrir", "Falta llave de plata", "Depositar esencia", "Falta esencia"); "!" = puedes, "?" = falta algo. Frutal sin fruta: aviso "Este árbol ya no tiene fruta" al seguir golpeándolo. Checkpoint, punto de riego y altar conservan su propio aviso.
+
+## Llaves únicas (KeyDB)
+- `scripts/key_db.gd`: catálogo de llaves; cada una abre un solo cofre (`key` del cofre = id). Ids: `raiz`, `cascada`, `cripta` (+ genéricas `silver`/`gold`). Cada llave tiene nombre, tier (arte Diamond/Heart Key), color (tinte de la llave, HUD y brillo del cofre) y pista.
+- Botín `key:<id>`; bandera `keys:<id>`; `Pickup.key_id`; el HUD recorre el catálogo.
+- Cadena del capítulo 1: B3 (cofre libre) → `raiz` → cofre C1 → `cripta` → cofre de oro D3 (poción máxima). C3 (cofre alto, ruta de islas) → `cascada` → cofre E1.
+- Sin arte nuevo: se reutilizan Chest.png y las dos llaves con tinte. Pendiente: NPC de trueque, llave por mini-jefe, pistas (`hint`) para más llaves.

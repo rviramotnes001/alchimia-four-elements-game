@@ -380,7 +380,7 @@ script = ExtResource("14_g0ku1")
 [node name="ArcaOro" type="Node2D" parent="Puzzle" unique_id=851106214]
 position = Vector2(1672, 576)
 script = ExtResource("15_if6oa")
-key = "gold"
+key = "cripta"
 loot = "maxpotion,coin:20,essence:0:3"
 
 [node name="Decor" type="Node2D" parent="." unique_id=1783911184]

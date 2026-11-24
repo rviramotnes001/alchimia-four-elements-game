@@ -95,6 +95,9 @@ var _swing_element: int = Elements.NONE
 var _cast_element: int = Elements.NONE
 
 var _coyote := 0.0
+## Último punto firme donde estuvo el jugador (para dejar la bolsa de monedas ahí si muere cayendo a un foso).
+var last_safe_position := Vector2.ZERO
+var death_by_fall := false
 var _jump_buffer := 0.0
 var _attack_cd := 0.0
 var _hurt_timer := 0.0
@@ -231,6 +234,8 @@ func _try_step_up(delta: float) -> void:
 
 func _move(delta: float) -> void:
 	var on_floor := _grounded()
+	if is_on_floor():
+		last_safe_position = global_position
 	var swimming := is_swimming()
 	_apply_gravity(delta)
 
@@ -565,6 +570,14 @@ func bounce(force: float, force_held: float = -1.0) -> void:
 	_jump_buffer = 0.0
 
 
+## Muerte por caída a un foso (KillZone): la bolsa de monedas queda en el último suelo firme, no en el abismo.
+func die_falling() -> void:
+	if state == State.DEAD:
+		return
+	death_by_fall = true
+	die()
+
+
 func die() -> void:
 	if state == State.DEAD:
 		return
@@ -583,6 +596,7 @@ func die() -> void:
 
 ## Reaparece con la vida llena en `_spawn_position` (World lo pone en el último checkpoint).
 func respawn() -> void:
+	death_by_fall = false
 	global_position = _spawn_position
 	velocity = Vector2.ZERO
 	health = max_health

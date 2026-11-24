@@ -545,3 +545,7 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 - **Río** (`Room._add_river`, `_river_material`): capa de parallax `LayerRiver` entre Layer1_BG01 y Layer2_BG01 con BGWater, shader de corriente lenta, ondulación, brillos y bordes suaves. Constantes `RIVER_Y`, `RIVER_SCALE_Y`. En B3–E5 se reutiliza la capa `Layer3_BGWater` existente; en A1–B2 se crea.
 - **Clean up de rooms**: `tools/retile.py` retilea bordes de Main Grass según vecinos (coincide con tu limpieza de A1–B1); aplicado a B2–E4 (1–3 celdas por room). Backups en `rooms/_bak_retile/`.
 - Pendiente: capa duplicada `ForegroundTile2` en B2 (idéntica a ForegroundTile); KillZone en otros fosos (B1 y los que hagas); separar bloques/quitar islas a mano en el resto de rooms.
+
+## Bolsa de monedas al morir en un foso
+- Problema: si el jugador muere cayendo a un foso, la bolsa de monedas quedaba en el abismo (inalcanzable).
+- `Player.last_safe_position` guarda el último punto sobre suelo; `Player.die_falling()` (la usa `KillZone`) marca `death_by_fall`. `World._on_player_died` deja la bolsa ahí cuando la muerte fue por caída. Muertes normales no cambian.

@@ -12,5 +12,7 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node) -> void:
-	if body.has_method("die"):
+	if body.has_method("die_falling"):
+		body.die_falling()
+	elif body.has_method("die"):
 		body.die()

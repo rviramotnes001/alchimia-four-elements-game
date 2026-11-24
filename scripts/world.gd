@@ -247,10 +247,14 @@ func _on_player_died() -> void:
 	if lost_amount > 0:
 		player.coins -= lost_amount
 		player.coins_changed.emit(player.coins)
+		# Si murió cayendo a un foso, la bolsa queda en el último suelo firme (alcanzable), no en el abismo.
+		var bag_pos: Vector2 = player.global_position
+		if player.death_by_fall and player.last_safe_position != Vector2.ZERO:
+			bag_pos = player.last_safe_position
 		lost = {
 			"room": String(current_room.room_id),
-			"x": player.global_position.x,
-			"y": _ground_y_below(player.global_position),
+			"x": bag_pos.x,
+			"y": _ground_y_below(bag_pos),
 			"amount": lost_amount,
 		}
 	await get_tree().create_timer(player.respawn_delay).timeout

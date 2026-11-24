@@ -549,3 +549,7 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 ## Bolsa de monedas al morir en un foso
 - Problema: si el jugador muere cayendo a un foso, la bolsa de monedas quedaba en el abismo (inalcanzable).
 - `Player.last_safe_position` guarda el último punto sobre suelo; `Player.die_falling()` (la usa `KillZone`) marca `death_by_fall`. `World._on_player_died` deja la bolsa ahí cuando la muerte fue por caída. Muertes normales no cambian.
+
+## Decoración a ras del suelo
+- La decoración (Sprite2D en Decor/Props_b/m/f) estaba 3–4 px bajo la superficie del suelo. `tools/decor_raise.py` la sube hasta ras del tile (862 sprites en las 22 salas; la que ya estaba a ras no se toca). Backups en `rooms/_bak_decor/`. `tools/decor_check.py` muestra la distribución de alturas por sala.
+- B3 `Bushes_13` ahora usa solo el arbusto grande de `Bushes.png` (la imagen trae dos).

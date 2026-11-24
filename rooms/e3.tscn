@@ -421,67 +421,67 @@ count = 2
 [node name="Decor" type="Node2D" parent="." unique_id=66026252]
 
 [node name="FlowerPurple_0" type="Sprite2D" parent="Decor" unique_id=1683920173]
-position = Vector2(155.5, 548)
+position = Vector2(155.5, 544)
 texture = ExtResource("18_1ynvg")
 centered = false
 offset = Vector2(-11.5, -32)
 
 [node name="bigBush_1" type="Sprite2D" parent="Decor" unique_id=2135180425]
-position = Vector2(369.5, 676)
+position = Vector2(369.5, 672)
 texture = ExtResource("19_hv7qf")
 centered = false
 offset = Vector2(-25.5, -27)
 
 [node name="Tronco_2" type="Sprite2D" parent="Decor" unique_id=584601538]
-position = Vector2(896, 676)
+position = Vector2(896, 672)
 texture = ExtResource("20_lb42s")
 centered = false
 offset = Vector2(-32, -25)
 
 [node name="BlueFlowers_3" type="Sprite2D" parent="Decor" unique_id=1575013873]
-position = Vector2(1035.5, 676)
+position = Vector2(1035.5, 672)
 texture = ExtResource("21_qbiwc")
 centered = false
 offset = Vector2(-11.5, -32)
 
 [node name="RedFlowers_4" type="Sprite2D" parent="Decor" unique_id=104446558]
-position = Vector2(1195, 548)
+position = Vector2(1195, 544)
 texture = ExtResource("22_tyvae")
 centered = false
 offset = Vector2(-15, -29)
 
 [node name="SmallRock_5" type="Sprite2D" parent="Decor" unique_id=1091171211]
-position = Vector2(1291, 548)
+position = Vector2(1291, 544)
 texture = ExtResource("23_spqn3")
 centered = false
 offset = Vector2(-16, -32)
 
 [node name="bigBush_6" type="Sprite2D" parent="Decor" unique_id=1287885163]
-position = Vector2(1386.5, 548)
+position = Vector2(1386.5, 544)
 texture = ExtResource("19_hv7qf")
 centered = false
 offset = Vector2(-25.5, -27)
 
 [node name="BlueTallFlower_7" type="Sprite2D" parent="Decor" unique_id=1257105885]
-position = Vector2(1469.5, 548)
+position = Vector2(1469.5, 544)
 texture = ExtResource("24_1faq4")
 centered = false
 offset = Vector2(-16.5, -55)
 
 [node name="smallBush_8" type="Sprite2D" parent="Decor" unique_id=420465112]
-position = Vector2(1584, 548)
+position = Vector2(1584, 544)
 texture = ExtResource("25_pgn5c")
 centered = false
 offset = Vector2(-16, -29)
 
 [node name="bigBush_9" type="Sprite2D" parent="Decor" unique_id=863350034]
-position = Vector2(1721.5, 548)
+position = Vector2(1721.5, 544)
 texture = ExtResource("19_hv7qf")
 centered = false
 offset = Vector2(-25.5, -27)
 
 [node name="SmallPlant_10" type="Sprite2D" parent="Decor" unique_id=334773237]
-position = Vector2(1791, 548)
+position = Vector2(1791, 544)
 texture = ExtResource("26_wqfh3")
 centered = false
 offset = Vector2(-16, -27)
@@ -491,14 +491,14 @@ z_index = -4
 
 [node name="pine_l_0" type="Sprite2D" parent="Props_b" unique_id=667618877]
 modulate = Color(0.452, 0.52639997, 0.5648, 1)
-position = Vector2(104, 547)
+position = Vector2(104, 544)
 texture = SubResource("AtlasTexture_vbcmc")
 centered = false
 offset = Vector2(-48, -122)
 
 [node name="round_l_1" type="Sprite2D" parent="Props_b" unique_id=1550705515]
 modulate = Color(0.452, 0.52639997, 0.5648, 1)
-position = Vector2(312, 675)
+position = Vector2(312, 672)
 texture = SubResource("AtlasTexture_goo5f")
 centered = false
 offset = Vector2(-46, -126)
@@ -506,14 +506,14 @@ flip_h = true
 
 [node name="willow_l_2" type="Sprite2D" parent="Props_b" unique_id=1225095476]
 modulate = Color(0.452, 0.52639997, 0.5648, 1)
-position = Vector2(520, 707)
+position = Vector2(520, 704)
 texture = SubResource("AtlasTexture_cf1gd")
 centered = false
 offset = Vector2(-48, -126)
 
 [node name="pine_l_4" type="Sprite2D" parent="Props_b" unique_id=1037615977]
 modulate = Color(0.452, 0.52639997, 0.5648, 1)
-position = Vector2(728, 675)
+position = Vector2(728, 672)
 texture = SubResource("AtlasTexture_anfx5")
 centered = false
 offset = Vector2(-48, -122)
@@ -521,14 +521,14 @@ flip_h = true
 
 [node name="round_l_5" type="Sprite2D" parent="Props_b" unique_id=1018138185]
 modulate = Color(0.452, 0.52639997, 0.5648, 1)
-position = Vector2(936, 675)
+position = Vector2(936, 672)
 texture = SubResource("AtlasTexture_lc6mw")
 centered = false
 offset = Vector2(-46, -126)
 
 [node name="willow_l_7" type="Sprite2D" parent="Props_b" unique_id=1889792757]
 modulate = Color(0.452, 0.52639997, 0.5648, 1)
-position = Vector2(1200, 547)
+position = Vector2(1200, 544)
 texture = SubResource("AtlasTexture_1j2ly")
 centered = false
 offset = Vector2(-48, -126)
@@ -536,14 +536,14 @@ flip_h = true
 
 [node name="pine_l_8" type="Sprite2D" parent="Props_b" unique_id=1772791399]
 modulate = Color(0.452, 0.52639997, 0.5648, 1)
-position = Vector2(1352, 547)
+position = Vector2(1352, 544)
 texture = SubResource("AtlasTexture_mtexf")
 centered = false
 offset = Vector2(-48, -122)
 
 [node name="round_l_10" type="Sprite2D" parent="Props_b" unique_id=1944833753]
 modulate = Color(0.452, 0.52639997, 0.5648, 1)
-position = Vector2(1560, 547)
+position = Vector2(1560, 544)
 texture = SubResource("AtlasTexture_yt48b")
 centered = false
 offset = Vector2(-46, -126)
@@ -551,14 +551,14 @@ flip_h = true
 
 [node name="willow_l_11" type="Sprite2D" parent="Props_b" unique_id=761730375]
 modulate = Color(0.452, 0.52639997, 0.5648, 1)
-position = Vector2(1768, 547)
+position = Vector2(1768, 544)
 texture = SubResource("AtlasTexture_kolld")
 centered = false
 offset = Vector2(-48, -126)
 
 [node name="pine_l_13" type="Sprite2D" parent="Props_b" unique_id=718354693]
 modulate = Color(0.452, 0.52639997, 0.5648, 1)
-position = Vector2(1976, 547)
+position = Vector2(1976, 544)
 texture = SubResource("AtlasTexture_gemid")
 centered = false
 offset = Vector2(-48, -122)
@@ -566,7 +566,7 @@ flip_h = true
 
 [node name="willow_l_14" type="Sprite2D" parent="Props_b" unique_id=1998482328]
 modulate = Color(0.33990398, 0.39585277, 0.42472962, 1)
-position = Vector2(304, 675)
+position = Vector2(304, 672)
 scale = Vector2(1.55, 1.55)
 texture = SubResource("AtlasTexture_gcxjw")
 centered = false
@@ -575,7 +575,7 @@ flip_h = true
 
 [node name="willow_l_15" type="Sprite2D" parent="Props_b" unique_id=1413823823]
 modulate = Color(0.33990398, 0.39585277, 0.42472962, 1)
-position = Vector2(648, 707)
+position = Vector2(648, 704)
 scale = Vector2(1.55, 1.55)
 texture = SubResource("AtlasTexture_a7c27")
 centered = false
@@ -584,7 +584,7 @@ flip_h = true
 
 [node name="pine_l_16" type="Sprite2D" parent="Props_b" unique_id=1837543876]
 modulate = Color(0.33990398, 0.39585277, 0.42472962, 1)
-position = Vector2(1040, 675)
+position = Vector2(1040, 672)
 scale = Vector2(1.55, 1.55)
 texture = SubResource("AtlasTexture_ahcnf")
 centered = false
@@ -593,7 +593,7 @@ flip_h = true
 
 [node name="round_l_17" type="Sprite2D" parent="Props_b" unique_id=716931049]
 modulate = Color(0.33990398, 0.39585277, 0.42472962, 1)
-position = Vector2(1480, 547)
+position = Vector2(1480, 544)
 scale = Vector2(1.55, 1.55)
 texture = SubResource("AtlasTexture_g8850")
 centered = false
@@ -602,7 +602,7 @@ flip_h = true
 
 [node name="round_l_18" type="Sprite2D" parent="Props_b" unique_id=402123897]
 modulate = Color(0.33990398, 0.39585277, 0.42472962, 1)
-position = Vector2(1896, 547)
+position = Vector2(1896, 544)
 scale = Vector2(1.55, 1.55)
 texture = SubResource("AtlasTexture_cr606")
 centered = false
@@ -611,14 +611,14 @@ flip_h = true
 
 [node name="Bushes_19" type="Sprite2D" parent="Props_b" unique_id=91476121]
 modulate = Color(0.472, 0.5328, 0.6632, 1)
-position = Vector2(128, 547)
+position = Vector2(128, 544)
 texture = SubResource("AtlasTexture_3g18x")
 centered = false
 offset = Vector2(-28.5, -61)
 
 [node name="Tronco_20" type="Sprite2D" parent="Props_b" unique_id=190384536]
 modulate = Color(0.472, 0.5328, 0.6632, 1)
-position = Vector2(344, 675)
+position = Vector2(344, 672)
 texture = SubResource("AtlasTexture_hso47")
 centered = false
 offset = Vector2(-32, -25)
@@ -626,14 +626,14 @@ flip_h = true
 
 [node name="BigRock_21" type="Sprite2D" parent="Props_b" unique_id=1473478585]
 modulate = Color(0.472, 0.5328, 0.6632, 1)
-position = Vector2(464, 707)
+position = Vector2(464, 704)
 texture = SubResource("AtlasTexture_flfbc")
 centered = false
 offset = Vector2(-16, -55)
 
 [node name="Bushes_22" type="Sprite2D" parent="Props_b" unique_id=777658607]
 modulate = Color(0.472, 0.5328, 0.6632, 1)
-position = Vector2(648, 707)
+position = Vector2(648, 704)
 texture = SubResource("AtlasTexture_fee37")
 centered = false
 offset = Vector2(-28.5, -61)
@@ -641,14 +641,14 @@ flip_h = true
 
 [node name="SmallPlant_23" type="Sprite2D" parent="Props_b" unique_id=706645701]
 modulate = Color(0.472, 0.5328, 0.6632, 1)
-position = Vector2(760, 675)
+position = Vector2(760, 672)
 texture = SubResource("AtlasTexture_x8uyf")
 centered = false
 offset = Vector2(-16, -27)
 
 [node name="Bushes_24" type="Sprite2D" parent="Props_b" unique_id=842931777]
 modulate = Color(0.472, 0.5328, 0.6632, 1)
-position = Vector2(872, 675)
+position = Vector2(872, 672)
 texture = SubResource("AtlasTexture_22r4g")
 centered = false
 offset = Vector2(-28.5, -61)
@@ -656,14 +656,14 @@ flip_h = true
 
 [node name="Tronco_25" type="Sprite2D" parent="Props_b" unique_id=1804212297]
 modulate = Color(0.472, 0.5328, 0.6632, 1)
-position = Vector2(1016, 675)
+position = Vector2(1016, 672)
 texture = SubResource("AtlasTexture_73v16")
 centered = false
 offset = Vector2(-32, -25)
 
 [node name="BigRock_26" type="Sprite2D" parent="Props_b" unique_id=1849113167]
 modulate = Color(0.472, 0.5328, 0.6632, 1)
-position = Vector2(1200, 547)
+position = Vector2(1200, 544)
 texture = SubResource("AtlasTexture_r3vcf")
 centered = false
 offset = Vector2(-16, -55)
@@ -671,14 +671,14 @@ flip_h = true
 
 [node name="Bushes_27" type="Sprite2D" parent="Props_b" unique_id=649425587]
 modulate = Color(0.472, 0.5328, 0.6632, 1)
-position = Vector2(1368, 547)
+position = Vector2(1368, 544)
 texture = SubResource("AtlasTexture_qn2r0")
 centered = false
 offset = Vector2(-28.5, -61)
 
 [node name="SmallPlant_28" type="Sprite2D" parent="Props_b" unique_id=333775947]
 modulate = Color(0.472, 0.5328, 0.6632, 1)
-position = Vector2(1480, 547)
+position = Vector2(1480, 544)
 texture = SubResource("AtlasTexture_pqtps")
 centered = false
 offset = Vector2(-16, -27)
@@ -686,14 +686,14 @@ flip_h = true
 
 [node name="Bushes_29" type="Sprite2D" parent="Props_b" unique_id=70875772]
 modulate = Color(0.472, 0.5328, 0.6632, 1)
-position = Vector2(1592, 547)
+position = Vector2(1592, 544)
 texture = SubResource("AtlasTexture_yri8j")
 centered = false
 offset = Vector2(-28.5, -61)
 
 [node name="Tronco_30" type="Sprite2D" parent="Props_b" unique_id=1416110120]
 modulate = Color(0.472, 0.5328, 0.6632, 1)
-position = Vector2(1784, 547)
+position = Vector2(1784, 544)
 texture = SubResource("AtlasTexture_51nig")
 centered = false
 offset = Vector2(-32, -25)
@@ -701,14 +701,14 @@ flip_h = true
 
 [node name="BigRock_31" type="Sprite2D" parent="Props_b" unique_id=333029326]
 modulate = Color(0.472, 0.5328, 0.6632, 1)
-position = Vector2(1896, 547)
+position = Vector2(1896, 544)
 texture = SubResource("AtlasTexture_mfups")
 centered = false
 offset = Vector2(-16, -55)
 
 [node name="willow_s_32" type="Sprite2D" parent="Props_b" unique_id=1184126801]
 modulate = Color(0.3842, 0.44744, 0.48008004, 1)
-position = Vector2(56, 547)
+position = Vector2(56, 544)
 texture = SubResource("AtlasTexture_s805i")
 centered = false
 offset = Vector2(-32, -89)
@@ -716,21 +716,21 @@ flip_h = true
 
 [node name="pine_s_33" type="Sprite2D" parent="Props_b" unique_id=951635353]
 modulate = Color(0.3842, 0.44744, 0.48008004, 1)
-position = Vector2(304, 675)
+position = Vector2(304, 672)
 texture = SubResource("AtlasTexture_rxmrl")
 centered = false
 offset = Vector2(-25, -90)
 
 [node name="willow_s_34" type="Sprite2D" parent="Props_b" unique_id=1423513428]
 modulate = Color(0.3842, 0.44744, 0.48008004, 1)
-position = Vector2(408, 675)
+position = Vector2(408, 672)
 texture = SubResource("AtlasTexture_ocs03")
 centered = false
 offset = Vector2(-32, -89)
 
 [node name="pine_s_35" type="Sprite2D" parent="Props_b" unique_id=974564020]
 modulate = Color(0.3842, 0.44744, 0.48008004, 1)
-position = Vector2(584, 707)
+position = Vector2(584, 704)
 texture = SubResource("AtlasTexture_mgm5p")
 centered = false
 offset = Vector2(-25, -90)
@@ -738,21 +738,21 @@ flip_h = true
 
 [node name="willow_s_36" type="Sprite2D" parent="Props_b" unique_id=1322197890]
 modulate = Color(0.3842, 0.44744, 0.48008004, 1)
-position = Vector2(760, 675)
+position = Vector2(760, 672)
 texture = SubResource("AtlasTexture_pedqb")
 centered = false
 offset = Vector2(-32, -89)
 
 [node name="pine_s_37" type="Sprite2D" parent="Props_b" unique_id=148972726]
 modulate = Color(0.3842, 0.44744, 0.48008004, 1)
-position = Vector2(936, 675)
+position = Vector2(936, 672)
 texture = SubResource("AtlasTexture_pwx56")
 centered = false
 offset = Vector2(-25, -90)
 
 [node name="willow_s_38" type="Sprite2D" parent="Props_b" unique_id=1803841634]
 modulate = Color(0.3842, 0.44744, 0.48008004, 1)
-position = Vector2(1040, 675)
+position = Vector2(1040, 672)
 texture = SubResource("AtlasTexture_4oar7")
 centered = false
 offset = Vector2(-32, -89)
@@ -760,21 +760,21 @@ flip_h = true
 
 [node name="pine_s_39" type="Sprite2D" parent="Props_b" unique_id=1810452374]
 modulate = Color(0.3842, 0.44744, 0.48008004, 1)
-position = Vector2(1288, 547)
+position = Vector2(1288, 544)
 texture = SubResource("AtlasTexture_aiv6h")
 centered = false
 offset = Vector2(-25, -90)
 
 [node name="willow_s_40" type="Sprite2D" parent="Props_b" unique_id=1436469948]
 modulate = Color(0.3842, 0.44744, 0.48008004, 1)
-position = Vector2(1464, 547)
+position = Vector2(1464, 544)
 texture = SubResource("AtlasTexture_7nnjg")
 centered = false
 offset = Vector2(-32, -89)
 
 [node name="pine_s_41" type="Sprite2D" parent="Props_b" unique_id=982683959]
 modulate = Color(0.3842, 0.44744, 0.48008004, 1)
-position = Vector2(1640, 547)
+position = Vector2(1640, 544)
 texture = SubResource("AtlasTexture_rd6ri")
 centered = false
 offset = Vector2(-25, -90)
@@ -782,14 +782,14 @@ flip_h = true
 
 [node name="willow_s_42" type="Sprite2D" parent="Props_b" unique_id=1554632227]
 modulate = Color(0.3842, 0.44744, 0.48008004, 1)
-position = Vector2(1816, 547)
+position = Vector2(1816, 544)
 texture = SubResource("AtlasTexture_06sk3")
 centered = false
 offset = Vector2(-32, -89)
 
 [node name="pine_s_43" type="Sprite2D" parent="Props_b" unique_id=1612471604]
 modulate = Color(0.3842, 0.44744, 0.48008004, 1)
-position = Vector2(1992, 547)
+position = Vector2(1992, 544)
 texture = SubResource("AtlasTexture_txly5")
 centered = false
 offset = Vector2(-25, -90)
@@ -799,34 +799,34 @@ z_index = -1
 
 [node name="pine_l_3" type="Sprite2D" parent="Props_m" unique_id=1424096589]
 modulate = Color(0.80799997, 0.84000003, 0.90400004, 1)
-position = Vector2(728, 675)
+position = Vector2(728, 672)
 texture = SubResource("AtlasTexture_yg3s1")
 centered = false
 offset = Vector2(-48, -122)
 
 [node name="round_l_6" type="Sprite2D" parent="Props_m" unique_id=644225931]
 modulate = Color(0.80799997, 0.84000003, 0.90400004, 1)
-position = Vector2(1040, 675)
+position = Vector2(1040, 672)
 texture = SubResource("AtlasTexture_tapdw")
 centered = false
 offset = Vector2(-46, -126)
 
 [node name="pine_l_9" type="Sprite2D" parent="Props_m" unique_id=84874476]
 modulate = Color(0.80799997, 0.84000003, 0.90400004, 1)
-position = Vector2(1464, 547)
+position = Vector2(1464, 544)
 texture = SubResource("AtlasTexture_4d1t7")
 centered = false
 offset = Vector2(-48, -122)
 
 [node name="round_l_12" type="Sprite2D" parent="Props_m" unique_id=1813797542]
 modulate = Color(0.80799997, 0.84000003, 0.90400004, 1)
-position = Vector2(1880, 547)
+position = Vector2(1880, 544)
 texture = SubResource("AtlasTexture_s02wq")
 centered = false
 offset = Vector2(-46, -126)
 
 [node name="TallSign_44" type="Sprite2D" parent="Props_m" unique_id=518810394]
-position = Vector2(56, 547)
+position = Vector2(56, 544)
 texture = SubResource("AtlasTexture_1mcnu")
 centered = false
 offset = Vector2(-15, -64)

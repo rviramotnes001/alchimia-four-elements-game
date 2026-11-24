@@ -244,21 +244,21 @@ z_index = -4
 
 [node name="pine_l_3" type="Sprite2D" parent="Props_b" unique_id=1458983158]
 modulate = Color(0.58, 0.68, 0.68, 1)
-position = Vector2(176, 307)
+position = Vector2(176, 304)
 texture = SubResource("AtlasTexture_lf8vv")
 centered = false
 offset = Vector2(-48, -122)
 
 [node name="round_l_4" type="Sprite2D" parent="Props_b" unique_id=1081932162]
 modulate = Color(0.58, 0.68, 0.68, 1)
-position = Vector2(616, 307)
+position = Vector2(616, 304)
 texture = SubResource("AtlasTexture_wc4rc")
 centered = false
 offset = Vector2(-46, -126)
 
 [node name="pine_l_5" type="Sprite2D" parent="Props_b" unique_id=719471394]
 modulate = Color(0.58, 0.68, 0.68, 1)
-position = Vector2(936, 275)
+position = Vector2(936, 272)
 texture = SubResource("AtlasTexture_qf4b4")
 centered = false
 offset = Vector2(-48, -122)
@@ -267,62 +267,62 @@ offset = Vector2(-48, -122)
 z_index = -1
 
 [node name="TallSign_0" type="Sprite2D" parent="Props_m" unique_id=1037030441]
-position = Vector2(48, 323)
+position = Vector2(48, 320)
 texture = SubResource("AtlasTexture_t7ays")
 centered = false
 offset = Vector2(-15, -64)
 
 [node name="willow_l_1" type="Sprite2D" parent="Props_m" unique_id=1017413332]
-position = Vector2(144, 307)
+position = Vector2(144, 304)
 texture = SubResource("AtlasTexture_uousw")
 centered = false
 offset = Vector2(-48, -126)
 
 [node name="OrangeFlowers_2" type="Sprite2D" parent="Props_m" unique_id=831828941]
-position = Vector2(80, 323)
+position = Vector2(80, 320)
 texture = SubResource("AtlasTexture_afm0r")
 centered = false
 offset = Vector2(-11.5, -31)
 
 [node name="HornLight_6" type="Sprite2D" parent="Props_m" unique_id=1548424026]
-position = Vector2(296, 275)
+position = Vector2(296, 272)
 texture = SubResource("AtlasTexture_x73li")
 centered = false
 offset = Vector2(-12, -42)
 
 [node name="BigElementRockNotFilled_8" type="Sprite2D" parent="Props_m" unique_id=1636105658]
-position = Vector2(392, 275)
+position = Vector2(392, 272)
 texture = SubResource("AtlasTexture_i65fq")
 centered = false
 offset = Vector2(-16, -61)
 
 [node name="HornLight_10" type="Sprite2D" parent="Props_m" unique_id=1099557657]
-position = Vector2(560, 307)
+position = Vector2(560, 304)
 texture = SubResource("AtlasTexture_wdvbp")
 centered = false
 offset = Vector2(-12, -42)
 
 [node name="Tronco_11" type="Sprite2D" parent="Props_m" unique_id=1750303479]
-position = Vector2(592, 307)
+position = Vector2(592, 304)
 texture = SubResource("AtlasTexture_gcyd6")
 centered = false
 offset = Vector2(-32, -25)
 
 [node name="pine_l_15" type="Sprite2D" parent="Props_m" unique_id=462990544]
-position = Vector2(968, 275)
+position = Vector2(968, 272)
 texture = SubResource("AtlasTexture_qp0xw")
 centered = false
 offset = Vector2(-48, -122)
 
 [node name="BigRock_16" type="Sprite2D" parent="Props_m" unique_id=1156172561]
-position = Vector2(1064, 275)
+position = Vector2(1064, 272)
 texture = SubResource("AtlasTexture_we2lb")
 centered = false
 offset = Vector2(-16, -55)
 flip_h = true
 
 [node name="BiggerLight_18" type="Sprite2D" parent="Props_m" unique_id=802159745]
-position = Vector2(1240, 275)
+position = Vector2(1240, 272)
 texture = SubResource("AtlasTexture_lpqe1")
 centered = false
 offset = Vector2(-26, -62)
@@ -331,25 +331,25 @@ offset = Vector2(-26, -62)
 z_index = 3
 
 [node name="RedFlowers_12" type="Sprite2D" parent="Props_f" unique_id=1001688299]
-position = Vector2(688, 339)
+position = Vector2(688, 336)
 texture = SubResource("AtlasTexture_8blnd")
 centered = false
 offset = Vector2(-15, -29)
 
 [node name="SmallRock_13" type="Sprite2D" parent="Props_f" unique_id=309910536]
-position = Vector2(696, 339)
+position = Vector2(696, 336)
 texture = SubResource("AtlasTexture_kvkgq")
 centered = false
 offset = Vector2(-16, -32)
 
 [node name="BlueFlowers_14" type="Sprite2D" parent="Props_f" unique_id=1595797418]
-position = Vector2(776, 339)
+position = Vector2(776, 336)
 texture = SubResource("AtlasTexture_8hiyx")
 centered = false
 offset = Vector2(-11.5, -32)
 
 [node name="SmallPlant_17" type="Sprite2D" parent="Props_f" unique_id=348475262]
-position = Vector2(1128, 275)
+position = Vector2(1128, 272)
 texture = SubResource("AtlasTexture_dqbdm")
 centered = false
 offset = Vector2(-16, -27)

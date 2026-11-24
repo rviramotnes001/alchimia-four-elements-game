@@ -32,7 +32,7 @@ func _ready() -> void:
 	_front.centered = false
 	_front.offset = Vector2(-15, -16)
 	_front.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_front.z_index = 2
+	_front.z_index = 0  # mismo z que el cuerpo (-2): siempre detrás del jugador
 	_front.visible = false
 	add_child(_front)
 	# Cofres con llave: brillo del color de la llave en la cerradura.
@@ -180,8 +180,9 @@ func _rise_item(kind: int, value: int) -> void:
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	s.scale = Vector2.ONE * 0.8
 	s.position = Vector2(randf_range(-5, 5), -10)
-	s.z_index = 1
+	s.z_index = 0
 	add_child(s)
+	move_child(s, _front.get_index())  # entre el cuerpo y la tapa frontal
 	var glow := Sprite2D.new()
 	glow.texture = TreeArt.soft_glow_texture(32)
 	glow.material = TreeArt.additive()

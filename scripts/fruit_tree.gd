@@ -79,7 +79,12 @@ func on_plain_hit(_source: Node) -> void:
 		tw.tween_property(_spr, "position:x", 1.5 if i % 2 == 0 else -1.5, 0.04)
 	tw.tween_property(_spr, "position:x", 0.0, 0.04)
 	# Probabilidad de que caiga una fruta (si aún quedan).
-	if _taken >= count or randf() > drop_chance:
+	if _taken >= count:
+		var w0 := TreeArt.world_of(self)
+		if w0 != null and w0.has_method("show_toast"):
+			w0.show_toast("Este árbol ya no tiene fruta")
+		return
+	if randf() > drop_chance:
 		return
 	var f := _fruits[_taken]
 	f.visible = false

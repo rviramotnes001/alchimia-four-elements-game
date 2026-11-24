@@ -82,11 +82,13 @@ func _process(_delta: float) -> void:
 		return
 	var near := _player != null and not opened and not _busy
 	var sym := "!"
+	var txt := "Abrir"
 	if near and key != "":
 		var w := TreeArt.world_of(self)
 		if w == null or int(w.get_flag(_key_flag(), 0)) <= 0:
 			sym = "?"  # falta la llave
-	_bubble.show_bubble(near, sym)
+			txt = "Falta llave de %s" % ("plata" if key == "silver" else "oro")
+	_bubble.show_bubble(near, sym, txt)
 
 
 func _key_flag() -> String:

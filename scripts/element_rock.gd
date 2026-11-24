@@ -86,7 +86,7 @@ func _process(_delta: float) -> void:
 		return
 	var near := _player != null and filled < required and not _depositing
 	var sym := "!" if (_player != null and _player.essence_counts[element] > 0) else "?"
-	_bubble.show_bubble(near, sym)
+	_bubble.show_bubble(near, sym, "Depositar esencia" if sym == "!" else "Falta esencia")
 
 
 func is_full() -> bool:

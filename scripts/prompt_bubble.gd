@@ -6,6 +6,7 @@ extends Node
 ## Uso: var b := PromptBubble.attach(self, Vector2(0, -46)); b.show_bubble(true, "!")
 
 var symbol := "!"
+var label := ""
 var _layer: CanvasLayer
 var _node: Node2D
 var _owner2d: Node2D
@@ -44,9 +45,10 @@ func _process(delta: float) -> void:
 		_node.queue_redraw()
 
 
-func show_bubble(value: bool, sym := "!") -> void:
-	if sym != symbol:
+func show_bubble(value: bool, sym := "!", text := "") -> void:
+	if sym != symbol or text != label:
 		symbol = sym
+		label = text
 		if _node:
 			_node.queue_redraw()
 	if value == _shown:
@@ -96,3 +98,14 @@ func _draw_bubble() -> void:
 			var txt := InputGlyphs.action_text(&"interact")
 			_node.draw_string(font, Vector2(o.x + 19, mid + 5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.6))
 			_node.draw_string(font, Vector2(o.x + 18, mid + 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, cream)
+	# Texto de la acción ("Abrir", "Depositar"...) junto al globo.
+	if label != "":
+		var font2 := ThemeDB.fallback_font
+		var gx := o.x + 18.0
+		if symbol == "!":
+			var t2 := InputGlyphs.action_glyph(&"interact")
+			gx += (t2.get_size().x + 3.0) if t2 != null else (InputGlyphs.action_text(&"interact").length() * 6.0 + 4.0)
+		else:
+			gx = o.x + 18.0
+		_node.draw_string(font2, Vector2(gx + 1, o.y + 12), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.7))
+		_node.draw_string(font2, Vector2(gx, o.y + 11), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.97, 0.9, 0.66))

@@ -1,7 +1,7 @@
 @tool
 class_name PromptBubble
 extends Node
-## Globo de interacción sobre un objeto: "!" = puedes interactuar, "?" = falta algo (llave, esencias...).
+## Aviso de interacción sobre un objeto: solo la tecla/botón de interactuar + texto de la acción. Símbolo "?" = falta algo (se atenúa).
 ## Se dibuja en una capa propia que sigue la cámara, así la oscuridad de la sala (CanvasModulate) no lo apaga.
 ## Uso: var b := PromptBubble.attach(self, Vector2(0, -46)); b.show_bubble(true, "!")
 
@@ -64,48 +64,29 @@ func show_bubble(value: bool, sym := "!", text := "") -> void:
 
 
 func _draw_bubble() -> void:
-	var o := Vector2(-7, -16)
-	var border := Color(0.42, 0.3, 0.18)
+	# Solo la tecla/botón de interactuar (según el dispositivo activo) y el texto de la acción.
+	# symbol "?" = falta algo: se dibuja atenuado.
 	var cream := Color(0.97, 0.9, 0.66)
-	var shade := Color(0.86, 0.76, 0.5)
-	var ink := Color(0.33, 0.22, 0.12)
-	# Sombra suave y marco redondeado (esquinas recortadas).
-	_node.draw_rect(Rect2(o + Vector2(1, 1), Vector2(12, 14)), Color(0, 0, 0, 0.25))
-	_node.draw_rect(Rect2(o + Vector2(1, 0), Vector2(12, 14)), border)
-	_node.draw_rect(Rect2(o + Vector2(0, 1), Vector2(14, 12)), border)
-	_node.draw_rect(Rect2(o + Vector2(2, 1), Vector2(10, 12)), cream)
-	_node.draw_rect(Rect2(o + Vector2(1, 2), Vector2(12, 10)), cream)
-	_node.draw_rect(Rect2(o + Vector2(2, 11), Vector2(10, 2)), shade)
-	# Colita
-	_node.draw_rect(Rect2(o + Vector2(5, 14), Vector2(4, 1)), border)
-	_node.draw_rect(Rect2(o + Vector2(6, 15), Vector2(2, 1)), border)
-	if symbol == "!":
-		_node.draw_rect(Rect2(o + Vector2(6, 3), Vector2(2, 5)), ink)
-		_node.draw_rect(Rect2(o + Vector2(6, 9), Vector2(2, 2)), ink)
-	else:
-		for r in [Rect2(5, 3, 4, 1), Rect2(4, 4, 2, 1), Rect2(8, 4, 2, 1), Rect2(8, 5, 2, 1),
-				Rect2(7, 6, 2, 1), Rect2(6, 7, 2, 2), Rect2(6, 10, 2, 1)]:
-			_node.draw_rect(Rect2(o + r.position, r.size), ink)
-	# Botón/tecla de interactuar a la derecha del globo "!" (según el dispositivo activo: teclado o mando).
-	if symbol == "!":
-		var tex := InputGlyphs.action_glyph(&"interact")
-		var mid := o.y + 7.0
-		if tex != null:
-			var sz := tex.get_size()
-			_node.draw_texture(tex, Vector2(o.x + 18, mid - sz.y * 0.5))
-		elif InputMap.has_action(&"interact"):
-			var font := ThemeDB.fallback_font
-			var txt := InputGlyphs.action_text(&"interact")
-			_node.draw_string(font, Vector2(o.x + 19, mid + 5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.6))
-			_node.draw_string(font, Vector2(o.x + 18, mid + 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, cream)
-	# Texto de la acción ("Abrir", "Depositar"...) junto al globo.
+	var dim := symbol == "?"
+	var tint := Color(1, 1, 1, 0.55) if dim else Color.WHITE
+	var font := ThemeDB.fallback_font
+	var tex := InputGlyphs.action_glyph(&"interact")
+	var gw := 0.0
+	if tex != null:
+		gw = tex.get_size().x
+	elif InputMap.has_action(&"interact"):
+		gw = InputGlyphs.action_text(&"interact").length() * 6.0 + 4.0
+	var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x if label != "" else 0.0
+	var total := gw + (4.0 + tw if label != "" else 0.0)
+	var x := -total * 0.5
+	var mid := -8.0
+	if tex != null:
+		_node.draw_texture(tex, Vector2(x, mid - tex.get_size().y * 0.5), tint)
+	elif InputMap.has_action(&"interact"):
+		var txt := InputGlyphs.action_text(&"interact")
+		_node.draw_string(font, Vector2(x + 1, mid + 5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.6))
+		_node.draw_string(font, Vector2(x, mid + 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, cream * tint)
 	if label != "":
-		var font2 := ThemeDB.fallback_font
-		var gx := o.x + 18.0
-		if symbol == "!":
-			var t2 := InputGlyphs.action_glyph(&"interact")
-			gx += (t2.get_size().x + 3.0) if t2 != null else (InputGlyphs.action_text(&"interact").length() * 6.0 + 4.0)
-		else:
-			gx = o.x + 18.0
-		_node.draw_string(font2, Vector2(gx + 1, o.y + 12), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.7))
-		_node.draw_string(font2, Vector2(gx, o.y + 11), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.97, 0.9, 0.66))
+		var lx := x + gw + 4.0
+		_node.draw_string(font, Vector2(lx + 1, mid + 5), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.75))
+		_node.draw_string(font, Vector2(lx, mid + 4), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, cream * tint)

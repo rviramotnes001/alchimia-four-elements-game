@@ -93,7 +93,7 @@ region = Rect2(0, 0, 32, 55)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ps5p6"]
 atlas = ExtResource("28_efdku")
-region = Rect2(0, 1, 57, 61)
+region = Rect2(1, 1, 32, 29)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5fca5"]
 atlas = ExtResource("30_1krck")
@@ -505,7 +505,7 @@ modulate = Color(0.564, 0.6386, 0.7184, 1)
 position = Vector2(1368, 643)
 texture = SubResource("AtlasTexture_ps5p6")
 centered = false
-offset = Vector2(-28.5, -61)
+offset = Vector2(-16, -29)
 
 [node name="SmallPlant_19" type="Sprite2D" parent="Props_b" unique_id=1202074184]
 modulate = Color(0.564, 0.6386, 0.7184, 1)

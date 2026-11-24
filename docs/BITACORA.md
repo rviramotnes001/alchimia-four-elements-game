@@ -553,3 +553,4 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 ## Decoración a ras del suelo
 - La decoración (Sprite2D en Decor/Props_b/m/f) estaba 3–4 px bajo la superficie del suelo. `tools/decor_raise.py` la sube hasta ras del tile (862 sprites en las 22 salas; la que ya estaba a ras no se toca). Backups en `rooms/_bak_decor/`. `tools/decor_check.py` muestra la distribución de alturas por sala.
 - B3 `Bushes_13` ahora usa solo el arbusto grande de `Bushes.png` (la imagen trae dos).
+- Arbustos: `Bushes.png` trae 2 arbustos; `tools/bushes_split.py` deja cada `Bushes_N` con uno solo (N impar = grande, N par = chico). 77 sprites en B3–E5. Backups en `rooms/_bak_bushes/`.

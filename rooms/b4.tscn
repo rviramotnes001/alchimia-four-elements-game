@@ -92,7 +92,7 @@ region = Rect2(4, 322, 92, 126)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_npl3r"]
 atlas = ExtResource("24_2338b")
-region = Rect2(0, 1, 57, 61)
+region = Rect2(1, 1, 32, 29)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3c2hc"]
 atlas = ExtResource("25_rs88q")
@@ -104,7 +104,7 @@ region = Rect2(0, 0, 32, 55)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xbhdp"]
 atlas = ExtResource("24_2338b")
-region = Rect2(0, 1, 57, 61)
+region = Rect2(0, 35, 57, 27)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_r08jp"]
 atlas = ExtResource("21_c06tl")
@@ -112,7 +112,7 @@ region = Rect2(0, 0, 32, 27)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hmlkt"]
 atlas = ExtResource("24_2338b")
-region = Rect2(0, 1, 57, 61)
+region = Rect2(0, 35, 57, 27)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_uqt82"]
 atlas = ExtResource("25_rs88q")
@@ -124,7 +124,7 @@ region = Rect2(0, 0, 32, 55)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2tdkj"]
 atlas = ExtResource("24_2338b")
-region = Rect2(0, 1, 57, 61)
+region = Rect2(1, 1, 32, 29)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8d25o"]
 atlas = ExtResource("21_c06tl")
@@ -444,7 +444,7 @@ modulate = Color(0.556, 0.6294, 0.7136, 1)
 position = Vector2(152, 512)
 texture = SubResource("AtlasTexture_npl3r")
 centered = false
-offset = Vector2(-28.5, -61)
+offset = Vector2(-16, -29)
 
 [node name="Tronco_11" type="Sprite2D" parent="Props_b" unique_id=1850888120]
 modulate = Color(0.556, 0.6294, 0.7136, 1)
@@ -466,7 +466,7 @@ modulate = Color(0.556, 0.6294, 0.7136, 1)
 position = Vector2(648, 416)
 texture = SubResource("AtlasTexture_xbhdp")
 centered = false
-offset = Vector2(-28.5, -61)
+offset = Vector2(-28.5, -27)
 flip_h = true
 
 [node name="SmallPlant_14" type="Sprite2D" parent="Props_b" unique_id=997566966]
@@ -481,7 +481,7 @@ modulate = Color(0.556, 0.6294, 0.7136, 1)
 position = Vector2(872, 416)
 texture = SubResource("AtlasTexture_hmlkt")
 centered = false
-offset = Vector2(-28.5, -61)
+offset = Vector2(-28.5, -27)
 flip_h = true
 
 [node name="Tronco_16" type="Sprite2D" parent="Props_b" unique_id=695716682]
@@ -504,7 +504,7 @@ modulate = Color(0.556, 0.6294, 0.7136, 1)
 position = Vector2(1368, 512)
 texture = SubResource("AtlasTexture_2tdkj")
 centered = false
-offset = Vector2(-28.5, -61)
+offset = Vector2(-16, -29)
 
 [node name="SmallPlant_19" type="Sprite2D" parent="Props_b" unique_id=1985555118]
 modulate = Color(0.556, 0.6294, 0.7136, 1)

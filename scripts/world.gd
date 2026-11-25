@@ -37,6 +37,7 @@ const ROOMS := {
 	&"e3": "res://rooms/e3.tscn",
 	&"e4": "res://rooms/e4.tscn",
 	&"e5": "res://rooms/e5.tscn",
+	&"golem": "res://rooms/golem.tscn",
 }
 const FADE_TIME := 0.18
 ## Fracción de las monedas que se pierde al morir (quedan en una bolsa en el sitio de la muerte).

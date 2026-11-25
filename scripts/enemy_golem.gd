@@ -1,0 +1,183 @@
+@tool
+class_name EnemyGolem
+extends EnemySatyr
+## Gólem de Agua (jefe del Capítulo 1). Arte provisional: el sátiro agrandado y tintado de piedra.
+## Fase 1 (>20 vida): camina hacia ti, golpe cuerpo a cuerpo y onda de choque al suelo (se salta).
+## Fase 2 (<=20): además hace caer rocas marcadas por una sombra roja.
+## Fase 3 (<=10): más rápido y más rocas. Al caer entrega el Agua y marca "golem_defeated".
+
+enum G { INTRO, WALK, WIND, ROCKS, RECOVER }
+
+const SCALE_UP := 2.2
+
+var g: G = G.INTRO
+var phase := 1
+var _t := 0.0
+var _special_cd := 3.0
+var _wave_done := false
+var _wave_mode := false
+
+
+func _setup() -> void:
+	super._setup()
+	max_health = 30
+	body_size = Vector2(34, 58)
+	contact_damage = 1
+	knockback = Vector2.ZERO
+	drop_chance = 0.0
+	attack_range = 56.0
+	attack_damage = 2
+	chase_speed = 44.0
+
+
+func _ready() -> void:
+	super._ready()
+	if Engine.is_editor_hint():
+		return
+	var w := get_tree().get_first_node_in_group("world")
+	if w != null and bool(w.get_flag("golem_defeated", false)):
+		queue_free()
+		return
+	_t = 1.6  # presentación: quieto e invulnerable un instante
+
+
+func _build_body() -> void:
+	super._build_body()
+	if _sprite != null:
+		_sprite.scale = Vector2.ONE * SCALE_UP
+		_sprite.position = -_sprite_anchor() * SCALE_UP
+		_sprite.modulate = Color(0.55, 0.75, 0.95)
+
+
+func take_damage(amount: int, from_x: float) -> void:
+	if g == G.INTRO or dead:
+		return
+	super.take_damage(amount, from_x)
+	_stun = 0.0  # un jefe no se queda aturdido
+	var np := 1 + int(health <= 20) + int(health <= 10)
+	if np != phase:
+		phase = np
+		_special_cd = 0.8
+		var w := get_tree().get_first_node_in_group("world")
+		if w != null and w.has_method("show_toast"):
+			w.show_toast("El Gólem se enfurece" if phase == 3 else "El Gólem hace temblar la cueva")
+
+
+func _think(delta: float) -> void:
+	_atk_cd = maxf(_atk_cd - delta, 0.0)
+	_special_cd = maxf(_special_cd - delta, 0.0)
+	var speed := chase_speed * (1.0 + 0.35 * (phase - 1))
+	match g:
+		G.INTRO:
+			velocity.x = 0.0
+			_t -= delta
+			if _t <= 0.0:
+				g = G.WALK
+		G.WALK:
+			facing = 1 if dx_to_player() >= 0.0 else -1
+			if _special_cd <= 0.0:
+				if phase >= 2 and randf() < 0.55:
+					_start_rocks()
+				else:
+					_start_wind(true)
+			elif _atk_cd <= 0.0 and absf(dx_to_player()) < attack_range and absf(dy_to_player()) < 40.0:
+				_start_wind(false)
+			elif absf(dx_to_player()) > 24.0 and is_on_floor():
+				velocity.x = facing * speed
+			else:
+				velocity.x = 0.0
+		G.WIND:
+			velocity.x = 0.0
+			var f := _sprite.frame
+			var active := f >= slash_frames.x and f <= slash_frames.y
+			if _wave_mode:
+				if active and not _wave_done:
+					_wave_done = true
+					var gp := Vector2(global_position.x, global_position.y)
+					Shockwave.spawn(get_parent(), gp + Vector2(-18, 0), -1, 2, 120.0 + 25.0 * phase)
+					Shockwave.spawn(get_parent(), gp + Vector2(18, 0), 1, 2, 120.0 + 25.0 * phase)
+			else:
+				melee_tick(active, attack_damage)
+			if not _sprite.is_playing():
+				melee_off()
+				_to_recover(0.9 - 0.15 * phase)
+		G.ROCKS:
+			velocity.x = 0.0
+			_t -= delta
+			if _t <= 0.0 and not _wave_done:
+				_wave_done = true
+				var n := 2 + phase
+				for i in n:
+					var x := player.global_position.x + (i - n / 2.0) * 38.0 + randf_range(-10.0, 10.0)
+					GolemRock.spawn(get_parent(), Vector2(x, global_position.y), 2, 0.85)
+			if _t <= -0.6:
+				_to_recover(0.9)
+		G.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
+			_t -= delta
+			if _t <= 0.0:
+				g = G.WALK
+
+
+func _start_wind(wave: bool) -> void:
+	g = G.WIND
+	_wave_mode = wave
+	_wave_done = false
+	facing = 1 if dx_to_player() >= 0.0 else -1
+	_sprite.play("attack")
+	_atk_cd = 1.4
+	if wave:
+		_special_cd = 4.0 - 0.6 * phase
+
+
+func _start_rocks() -> void:
+	g = G.ROCKS
+	_wave_done = false
+	_t = 0.7
+	_special_cd = 4.5 - 0.8 * phase
+
+
+func _to_recover(time: float) -> void:
+	g = G.RECOVER
+	_t = maxf(time, 0.3)
+
+
+func _pick_anim() -> String:
+	match g:
+		G.WALK:
+			return "chase" if absf(velocity.x) > 1.0 else "idle"
+		G.WIND:
+			return "attack"
+	return "idle"
+
+
+func _on_hurt() -> void:
+	pass
+
+
+func _die() -> void:
+	melee_off()
+	super._die()
+	_grant_water()
+
+
+func _grant_water() -> void:
+	var w := get_tree().get_first_node_in_group("world")
+	if w == null:
+		return
+	w.set_flag("golem_defeated", true)
+	w.set_flag("chapter1_done", true)
+	var p := get_tree().get_first_node_in_group("player")
+	if p != null and p.get("elemental") != null:
+		var e = p.elemental
+		e.water_jet = true
+		e.water_breathing = true
+		e.irrigation = true
+		e.unlock(Elements.Type.WATER)
+		e.select(Elements.Type.WATER)
+	w.save_game()
+	if w.has_method("show_toast"):
+		w.show_toast("¡Obtuviste el elemento Agua!")
+		await get_tree().create_timer(3.2).timeout
+		if is_instance_valid(w):
+			w.show_toast("Capítulo 1 completado")

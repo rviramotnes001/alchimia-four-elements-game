@@ -29,6 +29,7 @@
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BG01.png" id="25_7nab0"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGWater.png" id="26_k347i"]
 [ext_resource type="Script" path="res://scripts/chest.gd" id="chest_s"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_guardian.tscn" id="guardian_s"]
 
 [sub_resource type="Shader" id="Shader_6ebqm"]
 code = "shader_type canvas_item;
@@ -262,32 +263,6 @@ shape = SubResource("RectangleShape2D_ts48a")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=81164097]
 
-[node name="Satyr1" type="CharacterBody2D" parent="Enemies" unique_id=1472806117 instance=ExtResource("4_1elvn")]
-position = Vector2(648, 558)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("5_2e6wt")
-max_health = 4
-body_size = Vector2(18, 30)
-drop_chance = 0.85
-drop_count = Vector2i(2, 3)
-drop_weight_coin = 5.0
-drop_weight_essence = 3.0
-
-[node name="Satyr2" type="CharacterBody2D" parent="Enemies" unique_id=496339585 instance=ExtResource("4_1elvn")]
-position = Vector2(1000, 510)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("5_2e6wt")
-max_health = 4
-body_size = Vector2(18, 30)
-drop_chance = 0.85
-drop_count = Vector2i(2, 3)
-drop_weight_coin = 5.0
-drop_weight_essence = 3.0
-
 [node name="Mandrake1" type="CharacterBody2D" parent="Enemies" instance=ExtResource("x9000_Pa")]
 position = Vector2(424, 558)
 collision_layer = 4
@@ -301,19 +276,6 @@ drop_weight_coin = 3.0
 drop_weight_food = 3.0
 drop_weight_essence = 4.0
 
-[node name="Satyr3" type="CharacterBody2D" parent="Enemies" instance=ExtResource("4_1elvn")]
-position = Vector2(648, 558)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("5_2e6wt")
-max_health = 4
-body_size = Vector2(18, 30)
-drop_chance = 0.85
-drop_count = Vector2i(2, 3)
-drop_weight_coin = 5.0
-drop_weight_essence = 3.0
-
 [node name="Mandrake2" type="CharacterBody2D" parent="Enemies" instance=ExtResource("x9000_Pa")]
 position = Vector2(840, 558)
 collision_layer = 4
@@ -326,19 +288,6 @@ drop_chance = 0.7
 drop_weight_coin = 3.0
 drop_weight_food = 3.0
 drop_weight_essence = 4.0
-
-[node name="Satyr4" type="CharacterBody2D" parent="Enemies" instance=ExtResource("4_1elvn")]
-position = Vector2(1032, 510)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("5_2e6wt")
-max_health = 4
-body_size = Vector2(18, 30)
-drop_chance = 0.85
-drop_count = Vector2i(2, 3)
-drop_weight_coin = 5.0
-drop_weight_essence = 3.0
 
 [node name="Puzzle" type="Node2D" parent="." unique_id=505888748]
 
@@ -767,7 +716,5 @@ position = Vector2(0, 196)
 texture = ExtResource("26_k347i")
 centered = false
 
-[node name="ArcaGuardian" type="Node2D" parent="Puzzle"]
-position = Vector2(1416, 512)
-script = ExtResource("chest_s")
-loot = "key:cripta,essence:0:3,heart:2"
+[node name="Guardian1" type="CharacterBody2D" parent="Enemies" instance=ExtResource("guardian_s")]
+position = Vector2(1256, 510)

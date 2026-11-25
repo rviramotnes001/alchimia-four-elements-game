@@ -20,7 +20,7 @@ const SECTORS := {
 	# D · Raíces del Gran Árbol: plantas y sátiros (GDD).
 	"D": {"name": "Raíces del Gran Árbol", "depth": 3, "kinds": ["Mandrake", "Satyr", "Gota"]},
 	# E · Lago del Gólem: mezcla de todo, el más duro.
-	"E": {"name": "Lago del Gólem", "depth": 4, "kinds": ["Wolf", "Satyr", "Gota", "Wasp", "Mandrake"]},
+	"E": {"name": "Lago del Gólem", "depth": 4, "kinds": ["Wolf", "Satyr", "Gota", "Wasp", "Mandrake", "Golem"]},
 }
 const TOUGH := ["Wolf", "Satyr"]
 
@@ -49,6 +49,7 @@ const ROOMS := {
 	&"e3": {"sector": "E", "budget": 4},
 	&"e4": {"sector": "E", "budget": 8},
 	&"e5": {"sector": "E", "budget": 0},
+	&"golem": {"sector": "E", "budget": 99},
 }
 
 ## Separación mínima entre enemigos de una misma sala, en tiles (que no haya "oleadas").

@@ -243,6 +243,18 @@ target_spawn = &"right"
 [node name="Shape" type="CollisionShape2D" parent="Exits/ExitLeft" unique_id=1872988055]
 shape = SubResource("RectangleShape2D_pqtsn")
 
+[node name="ExitRight" type="Area2D" parent="Exits"]
+position = Vector2(1424, 288)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("3_do2ss")
+side = 1
+target_room = &"golem"
+target_spawn = &"left"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/ExitRight"]
+shape = SubResource("RectangleShape2D_pqtsn")
+
 [node name="Puzzle" type="Node2D" parent="." unique_id=527427324]
 
 [node name="Checkpoint" type="Node2D" parent="Puzzle" unique_id=560614360 instance=ExtResource("4_6cm8k")]

@@ -602,3 +602,10 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 - Cadena de llaves (la llave se gana DESPUÉS del cofre que abre): B3→raíz→C1 (adelante); B4 (llenar las 3 rocas, `reward_key` en ElementRock)→santuario→cofre de A3; E1 (cofre libre)→cascada→cofre alto de C3; D5 (cofre del guardián)→cripta→cofre de oro de D3. Nueva llave "santuario" en KeyDB.
 - Fill/descanso con menos enemigos: B4 (solo rata), C3 (2 ratas), E1 (solo gota), E4 (sin enemigos).
 - Carteles de pista (TutorialHint, textos HINT_* en texts.csv) en B4, A3, C3, D3, E1, E4. Pendiente: pistas de C5, D4, E2 (hay que verificar su solución antes), jefe real de D5, plataformas móviles/que caen.
+
+## Final del Capítulo 1 jugable (25 nov)
+- **Arena del Gólem** (`rooms/golem.tscn`, generada con `tools/golem_build.py` desde e5): E5 tiene ahora salida derecha (tras abrir PuertaGolem con la palanca) → arena; checkpoint `arena_golem`; muro derecho.
+- **Gólem** (`scripts/enemy_golem.gd`, `scenes/enemy_golem.tscn`): 30 de vida, 3 fases (>20, <=20, <=10). Camina hacia el jugador, tajo cuerpo a cuerpo y onda de choque al suelo (`shockwave.gd`, se salta); desde la fase 2 hace caer rocas con aviso rojo (`golem_rock.gd`). No se aturde. Al morir: flags `golem_defeated` y `chapter1_done`, desbloquea Agua (chorro, respiración, riego), guarda y avisa "Capítulo 1 completado". Arte provisional (sátiro x2.2 tintado).
+- **Guardián de D5** (`enemy_guardian.gd`): sátiro x1.5 con 14 de vida; al caer entrega la llave Cripta (una vez, flag `guardian:cripta`). Se quitó el cofre provisional y los 4 sátiros sueltos.
+- Las "piezas de puzzle" 1 y 2 se descartan: las piedras de E2 se llenan con esencias. Revisado: toda puerta/reja de B4–E5 tiene quien la abra.
+- Pendiente: arte real del Gólem y guardián, plataformas que caen en D2, pistas de C5/D4/E2, cutscene de entrada/final, balance con playtest, salas secretas S1–S4.

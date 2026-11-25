@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="18_a6233"]
 [ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="18_qruln"]
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="19_w1622"]
+[ext_resource type="Script" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_aoekb"]
 size = Vector2(32, 1280)
@@ -458,3 +459,12 @@ checkpoint_id = &"mirador"
 position = Vector2(648, 672)
 script = ExtResource("30_chest")
 loot = "essence:0:3,heart:2"
+key = "santuario"
+
+[node name="Hints" type="Node2D" parent="."]
+
+[node name="Pista_HINT_A3" type="Area2D" parent="Hints"]
+position = Vector2(648, 648)
+script = ExtResource("hint_s")
+text_key = "HINT_A3"
+size = Vector2(160, 110)

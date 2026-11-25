@@ -36,6 +36,7 @@
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGClouds.png" id="30_llq7n"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BG01.png" id="31_qqo8o"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGWater.png" id="34_3djan"]
+[ext_resource type="Script" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 
 [sub_resource type="Shader" id="Shader_epsp4"]
 code = "shader_type canvas_item;
@@ -268,21 +269,6 @@ shape = SubResource("RectangleShape2D_ouosi")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1519195446]
 
-[node name="Gota1" type="CharacterBody2D" parent="Enemies" unique_id=1014511225 instance=ExtResource("5_7euye")]
-position = Vector2(744, 510)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("6_3djan")
-max_health = 2
-body_size = Vector2(10, 14)
-stompable = true
-drop_chance = 0.6
-drop_weight_coin = 3.0
-drop_weight_food = 1.0
-drop_weight_essence = 6.0
-sprite_faces = 1
-
 [node name="Rat1" type="CharacterBody2D" parent="Enemies" unique_id=261464675 instance=ExtResource("7_ouosi")]
 position = Vector2(1224, 414)
 collision_layer = 4
@@ -296,19 +282,6 @@ drop_chance = 0.55
 drop_weight_coin = 8.0
 drop_weight_food = 1.0
 drop_weight_essence = 1.0
-
-[node name="Wolf1" type="CharacterBody2D" parent="Enemies" instance=ExtResource("x88319_Pa")]
-position = Vector2(1032, 446)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("x70184_Sc")
-contact_damage = 2
-body_size = Vector2(24, 26)
-drop_chance = 0.9
-drop_count = Vector2i(2, 3)
-drop_weight_coin = 5.0
-drop_weight_food = 3.0
 
 [node name="Rat2" type="CharacterBody2D" parent="Enemies" instance=ExtResource("7_ouosi")]
 position = Vector2(1448, 478)
@@ -407,7 +380,8 @@ speed = 36.0
 [node name="ArcaAlta" type="Node2D" parent="Puzzle" unique_id=1119720401]
 position = Vector2(1160, 272)
 script = ExtResource("19_kt3hh")
-loot = "key:cascada,heart:2"
+loot = "heart:2,essence:0:3"
+key = "cascada"
 
 [node name="Decor" type="Node2D" parent="." unique_id=123829436]
 
@@ -758,3 +732,11 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("34_3djan")
 centered = false
+
+[node name="Hints" type="Node2D" parent="."]
+
+[node name="Pista_HINT_C3" type="Area2D" parent="Hints"]
+position = Vector2(1160, 248)
+script = ExtResource("hint_s")
+text_key = "HINT_C3"
+size = Vector2(160, 110)

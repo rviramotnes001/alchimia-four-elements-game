@@ -33,6 +33,7 @@
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGClouds.png" id="27_k7u03"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BG01.png" id="28_wghcl"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGWater.png" id="29_dkvka"]
+[ext_resource type="Script" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 
 [sub_resource type="Shader" id="Shader_pxu31"]
 code = "shader_type canvas_item;
@@ -287,47 +288,6 @@ shape = SubResource("RectangleShape2D_jfos5")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=49510893]
 
-[node name="Wolf1" type="CharacterBody2D" parent="Enemies" unique_id=1357206838 instance=ExtResource("5_m52v3")]
-position = Vector2(488, 414)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("6_fe6f3")
-contact_damage = 2
-body_size = Vector2(24, 26)
-drop_chance = 0.9
-drop_count = Vector2i(2, 3)
-drop_weight_coin = 5.0
-drop_weight_food = 3.0
-
-[node name="Wasp1" type="CharacterBody2D" parent="Enemies" unique_id=375780296 instance=ExtResource("7_32y2m")]
-position = Vector2(1352, 510)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 0.0
-script = ExtResource("8_1ohqo")
-max_health = 1
-body_size = Vector2(16, 16)
-knockback = Vector2(90, -30)
-stompable = true
-drop_chance = 0.45
-drop_weight_coin = 5.0
-drop_weight_food = 1.0
-drop_weight_essence = 4.0
-
-[node name="Satyr1" type="CharacterBody2D" parent="Enemies" instance=ExtResource("x85772_Pa")]
-position = Vector2(1576, 494)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("x26560_Sc")
-max_health = 4
-body_size = Vector2(18, 30)
-drop_chance = 0.85
-drop_count = Vector2i(2, 3)
-drop_weight_coin = 5.0
-drop_weight_essence = 3.0
-
 [node name="Gota1" type="CharacterBody2D" parent="Enemies" instance=ExtResource("x61832_Pa")]
 position = Vector2(1224, 558)
 collision_layer = 4
@@ -375,8 +335,7 @@ script = ExtResource("13_vgcer")
 [node name="ArcaPlata" type="Node2D" parent="Puzzle" unique_id=93362832]
 position = Vector2(1608, 496)
 script = ExtResource("14_mkr5y")
-key = "cascada"
-loot = "potion,arrows:6,essence:0:3"
+loot = "key:cascada,potion,arrows:6"
 
 [node name="Decor" type="Node2D" parent="." unique_id=520417093]
 
@@ -795,3 +754,11 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("29_dkvka")
 centered = false
+
+[node name="Hints" type="Node2D" parent="."]
+
+[node name="Pista_HINT_E1" type="Area2D" parent="Hints"]
+position = Vector2(1608, 472)
+script = ExtResource("hint_s")
+text_key = "HINT_E1"
+size = Vector2(160, 110)

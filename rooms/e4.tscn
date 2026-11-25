@@ -34,6 +34,7 @@
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGClouds.png" id="32_tcbp6"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BG01.png" id="33_ij0ao"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGWater.png" id="34_igi7j"]
+[ext_resource type="Script" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 
 [sub_resource type="Shader" id="Shader_vkyv3"]
 code = "shader_type canvas_item;
@@ -322,71 +323,6 @@ target_spawn = &"left"
 shape = SubResource("RectangleShape2D_nhhm0")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=550247795]
-
-[node name="Wolf1" type="CharacterBody2D" parent="Enemies" unique_id=1328730339 instance=ExtResource("4_4ehx5")]
-position = Vector2(584, 510)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("5_7pfco")
-contact_damage = 2
-body_size = Vector2(24, 26)
-drop_chance = 0.9
-drop_count = Vector2i(2, 3)
-drop_weight_coin = 5.0
-drop_weight_food = 3.0
-
-[node name="Satyr1" type="CharacterBody2D" parent="Enemies" unique_id=1447221898 instance=ExtResource("6_x142c")]
-position = Vector2(1320, 494)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("7_syn4j")
-max_health = 4
-body_size = Vector2(18, 30)
-drop_chance = 0.85
-drop_count = Vector2i(2, 3)
-drop_weight_coin = 5.0
-drop_weight_essence = 3.0
-
-[node name="Satyr2" type="CharacterBody2D" parent="Enemies" instance=ExtResource("6_x142c")]
-position = Vector2(392, 494)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("7_syn4j")
-max_health = 4
-body_size = Vector2(18, 30)
-drop_chance = 0.85
-drop_count = Vector2i(2, 3)
-drop_weight_coin = 5.0
-drop_weight_essence = 3.0
-
-[node name="Wolf2" type="CharacterBody2D" parent="Enemies" instance=ExtResource("4_4ehx5")]
-position = Vector2(1192, 430)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("5_7pfco")
-contact_damage = 2
-body_size = Vector2(24, 26)
-drop_chance = 0.9
-drop_count = Vector2i(2, 3)
-drop_weight_coin = 5.0
-drop_weight_food = 3.0
-
-[node name="Wolf3" type="CharacterBody2D" parent="Enemies" instance=ExtResource("4_4ehx5")]
-position = Vector2(648, 542)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("5_7pfco")
-contact_damage = 2
-body_size = Vector2(24, 26)
-drop_chance = 0.9
-drop_count = Vector2i(2, 3)
-drop_weight_coin = 5.0
-drop_weight_food = 3.0
 
 [node name="Puzzle" type="Node2D" parent="." unique_id=685166002]
 
@@ -951,3 +887,11 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("34_igi7j")
 centered = false
+
+[node name="Hints" type="Node2D" parent="."]
+
+[node name="Pista_HINT_E4" type="Area2D" parent="Hints"]
+position = Vector2(1736, 472)
+script = ExtResource("hint_s")
+text_key = "HINT_E4"
+size = Vector2(160, 110)

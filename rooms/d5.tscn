@@ -28,6 +28,7 @@
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGClouds.png" id="24_x48p8"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BG01.png" id="25_7nab0"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGWater.png" id="26_k347i"]
+[ext_resource type="Script" path="res://scripts/chest.gd" id="chest_s"]
 
 [sub_resource type="Shader" id="Shader_6ebqm"]
 code = "shader_type canvas_item;
@@ -765,3 +766,8 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("26_k347i")
 centered = false
+
+[node name="ArcaGuardian" type="Node2D" parent="Puzzle"]
+position = Vector2(1416, 512)
+script = ExtResource("chest_s")
+loot = "key:cripta,essence:0:3,heart:2"

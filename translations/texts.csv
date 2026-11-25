@@ -42,3 +42,9 @@ ALTAR_PROMPT,Touch the altar: {interact},Toca el altar: {interact}
 ALTAR_JET_GOT,Spark of Water! Turn it on or off with {element_wheel},¡Chispa de Agua! Actívala o desactívala con {element_wheel}
 TUT_LEVER,"Hit the lever with your sword or an arrow to open the gate","Golpea la palanca con la espada o una flecha para abrir la compuerta"
 TUT_JET,"Turn on Water ({element_wheel}), then hit the switch with your sword or an arrow","Activa el Agua ({element_wheel}) y golpea el interruptor con la espada o una flecha"
+HINT_B4,"Three elements, three empty homes. What is missing, the path keeps.","Tres elementos, tres hogares vacíos. Lo que falta, el camino lo guarda."
+HINT_A3,"A sanctuary lock. Its key waits among the stones.","Un cerrojo de santuario. Su llave espera entre las rocas."
+HINT_C3,"The waterfall guards this chest. The lake will give the key.","La cascada guarda este cofre. El lago dará la llave."
+HINT_D3,"The guardian of the roots keeps this key.","El guardián de las raíces custodia esta llave."
+HINT_E1,"The lake remembers what the forest forgot.","El lago recuerda lo que el bosque olvidó."
+HINT_E4,"Rest, traveler. Beyond, the stone giant waits.","Descansa, viajero. Más allá espera el gigante de piedra."

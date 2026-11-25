@@ -597,3 +597,8 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 - `tools/ch1_tail.py` reemplaza la segunda mitad del terreno (escalones, colinas, valles), reubica objetos que cuelgan del suelo (props, puertas, plataformas) y añade enemigos (Rat/Wolf/Mandrake/Gota/Satyr) clonando plantillas de otras salas.
 - Verificado cargando cada sala en el juego. Avisos de presupuesto de amenaza/MIN_GAP en `EnemyZones` (solo debug): ajustar a mano al acomodar salas.
 - A1, A2, B1, B2, B3 no se tocaron. E5 queda tranquila. Ajuste manual pendiente (props/enemigos).
+
+## Propósitos de sala, llaves con regreso y carteles (tools/ch1_purpose.py)
+- Cadena de llaves (la llave se gana DESPUÉS del cofre que abre): B3→raíz→C1 (adelante); B4 (llenar las 3 rocas, `reward_key` en ElementRock)→santuario→cofre de A3; E1 (cofre libre)→cascada→cofre alto de C3; D5 (cofre del guardián)→cripta→cofre de oro de D3. Nueva llave "santuario" en KeyDB.
+- Fill/descanso con menos enemigos: B4 (solo rata), C3 (2 ratas), E1 (solo gota), E4 (sin enemigos).
+- Carteles de pista (TutorialHint, textos HINT_* en texts.csv) en B4, A3, C3, D3, E1, E4. Pendiente: pistas de C5, D4, E2 (hay que verificar su solución antes), jefe real de D5, plataformas móviles/que caen.

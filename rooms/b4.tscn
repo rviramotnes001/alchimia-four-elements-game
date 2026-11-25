@@ -33,6 +33,7 @@
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGClouds.png" id="27_n5ibe"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BG01.png" id="28_5jl44"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGWater.png" id="29_l5x2k"]
+[ext_resource type="Script" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 
 [sub_resource type="Shader" id="Shader_02ler"]
 code = "shader_type canvas_item;
@@ -239,18 +240,21 @@ position = Vector2(648, 416)
 script = ExtResource("7_1m1fc")
 required = 2
 targets = Array[NodePath]([NodePath("../PuertaSantuario")])
+reward_key = "santuario"
 
 [node name="Roca2" type="Node2D" parent="Puzzle" unique_id=417287096]
 position = Vector2(792, 416)
 script = ExtResource("7_1m1fc")
 required = 2
 targets = Array[NodePath]([NodePath("../PuertaSantuario")])
+reward_key = "santuario"
 
 [node name="Roca3" type="Node2D" parent="Puzzle" unique_id=825717818]
 position = Vector2(936, 416)
 script = ExtResource("7_1m1fc")
 required = 2
 targets = Array[NodePath]([NodePath("../PuertaSantuario")])
+reward_key = "santuario"
 
 [node name="PuertaSantuario" type="StaticBody2D" parent="Puzzle" unique_id=2086129562 instance=ExtResource("8_8dkau")]
 position = Vector2(1384, 412)
@@ -616,16 +620,10 @@ drop_weight_coin = 8.0
 drop_weight_food = 1.0
 drop_weight_essence = 1.0
 
-[node name="Mandrake1" type="CharacterBody2D" parent="Enemies" instance=ExtResource("x9000_Pa")]
-position = Vector2(1128, 462)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-script = ExtResource("x21215_Sc")
-body_size = Vector2(16, 28)
-stompable = true
-drop_chance = 0.7
-drop_weight_coin = 3.0
-drop_weight_food = 3.0
-drop_weight_essence = 4.0
+[node name="Hints" type="Node2D" parent="."]
 
+[node name="Pista_HINT_B4" type="Area2D" parent="Hints"]
+position = Vector2(792, 392)
+script = ExtResource("hint_s")
+text_key = "HINT_B4"
+size = Vector2(420, 120)

@@ -8,6 +8,8 @@ extends Node2D
 @export var element: int = 0
 @export var required: int = 4
 @export var targets: Array[NodePath] = []
+## Llave que se entrega (una sola vez) cuando TODAS las rocas hermanas con la misma `reward_key` están llenas.
+@export var reward_key: String = ""
 
 var filled := 0
 var _empty: Sprite2D
@@ -142,7 +144,27 @@ func _refresh(animate: bool) -> void:
 		_pulse.tween_property(_halo, "scale", Vector2.ONE * 1.5, 1.4).set_trans(Tween.TRANS_SINE)
 
 
+func _grant_reward() -> void:
+	if reward_key == "":
+		return
+	for sib in get_parent().get_children():
+		if sib is ElementRock and sib.reward_key == reward_key and not sib.is_full():
+			return
+	var w := TreeArt.world_of(self)
+	if w == null:
+		return
+	var flag := "rockkey:%s:%s" % [TreeArt.room_id_of(self), reward_key]
+	if int(w.get_flag(flag, 0)) > 0:
+		return
+	w.set_flag(flag, 1)
+	var k := KeyDB.flag(reward_key)
+	w.set_flag(k, int(w.get_flag(k, 0)) + 1)
+	if w.has_method("show_toast"):
+		w.show_toast("%s — abre algo que ya viste" % KeyDB.key_name(reward_key))
+
+
 func _open_targets() -> void:
+	_grant_reward()
 	# Una puerta con varias rocas solo se abre cuando TODAS sus rocas están llenas.
 	for p in targets:
 		var t := get_node_or_null(p)

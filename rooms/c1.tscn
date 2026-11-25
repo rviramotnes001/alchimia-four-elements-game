@@ -356,7 +356,7 @@ count = 2
 position = Vector2(408, 576)
 script = ExtResource("17_nk5ra")
 key = "raiz"
-loot = "key:cripta,essence:0:2"
+loot = "potion,essence:0:2"
 
 [node name="Decor" type="Node2D" parent="." unique_id=1896144357]
 

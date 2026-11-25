@@ -591,3 +591,9 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 ## A3 v2 (112×48) y ritmo de salas
 - A3 pasó de 64×40 a 112×48 con tres momentos: **combate en terrazas** (ratas, grieta a la cueva), **caverna abierta** con 5 piedras flotantes (caer no mata: abajo hay ratas y la cueva con 2 mandrágoras y el cofre de esencia) y **ascenso final** con checkpoint "mirador". Retorno de la caverna por 7 repisas escalonadas. Fondo de cueva aclarado (`BackgroundTile` modulate 1.7/1.8/2.1). Generador actualizado (`tools/a3_build.py`, con decoración incluida).
 - Nuevo `docs/RITMO_SALAS.md`: propósito/tipo/tamaño por sala y salas fill. Pendiente: recorrer A3 a mano y ajustar saltos.
+
+## Rediseño de salas B4, C1–C5, D1–D5, E1–E4 (tools/ch1_tail.py)
+- El generador viejo (sector_a_builder/chapter1_rooms) quedó obsoleto (sin TileSets); revertido, no usar.
+- `tools/ch1_tail.py` reemplaza la segunda mitad del terreno (escalones, colinas, valles), reubica objetos que cuelgan del suelo (props, puertas, plataformas) y añade enemigos (Rat/Wolf/Mandrake/Gota/Satyr) clonando plantillas de otras salas.
+- Verificado cargando cada sala en el juego. Avisos de presupuesto de amenaza/MIN_GAP en `EnemyZones` (solo debug): ajustar a mano al acomodar salas.
+- A1, A2, B1, B2, B3 no se tocaron. E5 queda tranquila. Ajuste manual pendiente (props/enemigos).

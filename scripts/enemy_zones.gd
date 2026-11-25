@@ -33,26 +33,26 @@ const ROOMS := {
 	&"b1": {"sector": "B", "budget": 1},
 	&"b2": {"sector": "B", "budget": 3},
 	&"b3": {"sector": "B", "budget": 2},
-	&"b4": {"sector": "B", "budget": 0},
-	&"c1": {"sector": "C", "budget": 3},
-	&"c2": {"sector": "C", "budget": 3},
-	&"c3": {"sector": "C", "budget": 2},
-	&"c4": {"sector": "C", "budget": 3},
-	&"c5": {"sector": "C", "budget": 3},
-	&"d1": {"sector": "D", "budget": 3},
-	&"d2": {"sector": "D", "budget": 2},
-	&"d3": {"sector": "D", "budget": 3},
-	&"d4": {"sector": "D", "budget": 3},
-	&"d5": {"sector": "D", "budget": 4},
-	&"e1": {"sector": "E", "budget": 3},
+	&"b4": {"sector": "B", "budget": 2},
+	&"c1": {"sector": "C", "budget": 5},
+	&"c2": {"sector": "C", "budget": 6},
+	&"c3": {"sector": "C", "budget": 4},
+	&"c4": {"sector": "C", "budget": 5},
+	&"c5": {"sector": "C", "budget": 4},
+	&"d1": {"sector": "D", "budget": 4},
+	&"d2": {"sector": "D", "budget": 4},
+	&"d3": {"sector": "D", "budget": 5},
+	&"d4": {"sector": "D", "budget": 6},
+	&"d5": {"sector": "D", "budget": 6},
+	&"e1": {"sector": "E", "budget": 6},
 	&"e2": {"sector": "E", "budget": 0},
-	&"e3": {"sector": "E", "budget": 2},
-	&"e4": {"sector": "E", "budget": 4},
+	&"e3": {"sector": "E", "budget": 4},
+	&"e4": {"sector": "E", "budget": 8},
 	&"e5": {"sector": "E", "budget": 0},
 }
 
 ## Separación mínima entre enemigos de una misma sala, en tiles (que no haya "oleadas").
-const MIN_GAP := 16
+const MIN_GAP := 12
 ## Distancia mínima a una entrada/salida de la sala, en tiles (el jugador no aparece con un enemigo encima).
 const MIN_FROM_SPAWN := 10
 ## Como mucho un volador por sala.

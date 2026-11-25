@@ -62,4 +62,4 @@ def build(path, names, factor, prefix, base_rows=0.4):
         canvas.save(f'art/Puzzle/{prefix}{n}.png'); print(prefix + n, canvas.size)
 
 build('art/Puzzle/Palanca.jpg', ['off', 'mid', 'on'], 0.067, 'lever_')
-build('art/Puzzle/Placa de presión.jpg', ['up', 'down'], 0.0508, 'plate_', base_rows=0.5)
+build('art/Puzzle/Placa de presión.jpg', ['up', 'down'], 0.054, 'plate_', base_rows=0.5)

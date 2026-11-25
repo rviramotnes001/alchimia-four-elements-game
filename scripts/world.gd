@@ -356,6 +356,8 @@ func _build_save() -> Dictionary:
 		"max_health": player.max_health,
 		"arrows": player.arrows,
 		"max_arrows": player.max_arrows,
+		"consumables": player.consumables,
+		"equipped": player.equipped_consumable,
 		"weapon": int(player.weapon),
 		"elements": Array(player.elemental.unlocked).map(func(e): return int(e)),
 		"element": int(player.elemental.current),
@@ -385,6 +387,14 @@ func _apply_save(data: Dictionary) -> void:
 	player.max_arrows = int(data.get("max_arrows", player.max_arrows))
 	player.arrows = clampi(int(data.get("arrows", player.arrows)), 0, player.max_arrows)
 	player.ensure_min_arrows()
+	player.consumables = {}
+	var cons_in: Dictionary = data.get("consumables", {})
+	for cid in cons_in:
+		if ConsumableDB.has(String(cid)) and int(cons_in[cid]) > 0:
+			player.consumables[String(cid)] = int(cons_in[cid])
+	player.equipped_consumable = String(data.get("equipped", ""))
+	if not player.consumables.has(player.equipped_consumable):
+		player.equipped_consumable = String(player.consumables.keys()[0]) if not player.consumables.is_empty() else ""
 	_apply_loadout(data)
 	defeated = {}
 	var defeated_in: Dictionary = data.get("defeated", {})
@@ -402,6 +412,7 @@ func _apply_save(data: Dictionary) -> void:
 	player.essences_changed.emit(player.essences_total())
 	player.health_changed.emit(player.health, player.max_health)
 	player.arrows_changed.emit(player.arrows, player.max_arrows)
+	player.consumables_changed.emit()
 
 
 ## Arma actual, elementos desbloqueados, elemento activo y poderes de Agua.

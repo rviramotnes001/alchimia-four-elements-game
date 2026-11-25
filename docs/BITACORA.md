@@ -570,3 +570,12 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 - `scripts/inventory_panel.gd` (`InventoryPanel`, hijo del Hud): acción nueva `inventory` (tecla **I**, mando **Select/Back**) abre un panel pausado con lista vertical por secciones (Llaves, Esencias, Cartera), cursor ↑/↓ y descripción a la derecha; Esc/I cierra. Las llaves salen de `KeyDB`.
 - Gancho para el futuro: cada ítem puede traer `use` (Callable) y Enter/aceptar llama a `use_selected()` (pociones, comida...). Pendiente: añadir "inventory" a la lista de controles reasignables (`input_manager.gd` / `controls_panel.gd`), icono de ayuda en el HUD y arte propio del panel.
 - Punto de retorno antes de este cambio: etiqueta git `pre-inventario` (commit 8a65f83).
+
+## Consumibles equipables (regla única para todo el juego)
+- **Interacción con el mundo** (llaves, esencias, objetos de misión): automática, solo se interactúa con el objeto y él consulta/gasta del inventario. Sin equipar.
+- **Consumibles del jugador** (pociones, y futura comida/elixires): se guardan en el inventario (`Player.consumables {id: cantidad}`), uno queda **equipado** (`equipped_consumable`, el primero que recoges se equipa solo) y se usa con la acción `use_item` (**Q** / cruceta arriba). No se gasta si no sirve (vida llena → aviso).
+- `scripts/consumable_db.gd` (`ConsumableDB`): catálogo (nombre, icono, `heal`, descripción). Añadir uno nuevo = una línea; la mecánica es igual con otro arte.
+- Panel de inventario: sección Consumibles; **Aceptar** equipa (marca [E]), **Y / E / interactuar** lo usa ahora.
+- HUD: un único slot bajo los corazones con icono y cantidad del consumible equipado (oculto si no hay).
+- La poción de vida ya no se bebe al recogerla (se guarda); la poción máxima sigue siendo instantánea; la fruta sigue curando al recogerla.
+- Guardado: `consumables` y `equipped` en la partida. Controles: `use_item` e `inventory` añadidos a los reasignables (teclado y mando).

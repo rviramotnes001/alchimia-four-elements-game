@@ -23,6 +23,7 @@ var _arrows_flash: Tween
 
 func _ready() -> void:
 	add_child(InventoryPanel.new())
+	_build_consumable_slot()
 	set_coins(0)
 	set_essences(0)
 	_bind_player.call_deferred()
@@ -39,6 +40,8 @@ func _bind_player() -> void:
 	player.health_changed.connect(_on_health_changed)
 	player.weapon_changed.connect(_on_weapon_changed)
 	player.coins_changed.connect(set_coins)
+	player.consumables_changed.connect(_refresh_consumable.bind(player))
+	_refresh_consumable(player)
 	player.arrows_changed.connect(set_arrows)
 	player.arrows_empty.connect(_flash_arrows)
 	player.essences_changed.connect(set_essences)
@@ -120,3 +123,50 @@ func _on_health_changed(current: int, maximum: int) -> void:
 
 func _on_flag_changed(_k: String) -> void:
 	pass
+
+
+# ------------------------------------------------------------------ Consumible equipado (un solo slot)
+var _cons_box: PanelContainer
+var _cons_icon: TextureRect
+var _cons_count: Label
+
+
+func _build_consumable_slot() -> void:
+	_cons_box = PanelContainer.new()
+	_cons_box.position = Vector2(8, 52)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.1, 0.07, 0.05, 0.78)
+	sb.border_color = Color(0.55, 0.38, 0.2)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(2)
+	sb.content_margin_left = 3
+	sb.content_margin_right = 4
+	sb.content_margin_top = 2
+	sb.content_margin_bottom = 2
+	_cons_box.add_theme_stylebox_override("panel", sb)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	_cons_box.add_child(row)
+	_cons_icon = TextureRect.new()
+	_cons_icon.custom_minimum_size = Vector2(14, 14)
+	_cons_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_cons_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_cons_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	row.add_child(_cons_icon)
+	_cons_count = Label.new()
+	_cons_count.add_theme_font_size_override("font_size", 8)
+	_cons_count.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.03, 0.95))
+	_cons_count.add_theme_constant_override("outline_size", 3)
+	row.add_child(_cons_count)
+	_cons_box.visible = false
+	$LeftHud.add_child(_cons_box)
+
+
+func _refresh_consumable(player: Player) -> void:
+	var id := player.equipped_consumable
+	if id == "" or int(player.consumables.get(id, 0)) <= 0:
+		_cons_box.visible = false
+		return
+	_cons_icon.texture = load(String(ConsumableDB.info(id)["icon"]))
+	_cons_count.text = "x%d" % int(player.consumables[id])
+	_cons_box.visible = true

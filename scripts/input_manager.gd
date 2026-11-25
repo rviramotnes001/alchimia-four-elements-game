@@ -12,10 +12,11 @@ const SAVE_PATH := "user://controls.cfg"
 const KEY_ACTIONS: Array[StringName] = [
 	&"move_left", &"move_right", &"move_down", &"jump", &"attack", &"power", &"interact",
 	&"weapon_swap", &"element_wheel", &"element_1", &"element_2", &"element_3", &"element_4", &"element_0",
+	&"use_item", &"inventory",
 ]
 ## Acciones con botón de mando reasignable (el movimiento va en la palanca y la cruceta).
 const PAD_ACTIONS: Array[StringName] = [
-	&"jump", &"attack", &"power", &"interact", &"weapon_swap", &"element_wheel",
+	&"jump", &"attack", &"power", &"interact", &"weapon_swap", &"element_wheel", &"use_item", &"inventory",
 ]
 
 var _defaults := {}

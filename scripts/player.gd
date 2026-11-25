@@ -13,6 +13,7 @@ signal essences_changed(total: int)
 signal weapon_changed(weapon: int)
 signal arrows_changed(current: int, maximum: int)
 signal arrows_empty
+signal consumables_changed
 
 enum State { NORMAL, ATTACK, HURT, DEAD }
 enum Weapon { SWORD, BOW }
@@ -282,6 +283,13 @@ func _move(delta: float) -> void:
 		if interactable.has_method("interact"):
 			interactable.interact(self)
 
+	# Usar el consumible equipado (Q / cruceta arriba)
+	if state == State.NORMAL and Input.is_action_just_pressed("use_item") and equipped_consumable != "":
+		if not use_consumable(equipped_consumable):
+			var w := get_tree().get_first_node_in_group("world")
+			if w != null and w.has_method("show_toast"):
+				w.show_toast("Ya tienes la vida llena")
+
 	# Cambiar de arma (espada <-> arco)
 	if state == State.NORMAL and Input.is_action_just_pressed("weapon_swap"):
 		weapon = Weapon.BOW if weapon == Weapon.SWORD else Weapon.SWORD
@@ -511,6 +519,9 @@ const REST_ARROWS := 5
 const SLOPE_SINK := 3.0
 ## Esencias por elemento (índice = Elements.Type: agua, tierra, fuego, aire).
 var essence_counts: Array[int] = [0, 0, 0, 0]
+## Consumibles guardados {id: cantidad} y el equipado (se usa con la acción `use_item`).
+var consumables: Dictionary = {}
+var equipped_consumable := ""
 
 
 func add_arrows(amount: int) -> bool:
@@ -549,6 +560,33 @@ func add_essence(element: int, amount: int = 1) -> void:
 
 func essences_total() -> int:
 	return essence_counts[0] + essence_counts[1] + essence_counts[2] + essence_counts[3]
+
+
+func add_consumable(id: String, amount: int = 1) -> void:
+	consumables[id] = int(consumables.get(id, 0)) + amount
+	if equipped_consumable == "":
+		equipped_consumable = id  # el primero que recoges queda equipado
+	consumables_changed.emit()
+
+
+func equip_consumable(id: String) -> void:
+	if int(consumables.get(id, 0)) > 0:
+		equipped_consumable = id
+		consumables_changed.emit()
+
+
+## Usa un consumible: true si se gastó uno. Si se agota, el equipado pasa a otro que tengas (o queda vacío).
+func use_consumable(id: String) -> bool:
+	if state == State.DEAD or int(consumables.get(id, 0)) <= 0 or not ConsumableDB.can_use(id, self):
+		return false
+	ConsumableDB.apply(id, self)
+	consumables[id] = int(consumables[id]) - 1
+	if int(consumables[id]) <= 0:
+		consumables.erase(id)
+		if equipped_consumable == id:
+			equipped_consumable = String(consumables.keys()[0]) if not consumables.is_empty() else ""
+	consumables_changed.emit()
+	return true
 
 
 ## Cura en MEDIOS corazones (1 = medio corazón, 2 = corazón completo).

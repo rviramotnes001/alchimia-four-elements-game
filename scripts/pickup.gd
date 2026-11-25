@@ -283,9 +283,10 @@ func _try_collect(player: Node) -> bool:
 				player.health = player.max_health
 				player.health_changed.emit(player.health, player.max_health)
 			else:
-				if player.health >= player.max_health:
-					return false
-				player.heal(6)
+				player.add_consumable("potion")  # se guarda en el inventario (y se equipa si no llevas otro)
+				var w2 := get_tree().get_first_node_in_group("world")
+				if w2 != null and w2.has_method("show_toast"):
+					w2.show_toast(ConsumableDB.item_name("potion"))
 	_collected = true
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_sprite, "position:y", _sprite.position.y - 10.0, 0.18)

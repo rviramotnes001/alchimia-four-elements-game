@@ -29,6 +29,8 @@ const TEXTS := {
 	"attack": ["Attack", "Atacar"],
 	"power": ["Power", "Poder"],
 	"interact": ["Interact", "Interactuar"],
+	"use_item": ["Use item", "Usar objeto"],
+	"inventory": ["Inventory", "Inventario"],
 	"weapon_swap": ["Swap weapon", "Cambiar arma"],
 	"element_wheel": ["Element wheel", "Rueda de elementos"],
 	"element_0": ["Element 0 (none)", "Elemento 0 (ninguno)"],

@@ -103,6 +103,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_move(-1)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_accept"):
+		equip_selected()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Y):
 		use_selected()
 		get_viewport().set_input_as_handled()
 
@@ -133,6 +136,12 @@ func _collect() -> void:
 					"tint": KeyDB.color(id).lerp(Color.WHITE, 0.4), "count": n, "rot": true,
 					"desc": String(info["hint"]) if String(info["hint"]) != "" else _t("Abre un cofre concreto. Se gasta al usarla.", "Opens one specific chest. Used up on opening.")})
 	if player != null:
+		for cid in player.consumables:
+			var cd := ConsumableDB.info(String(cid))
+			var eq: bool = player.equipped_consumable == cid
+			_items.append({"section": _t("Consumibles", "Consumables"), "name": ConsumableDB.item_name(String(cid)) + ("  [E]" if eq else ""),
+					"icon": cd["icon"], "tint": Color.WHITE, "count": player.consumables[cid], "id": String(cid),
+					"desc": ConsumableDB.desc(String(cid)) + _t("\n\nAceptar: equipar\nY / E: usar ahora\nEn juego: Q", "\n\nAccept: equip\nY / E: use now\nIn game: Q")})
 		var names: Array = ESSENCE_NAMES_ES if Localization.language == "es" else ESSENCE_NAMES_EN
 		for i in 4:
 			if player.essence_counts[i] > 0:
@@ -200,11 +209,20 @@ func _move(d: int) -> void:
 	_paint()
 
 
-## Gancho para objetos usables (pociones, comida...): si el ítem trae `use` (Callable) se ejecuta y se refresca.
-func use_selected() -> void:
-	if _items.is_empty():
+## Aceptar: equipa el consumible elegido (queda en el slot del HUD y se usa con Q).
+func equip_selected() -> void:
+	if _items.is_empty() or not _items[_sel].has("id"):
 		return
-	var it: Dictionary = _items[_sel]
-	if it.has("use") and it["use"] is Callable:
-		(it["use"] as Callable).call()
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player != null:
+		player.equip_consumable(String(_items[_sel]["id"]))
+		_refresh()
+
+
+## Y / E: usa ahora el consumible elegido (si sirve).
+func use_selected() -> void:
+	if _items.is_empty() or not _items[_sel].has("id"):
+		return
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player != null and player.use_consumable(String(_items[_sel]["id"])):
 		_refresh()

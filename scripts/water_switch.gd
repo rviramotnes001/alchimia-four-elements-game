@@ -26,10 +26,13 @@ signal toggled(active: bool)
 
 @onready var lamp: Polygon2D = $Lamp
 var _timer: SceneTreeTimer
+var _art: Sprite2D
+const ART_DIR := "res://art/Puzzle/"
 
 
 func _ready() -> void:
 	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
+	_build_art()
 	# Las palancas normales recuerdan su estado entre visitas (las de cuenta atrás no).
 	var world := get_tree().get_first_node_in_group("world")
 	var key := _state_key()
@@ -96,8 +99,39 @@ func _state_key() -> String:
 	return "lever:%s:%s" % [(n as Room).room_id, name]
 
 
+## Arte de la palanca (art/Puzzle/lever_*.png). Si faltan los archivos se queda el dibujo provisional.
+func _build_art() -> void:
+	if not ResourceLoader.exists(ART_DIR + "lever_off.png"):
+		return
+	for n in ["Base", "Stem", "Lamp"]:
+		var old := get_node_or_null(n)
+		if old:
+			old.visible = false
+	_art = Sprite2D.new()
+	_art.centered = false
+	_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_art)
+	_set_art("on" if active else "off")
+
+
+func _set_art(state: String) -> void:
+	if _art == null:
+		return
+	var tex := load(ART_DIR + "lever_%s.png" % state) as Texture2D
+	_art.texture = tex
+	_art.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
+
+
 func _apply(notify: bool, persist: bool = true) -> void:
 	lamp.color = Color("3ed6c8") if active else Color("3a3a48")
+	if _art != null:
+		if notify:
+			_set_art("mid")
+			get_tree().create_timer(0.08).timeout.connect(func():
+				if is_instance_valid(self):
+					_set_art("on" if active else "off"))
+		else:
+			_set_art("on" if active else "off")
 	if not notify:
 		return
 	for path in targets:

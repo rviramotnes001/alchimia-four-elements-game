@@ -10,6 +10,8 @@ extends Area2D
 var pressed := false
 var _count := 0
 var _visual: Polygon2D
+var _art: Sprite2D
+const ART_DIR := "res://art/Puzzle/"
 var _timer: SceneTreeTimer
 
 
@@ -33,6 +35,23 @@ func _ready() -> void:
 	cs.shape = rect
 	cs.position = Vector2(0, -5)
 	add_child(cs)
+	if ResourceLoader.exists(ART_DIR + "plate_up.png"):
+		base.visible = false
+		_visual.visible = false
+		rect.size = Vector2(26, 10)
+		_art = Sprite2D.new()
+		_art.centered = false
+		_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(_art)
+		_set_art(false)
+
+
+func _set_art(down: bool) -> void:
+	if _art == null:
+		return
+	var tex := load(ART_DIR + ("plate_down.png" if down else "plate_up.png")) as Texture2D
+	_art.texture = tex
+	_art.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
 
 
 func _on_enter(body: Node2D) -> void:
@@ -74,6 +93,7 @@ func _set_pressed(value: bool) -> void:
 	if pressed == value:
 		return
 	pressed = value
+	_set_art(value)
 	_visual.position.y = 2.0 if value else 0.0
 	_visual.color = Color(0.4, 0.9, 0.7) if value else Color(0.75, 0.6, 0.3)
 	# Al soltar la placa la compuerta se cierra pero queda recordada como abierta (persist = false).

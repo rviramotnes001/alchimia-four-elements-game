@@ -609,3 +609,7 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 - **Guardián de D5** (`enemy_guardian.gd`): sátiro x1.5 con 14 de vida; al caer entrega la llave Cripta (una vez, flag `guardian:cripta`). Se quitó el cofre provisional y los 4 sátiros sueltos.
 - Las "piezas de puzzle" 1 y 2 se descartan: las piedras de E2 se llenan con esencias. Revisado: toda puerta/reja de B4–E5 tiene quien la abra.
 - Pendiente: arte real del Gólem y guardián, plataformas que caen en D2, pistas de C5/D4/E2, cutscene de entrada/final, balance con playtest, salas secretas S1–S4.
+
+## Arte de palanca y placa de presión (art/Puzzle)
+- Las hojas generadas (`Palanca.jpg` 3 estados, `Placa de presión.jpg` 2 estados, fondo magenta) se recortan con `tools/slice_puzzle_art.py` → `lever_off/mid/on.png` (27×34) y `plate_up/down.png` (31×17), base abajo al centro.
+- `water_switch.gd` usa el sprite (off → mid 0.08 s → on); `pressure_plate.gd` alterna up/down. Si faltan los PNG se queda el dibujo provisional. Probado en B1 (palanca abre la compuerta) y C1 (placa se presiona).

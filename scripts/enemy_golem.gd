@@ -1,33 +1,52 @@
 @tool
 class_name EnemyGolem
-extends EnemySatyr
-## Gólem de Agua (jefe del Capítulo 1). Arte provisional: el sátiro agrandado y tintado de piedra.
+extends Enemy
+## Gólem de Agua (jefe del Capítulo 1). Arte: art/Enemies/Forest/Water Boss (ice-golem).
 ## Fase 1 (>20 vida): camina hacia ti, golpe cuerpo a cuerpo y onda de choque al suelo (se salta).
 ## Fase 2 (<=20): además hace caer rocas marcadas por una sombra roja.
 ## Fase 3 (<=10): más rápido y más rocas. Al caer entrega el Agua y marca "golem_defeated".
 
+const DIR := "res://art/Enemies/Forest/Water Boss"
+const SCALE_UP := 1.6
+const ANCHOR := Vector2(36, 57)  # pies del dibujo (cuadro de 72x57); el dibujo mira a la IZQUIERDA
+
 enum G { INTRO, WALK, WIND, ROCKS, RECOVER }
 
-const SCALE_UP := 2.2
+@export var chase_speed: float = 44.0
+@export var attack_range: float = 64.0
+@export var attack_damage: int = 2
 
 var g: G = G.INTRO
 var phase := 1
 var _t := 0.0
+var _atk_cd := 0.0
 var _special_cd := 3.0
 var _wave_done := false
 var _wave_mode := false
 
 
 func _setup() -> void:
-	super._setup()
 	max_health = 30
-	body_size = Vector2(34, 58)
+	body_size = Vector2(48, 62)
 	contact_damage = 1
 	knockback = Vector2.ZERO
 	drop_chance = 0.0
-	attack_range = 56.0
-	attack_damage = 2
-	chase_speed = 44.0
+	sprite_faces = -1
+	facing = -1
+	stompable = false
+
+
+func _make_frames() -> SpriteFrames:
+	var sf := Enemy.new_frames()
+	Enemy.add_files_anim(sf, "idle", DIR, "ice-golem-idle", 5, 6.0)
+	Enemy.add_files_anim(sf, "run", DIR, "ice-golem-run", 6, 9.0)
+	Enemy.add_files_anim(sf, "attack", DIR, "ice-golem-attack", 7, 9.0, false)   # 0-2 levanta, 3-6 golpe al suelo
+	Enemy.add_files_anim(sf, "attack2", DIR, "ice-golem-attack2", 10, 11.0, false)  # 0-2 prepara, 3-5 puñetazo, 6 brazo en alto
+	return sf
+
+
+func _sprite_anchor() -> Vector2:
+	return ANCHOR
 
 
 func _ready() -> void:
@@ -45,8 +64,8 @@ func _build_body() -> void:
 	super._build_body()
 	if _sprite != null:
 		_sprite.scale = Vector2.ONE * SCALE_UP
-		_sprite.position = -_sprite_anchor() * SCALE_UP
-		_sprite.modulate = Color(0.55, 0.75, 0.95)
+		_sprite.position = -ANCHOR * SCALE_UP
+	build_melee(attack_range, 40.0)
 
 
 func take_damage(amount: int, from_x: float) -> void:
@@ -89,28 +108,26 @@ func _think(delta: float) -> void:
 		G.WIND:
 			velocity.x = 0.0
 			var f := _sprite.frame
-			var active := f >= slash_frames.x and f <= slash_frames.y
 			if _wave_mode:
-				if active and not _wave_done:
+				if f >= 3 and not _wave_done:
 					_wave_done = true
 					var gp := Vector2(global_position.x, global_position.y)
-					Shockwave.spawn(get_parent(), gp + Vector2(-18, 0), -1, 2, 120.0 + 25.0 * phase)
-					Shockwave.spawn(get_parent(), gp + Vector2(18, 0), 1, 2, 120.0 + 25.0 * phase)
+					Shockwave.spawn(get_parent(), gp + Vector2(-34, 0), -1, 2, 120.0 + 25.0 * phase)
+					Shockwave.spawn(get_parent(), gp + Vector2(34, 0), 1, 2, 120.0 + 25.0 * phase)
 			else:
-				melee_tick(active, attack_damage)
+				melee_tick(f >= 3 and f <= 5, attack_damage)
 			if not _sprite.is_playing():
 				melee_off()
 				_to_recover(0.9 - 0.15 * phase)
 		G.ROCKS:
 			velocity.x = 0.0
-			_t -= delta
-			if _t <= 0.0 and not _wave_done:
+			if _sprite.frame >= 6 and not _wave_done:
 				_wave_done = true
 				var n := 2 + phase
 				for i in n:
 					var x := player.global_position.x + (i - n / 2.0) * 38.0 + randf_range(-10.0, 10.0)
 					GolemRock.spawn(get_parent(), Vector2(x, global_position.y), 2, 0.85)
-			if _t <= -0.6:
+			if not _sprite.is_playing():
 				_to_recover(0.9)
 		G.RECOVER:
 			velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
@@ -124,7 +141,7 @@ func _start_wind(wave: bool) -> void:
 	_wave_mode = wave
 	_wave_done = false
 	facing = 1 if dx_to_player() >= 0.0 else -1
-	_sprite.play("attack")
+	_sprite.play("attack" if wave else "attack2")
 	_atk_cd = 1.4
 	if wave:
 		_special_cd = 4.0 - 0.6 * phase
@@ -133,7 +150,8 @@ func _start_wind(wave: bool) -> void:
 func _start_rocks() -> void:
 	g = G.ROCKS
 	_wave_done = false
-	_t = 0.7
+	facing = 1 if dx_to_player() >= 0.0 else -1
+	_sprite.play("attack2")
 	_special_cd = 4.5 - 0.8 * phase
 
 
@@ -145,9 +163,11 @@ func _to_recover(time: float) -> void:
 func _pick_anim() -> String:
 	match g:
 		G.WALK:
-			return "chase" if absf(velocity.x) > 1.0 else "idle"
+			return "run" if absf(velocity.x) > 1.0 else "idle"
 		G.WIND:
-			return "attack"
+			return "attack" if _wave_mode else "attack2"
+		G.ROCKS:
+			return "attack2"
 	return "idle"
 
 

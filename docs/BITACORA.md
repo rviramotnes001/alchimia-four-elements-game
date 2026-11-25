@@ -579,3 +579,10 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 - HUD: un único slot bajo los corazones con icono y cantidad del consumible equipado (oculto si no hay).
 - La poción de vida ya no se bebe al recogerla (se guarda); la poción máxima sigue siendo instantánea; la fruta sigue curando al recogerla.
 - Guardado: `consumables` y `equipped` en la partida. Controles: `use_item` e `inventory` añadidos a los reasignables (teclado y mando).
+
+## A3 rediseñada: "Ladera con cueva" (ruta doble)
+- Respaldo del A3 anterior: `rooms/_bak_a3/a3.tscn` (git-ignored). Generador: `tools/a3_build.py` (parte del respaldo, `--apply` escribe `rooms/a3.tscn`).
+- **Ruta alta**: entrada en la meseta izquierda (fila 25) y 6 terrazas que suben hasta la salida derecha (fila 13); ratas al aire libre; checkpoint "mirador" arriba como antes.
+- **Ruta baja (opcional)**: una grieta de 2 tiles (x10-11) cae a una cueva (suelo fila 34) con 2 mandrágoras y un cofre `ArcaCueva` con esencia + corazón. Se vuelve a subir por una chimenea (x34-38) de repisas 2x2 alternadas cada 2 filas, que sale a la ruta alta; esa chimenea también es el cruce de la ruta alta, así que caer en ella lleva a la cueva sin morir (no hay KillZone).
+- Props existentes conservan su x y se desplazaron con el desnivel; fondo de cueva en `BackgroundTile`.
+- Probado: caída por la grieta aterriza en el suelo de la cueva; caída en la chimenea aterriza en una repisa. Sin probar a mano: recorrido completo y combates en la cueva.

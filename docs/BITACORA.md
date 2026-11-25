@@ -587,3 +587,7 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 - Props existentes conservan su x y se desplazaron con el desnivel; fondo de cueva en `BackgroundTile`.
 - Probado: caída por la grieta aterriza en el suelo de la cueva; caída en la chimenea aterriza en una repisa. Sin probar a mano: recorrido completo y combates en la cueva.
 - **A3 decoración ordenada**: árboles, letrero, tronco, rocas y flores se recolocaron a mano sobre cada terraza (base = fila de superficie × 16, sin flotar ni cruzar la grieta/chimenea); la cueva lleva plantas y rocas en el suelo. Nota: `tools/a3_build.py` regenera terreno pero NO conserva esta decoración (reaplicar posiciones si se vuelve a ejecutar).
+
+## A3 v2 (112×48) y ritmo de salas
+- A3 pasó de 64×40 a 112×48 con tres momentos: **combate en terrazas** (ratas, grieta a la cueva), **caverna abierta** con 5 piedras flotantes (caer no mata: abajo hay ratas y la cueva con 2 mandrágoras y el cofre de esencia) y **ascenso final** con checkpoint "mirador". Retorno de la caverna por 7 repisas escalonadas. Fondo de cueva aclarado (`BackgroundTile` modulate 1.7/1.8/2.1). Generador actualizado (`tools/a3_build.py`, con decoración incluida).
+- Nuevo `docs/RITMO_SALAS.md`: propósito/tipo/tamaño por sala y salas fill. Pendiente: recorrer A3 a mano y ajustar saltos.

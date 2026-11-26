@@ -11,10 +11,40 @@ signal lit_again
 
 @onready var flame: Node2D = $Flame
 
+const ART := "res://art/Puzzle/"
+const SCALE_UP := 0.6
+var _spr: AnimatedSprite2D
+
 
 func _ready() -> void:
 	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
+	if ResourceLoader.exists(ART + "torch_off.png"):
+		_build_sprite()
 	_apply(false)
+
+
+func _build_sprite() -> void:
+	for n in ["Post", "Bowl"]:
+		var c := get_node_or_null(n)
+		if c:
+			c.visible = false
+	for c in flame.get_children():
+		c.visible = false
+	var sf := SpriteFrames.new()
+	sf.add_animation("on")
+	sf.set_animation_speed("on", 8.0)
+	for i in 4:
+		sf.add_frame("on", load(ART + "torch_on-%02d.png" % i))
+	sf.add_animation("off")
+	sf.add_frame("off", load(ART + "torch_off.png"))
+	_spr = AnimatedSprite2D.new()
+	_spr.sprite_frames = sf
+	_spr.centered = false
+	var t: Texture2D = sf.get_frame_texture("off", 0)
+	_spr.offset = Vector2(-t.get_width() / 2.0, -t.get_height())
+	_spr.scale = Vector2(SCALE_UP, SCALE_UP)
+	_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_spr)
 
 
 func on_element_hit(element: int, _source: Node) -> void:
@@ -29,7 +59,9 @@ func on_element_hit(element: int, _source: Node) -> void:
 
 
 func _apply(notify: bool) -> void:
-	flame.visible = lit
+	flame.visible = lit and _spr == null
+	if _spr:
+		_spr.play("on" if lit else "off")
 	if notify:
 		for path in targets:
 			var target := get_node_or_null(path)

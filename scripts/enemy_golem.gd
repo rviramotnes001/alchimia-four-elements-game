@@ -6,11 +6,11 @@ extends Enemy
 ## Fase 2 (<=20): además hace caer rocas marcadas por una sombra roja.
 ## Fase 3 (<=10): más rápido y más rocas. Al caer entrega el Agua y marca "golem_defeated".
 
-const DIR := "res://art/Enemies/Forest/Water Boss"
+const DIR := "res://art/Enemies/Forest/Water Boss/packed"
 const SCALE_UP := 1.6
-const ANCHOR := Vector2(36, 57)  # pies del dibujo (cuadro de 72x57); el dibujo mira a la IZQUIERDA
+const ANCHOR := Vector2(52, 80)  # pies del dibujo (lienzo de 96x80); el dibujo mira a la IZQUIERDA
 
-enum G { INTRO, WALK, WIND, ROCKS, RECOVER }
+enum G { INTRO, WALK, WIND, ROCKS, RECOVER, ROAR }
 
 @export var chase_speed: float = 44.0
 @export var attack_range: float = 64.0
@@ -23,6 +23,7 @@ var _atk_cd := 0.0
 var _special_cd := 3.0
 var _wave_done := false
 var _wave_mode := false
+var _hurt_t := 0.0
 
 
 func _setup() -> void:
@@ -38,10 +39,13 @@ func _setup() -> void:
 
 func _make_frames() -> SpriteFrames:
 	var sf := Enemy.new_frames()
-	Enemy.add_files_anim(sf, "idle", DIR, "ice-golem-idle", 5, 6.0)
-	Enemy.add_files_anim(sf, "run", DIR, "ice-golem-run", 6, 9.0)
-	Enemy.add_files_anim(sf, "attack", DIR, "ice-golem-attack", 7, 9.0, false)   # 0-2 levanta, 3-6 golpe al suelo
-	Enemy.add_files_anim(sf, "attack2", DIR, "ice-golem-attack2", 10, 11.0, false)  # 0-2 prepara, 3-5 puñetazo, 6 brazo en alto
+	Enemy.add_files_anim(sf, "idle", DIR, "golem-idle", 5, 6.0)
+	Enemy.add_files_anim(sf, "run", DIR, "golem-run", 6, 9.0)
+	Enemy.add_files_anim(sf, "attack", DIR, "golem-attack", 7, 9.0, false)    # 0-2 levanta, 3-6 golpe al suelo
+	Enemy.add_files_anim(sf, "attack2", DIR, "golem-attack2", 10, 11.0, false)  # 0-2 prepara, 3-5 puñetazo, 6 brazo en alto
+	Enemy.add_files_anim(sf, "hurt", DIR, "golem-hurt", 3, 12.0, false)
+	Enemy.add_files_anim(sf, "die", DIR, "golem-die", 8, 7.0, false)
+	Enemy.add_files_anim(sf, "roar", DIR, "golem-roar", 6, 8.0, false)
 	return sf
 
 
@@ -73,16 +77,21 @@ func take_damage(amount: int, from_x: float) -> void:
 		return
 	super.take_damage(amount, from_x)
 	_stun = 0.0  # un jefe no se queda aturdido
+	_hurt_t = 0.22
 	var np := 1 + int(health <= 20) + int(health <= 10)
 	if np != phase:
 		phase = np
-		_special_cd = 0.8
+		_special_cd = 1.5
+		melee_off()
+		g = G.ROAR
+		_sprite.play("roar")
 		var w := get_tree().get_first_node_in_group("world")
 		if w != null and w.has_method("show_toast"):
 			w.show_toast("El Gólem se enfurece" if phase == 3 else "El Gólem hace temblar la cueva")
 
 
 func _think(delta: float) -> void:
+	_hurt_t = maxf(_hurt_t - delta, 0.0)
 	_atk_cd = maxf(_atk_cd - delta, 0.0)
 	_special_cd = maxf(_special_cd - delta, 0.0)
 	var speed := chase_speed * (1.0 + 0.35 * (phase - 1))
@@ -134,6 +143,10 @@ func _think(delta: float) -> void:
 			_t -= delta
 			if _t <= 0.0:
 				g = G.WALK
+		G.ROAR:
+			velocity.x = 0.0
+			if not _sprite.is_playing():
+				_to_recover(0.4)
 
 
 func _start_wind(wave: bool) -> void:
@@ -161,7 +174,11 @@ func _to_recover(time: float) -> void:
 
 
 func _pick_anim() -> String:
+	if _hurt_t > 0.0 and g in [G.WALK, G.RECOVER]:
+		return "hurt"
 	match g:
+		G.ROAR:
+			return "roar"
 		G.WALK:
 			return "run" if absf(velocity.x) > 1.0 else "idle"
 		G.WIND:

@@ -1,20 +1,22 @@
 @tool
 class_name EnemyGuardian
 extends EnemySatyr
-## Guardián de las raíces (mini-jefe de D5). Un sátiro anciano más grande y resistente, con tajo más fuerte.
-## Al caer entrega (una sola vez) la llave de la Cripta. Arte provisional: sátiro agrandado con tinte verdoso.
+## Guardián de las raíces (mini-jefe de D5). Sátiro anciano enorme con garrote; 14 de vida y golpe fuerte.
+## Al caer entrega (una sola vez) la llave de la Cripta. Arte: art/Enemies/Forest/Guardian.
 
-const SCALE_UP := 1.5
+const GDIR := "res://art/Enemies/Forest/Guardian/packed"
+const ANCHOR := Vector2(47, 68)  # pies (lienzo 95x68); el dibujo mira a la IZQUIERDA
 @export var reward_key := "cripta"
 
 
 func _setup() -> void:
 	super._setup()
 	max_health = 14
-	body_size = Vector2(26, 44)
+	body_size = Vector2(30, 56)
 	contact_damage = 1
 	attack_damage = 3
-	attack_range = 44.0
+	attack_range = 52.0
+	slash_frames = Vector2i(3, 5)
 	chase_speed = 70.0
 	sight_range = 190.0
 	lose_range = 260.0
@@ -26,12 +28,19 @@ func _setup() -> void:
 	drop_weight_essence = 4.0
 
 
-func _build_body() -> void:
-	super._build_body()
-	if _sprite != null:
-		_sprite.scale = Vector2.ONE * SCALE_UP
-		_sprite.position = -_sprite_anchor() * SCALE_UP
-		_sprite.modulate = Color(0.7, 1.0, 0.7)
+func _make_frames() -> SpriteFrames:
+	var sf := Enemy.new_frames()
+	Enemy.add_files_anim(sf, "idle", GDIR, "guardian-idle", 4, 6.0)
+	Enemy.add_files_anim(sf, "run", GDIR, "guardian-run", 6, 9.0)
+	Enemy.add_files_anim(sf, "chase", GDIR, "guardian-run", 6, 12.0)
+	Enemy.add_files_anim(sf, "attack", GDIR, "guardian-attack", 7, 9.0, false)  # 0-2 levanta, 3-5 golpe, 6 recupera
+	Enemy.add_files_anim(sf, "hurt", GDIR, "guardian-hurt", 3, 10.0, false)
+	Enemy.add_files_anim(sf, "die", GDIR, "guardian-die", 8, 8.0, false)
+	return sf
+
+
+func _sprite_anchor() -> Vector2:
+	return ANCHOR
 
 
 func take_damage(amount: int, from_x: float) -> void:

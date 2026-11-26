@@ -613,3 +613,11 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 ## Arte de palanca y placa de presión (art/Puzzle)
 - Las hojas generadas (`Palanca.jpg` 3 estados, `Placa de presión.jpg` 2 estados, fondo magenta) se recortan con `tools/slice_puzzle_art.py` → `lever_off/mid/on.png` (27×34) y `plate_up/down.png` (33×7, vista lateral), base abajo al centro.
 - `water_switch.gd` usa el sprite (off → mid 0.08 s → on); `pressure_plate.gd` alterna up/down. Si faltan los PNG se queda el dibujo provisional. Probado en B1 (palanca abre la compuerta) y C1 (placa se presiona).
+
+## Arte conectado: jefe, guardián, proyectiles
+- Golem (art/Enemies/Forest/Water Boss/packed): idle/run/attack/attack2/hurt/die/roar con ANCHOR (52,80); onda de choque (shockwave-00..03), roca con aviso/rotura (rock*, rock_warning*, rock_break*).
+- Guardián de D5: frames reales (art/Enemies/Forest/Guardian/packed), sin tinte ni escala; tajo en frames 3–5.
+- Gota enemiga: water_shot-00/01 en enemy_shot.gd.
+- Todo con fallback a polígonos si faltan los PNG. Probado en juego (golem y guardián sin errores).
+- Cortado pero aún sin usar en salas: antorcha, semilla/enredadera, pinchos; runas y cerradura de secuencia pendientes de conectar.
+- Herramienta: tools/sheet_slicer.py y tools/slice_puzzle_art.py.

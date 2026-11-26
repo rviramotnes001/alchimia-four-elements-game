@@ -26,15 +26,30 @@ func _ready() -> void:
 	cs.shape = CircleShape2D.new()
 	(cs.shape as CircleShape2D).radius = 3.0
 	add_child(cs)
-	# Gota: cuerpo celeste con núcleo claro y cola.
-	var drop := Polygon2D.new()
-	drop.color = Color(0.3, 0.85, 1.0)
-	drop.polygon = PackedVector2Array([Vector2(-5 * direction, 0), Vector2(0, -3), Vector2(4 * direction, 0), Vector2(0, 3)])
-	add_child(drop)
-	var core := Polygon2D.new()
-	core.color = Color(0.85, 1.0, 1.0)
-	core.polygon = PackedVector2Array([Vector2(0, -1), Vector2(2 * direction, 0), Vector2(0, 1)])
-	add_child(core)
+	var art := "res://art/Enemies/Forest/Mini Element/packed/water_shot-00.png"
+	if ResourceLoader.exists(art):
+		var sf := SpriteFrames.new()
+		sf.add_animation("f")
+		sf.set_animation_speed("f", 8.0)
+		for i in 2:
+			sf.add_frame("f", load("res://art/Enemies/Forest/Mini Element/packed/water_shot-%02d.png" % i))
+		var spr := AnimatedSprite2D.new()
+		spr.sprite_frames = sf
+		spr.scale = Vector2(0.7 * direction, 0.7)  # el dibujo apunta a la derecha
+		spr.position = Vector2(0, 1)
+		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(spr)
+		spr.play("f")
+	else:
+		# Gota provisional: cuerpo celeste con núcleo claro y cola.
+		var drop := Polygon2D.new()
+		drop.color = Color(0.3, 0.85, 1.0)
+		drop.polygon = PackedVector2Array([Vector2(-5 * direction, 0), Vector2(0, -3), Vector2(4 * direction, 0), Vector2(0, 3)])
+		add_child(drop)
+		var core := Polygon2D.new()
+		core.color = Color(0.85, 1.0, 1.0)
+		core.polygon = PackedVector2Array([Vector2(0, -1), Vector2(2 * direction, 0), Vector2(0, 1)])
+		add_child(core)
 	z_index = 4
 	body_entered.connect(_on_body)
 	get_tree().create_timer(lifetime).timeout.connect(queue_free)

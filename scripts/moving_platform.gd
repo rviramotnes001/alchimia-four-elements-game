@@ -30,6 +30,12 @@ const TERRAIN_ISLAND := 1  # "Small Grass"
 @export var speed: float = 40.0
 @export var pause: float = 0.6
 @export_range(0.0, 1.0) var start_phase: float = 0.0
+## Plataforma que cae: se quieta en su sitio; al pisarla parpadea y desaparece, y vuelve a los pocos segundos.
+@export var crumble: bool = false
+@export var crumble_delay: float = 0.6
+@export var crumble_respawn: float = 3.0
+
+var _crumbling := false
 
 var _origin := Vector2.ZERO
 var _time := 0.0
@@ -46,6 +52,45 @@ func _ready() -> void:
 		return
 	_origin = position
 	_time = start_phase * _cycle()
+	if crumble:
+		_build_crumble_sensor()
+
+
+func _build_crumble_sensor() -> void:
+	var a := Area2D.new()
+	a.collision_layer = 0
+	a.collision_mask = 2  # jugador
+	var cs := CollisionShape2D.new()
+	var r := RectangleShape2D.new()
+	r.size = Vector2(_piece().size.x - 4, 4)
+	cs.shape = r
+	cs.position = Vector2(_piece().size.x * 0.5, -3)
+	a.add_child(cs)
+	add_child(a)
+	a.body_entered.connect(func(b: Node) -> void:
+		if b is Player and not _crumbling:
+			_crumble())
+
+
+func _crumble() -> void:
+	_crumbling = true
+	var spr := get_node_or_null("Art") as Sprite2D
+	var tw := create_tween()
+	for i in 4:
+		tw.tween_property(spr, "modulate:a", 0.45, crumble_delay / 8.0)
+		tw.tween_property(spr, "modulate:a", 1.0, crumble_delay / 8.0)
+	tw.tween_callback(_set_solid.bind(false))
+	tw.tween_property(spr, "modulate:a", 0.0, 0.2)
+	tw.tween_interval(crumble_respawn)
+	tw.tween_callback(_set_solid.bind(true))
+	tw.tween_property(spr, "modulate:a", 1.0, 0.3)
+	tw.tween_callback(func() -> void: _crumbling = false)
+
+
+func _set_solid(value: bool) -> void:
+	var body := get_node_or_null("Body")
+	if body and body.get_child_count() > 0:
+		(body.get_child(0) as CollisionShape2D).set_deferred("disabled", not value)
 
 
 func _build_body() -> void:
@@ -95,6 +140,8 @@ func _paint() -> void:
 
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
+		return
+	if crumble:
 		return
 	_time += delta
 	position = _origin + travel * _progress()

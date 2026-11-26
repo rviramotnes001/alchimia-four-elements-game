@@ -236,7 +236,6 @@ position = Vector2(184, 768)
 active = true
 needs_water = false
 targets = Array[NodePath]([NodePath("../PuertaB")])
-inverse_targets = Array[NodePath]([NodePath("../PuertaA")])
 
 [node name="PuertaB" parent="Puzzle" unique_id=1751905093 instance=ExtResource("9_pjcsy")]
 position = Vector2(328, 572)
@@ -300,6 +299,7 @@ position = Vector2(536, 578)
 script = ExtResource("17_vrfe0")
 
 [node name="Manzano" type="Node2D" parent="Puzzle" unique_id=1757142981]
+z_index = -2
 position = Vector2(184, 771)
 script = ExtResource("18_vkiyq")
 tree_kind = "round_m"

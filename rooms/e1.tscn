@@ -34,6 +34,7 @@
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BG01.png" id="28_wghcl"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGWater.png" id="29_dkvka"]
 [ext_resource type="Script" path="res://scripts/tutorial_hint.gd" id="hint_s"]
+[ext_resource type="PackedScene" path="res://scenes/elemental_torch.tscn" id="tc"]
 
 [sub_resource type="Shader" id="Shader_pxu31"]
 code = "shader_type canvas_item;
@@ -762,3 +763,6 @@ position = Vector2(1608, 472)
 script = ExtResource("hint_s")
 text_key = "HINT_E1"
 size = Vector2(160, 110)
+
+[node name="Antorcha1" parent="Puzzle" instance=ExtResource("tc")]
+position = Vector2(472, 384)

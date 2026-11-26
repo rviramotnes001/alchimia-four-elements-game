@@ -621,3 +621,12 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 - Todo con fallback a polígonos si faltan los PNG. Probado en juego (golem y guardián sin errores).
 - Antorcha (torch_on/off), semilla+enredadera (seed, vine-00..05) y pinchos (spikes_small) conectados en elemental_torch.gd, irrigation_point.gd y hazard.gd; probados instanciándolos (ninguna sala los usa aún).
 - Herramienta: tools/sheet_slicer.py y tools/slice_puzzle_art.py.
+
+## Pulido final de capítulo 1
+- Fix: Rune usaba `_spr` y chocaba con ColorTree (parse error) → renombrado `_rune_spr`.
+- Golem: 24 de vida, onda y rocas de medio corazón, ataques más espaciados, ruge al aparecer.
+- B3: PalancaV ya no cierra PuertaA (quita el soft-lock).
+- MovingPlatform tiene modo `crumble` (parpadea y cae, vuelve a los 3 s); D2 tiene `Puente1`.
+- tools/ch1_hazards.py: pinchos en C1, C2, D3, E3 y antorchas decorativas en C4, D1, E1, E4.
+- Pistas nuevas: HINT_C5, HINT_D4, HINT_E2.
+- Pendiente: cutscenes de arena/fin (faltan imágenes), salas secretas S1–S4, balance probado a mano.

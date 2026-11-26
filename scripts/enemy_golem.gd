@@ -12,7 +12,7 @@ const ANCHOR := Vector2(52, 80)  # pies del dibujo (lienzo de 96x80); el dibujo 
 
 enum G { INTRO, WALK, WIND, ROCKS, RECOVER, ROAR }
 
-@export var chase_speed: float = 44.0
+@export var chase_speed: float = 38.0
 @export var attack_range: float = 64.0
 @export var attack_damage: int = 2
 
@@ -27,7 +27,7 @@ var _hurt_t := 0.0
 
 
 func _setup() -> void:
-	max_health = 30
+	max_health = 24
 	body_size = Vector2(48, 62)
 	contact_damage = 1
 	knockback = Vector2.ZERO
@@ -121,8 +121,8 @@ func _think(delta: float) -> void:
 				if f >= 3 and not _wave_done:
 					_wave_done = true
 					var gp := Vector2(global_position.x, global_position.y)
-					Shockwave.spawn(get_parent(), gp + Vector2(-34, 0), -1, 2, 120.0 + 25.0 * phase)
-					Shockwave.spawn(get_parent(), gp + Vector2(34, 0), 1, 2, 120.0 + 25.0 * phase)
+					Shockwave.spawn(get_parent(), gp + Vector2(-34, 0), -1, 1, 105.0 + 20.0 * phase)
+					Shockwave.spawn(get_parent(), gp + Vector2(34, 0), 1, 1, 105.0 + 20.0 * phase)
 			else:
 				melee_tick(f >= 3 and f <= 5, attack_damage)
 			if not _sprite.is_playing():
@@ -132,10 +132,10 @@ func _think(delta: float) -> void:
 			velocity.x = 0.0
 			if _sprite.frame >= 6 and not _wave_done:
 				_wave_done = true
-				var n := 2 + phase
+				var n := 1 + phase
 				for i in n:
 					var x := player.global_position.x + (i - n / 2.0) * 38.0 + randf_range(-10.0, 10.0)
-					GolemRock.spawn(get_parent(), Vector2(x, global_position.y), 2, 0.85)
+					GolemRock.spawn(get_parent(), Vector2(x, global_position.y), 1, 1.1)
 			if not _sprite.is_playing():
 				_to_recover(0.9)
 		G.RECOVER:
@@ -155,7 +155,7 @@ func _start_wind(wave: bool) -> void:
 	_wave_done = false
 	facing = 1 if dx_to_player() >= 0.0 else -1
 	_sprite.play("attack" if wave else "attack2")
-	_atk_cd = 1.4
+	_atk_cd = 2.0
 	if wave:
 		_special_cd = 4.0 - 0.6 * phase
 
@@ -165,7 +165,7 @@ func _start_rocks() -> void:
 	_wave_done = false
 	facing = 1 if dx_to_player() >= 0.0 else -1
 	_sprite.play("attack2")
-	_special_cd = 4.5 - 0.8 * phase
+	_special_cd = 5.0 - 0.8 * phase
 
 
 func _to_recover(time: float) -> void:
@@ -177,7 +177,7 @@ func _pick_anim() -> String:
 	if _hurt_t > 0.0 and g in [G.WALK, G.RECOVER]:
 		return "hurt"
 	match g:
-		G.ROAR:
+		G.INTRO, G.ROAR:
 			return "roar"
 		G.WALK:
 			return "run" if absf(velocity.x) > 1.0 else "idle"

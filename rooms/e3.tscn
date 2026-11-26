@@ -35,6 +35,7 @@
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGClouds.png" id="31_r1qjd"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BG01.png" id="32_dmmdn"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGWater.png" id="33_uafim"]
+[ext_resource type="PackedScene" path="res://scenes/hazard.tscn" id="hz"]
 
 [sub_resource type="Shader" id="Shader_sieok"]
 code = "shader_type canvas_item;
@@ -913,3 +914,6 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("33_uafim")
 centered = false
+
+[node name="Pinchos1" parent="Puzzle" instance=ExtResource("hz")]
+position = Vector2(808, 672)

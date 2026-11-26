@@ -331,6 +331,14 @@ travel = Vector2(0, -128)
 speed = 30.0
 start_phase = 0.5
 
+[node name="Puente1" type="TileMapLayer" parent="Puzzle" instance=ExtResource("8_62ye1")]
+z_index = 2
+position = Vector2(280, 704)
+tile_set = ExtResource("2_0e1rw")
+script = ExtResource("9_y7fw1")
+width_tiles = 3
+crumble = true
+
 [node name="PalancaT" type="Node2D" parent="Puzzle" unique_id=232988549 instance=ExtResource("10_pjfsq")]
 position = Vector2(552, 576)
 script = ExtResource("11_0v6m7")

@@ -7,17 +7,17 @@ extends Node2D
 
 var lit := false
 var _gem: Polygon2D
-var _spr: Sprite2D
+var _rune_spr: Sprite2D
 const ART := "res://art/Puzzle/"
 
 
 func _ready() -> void:
 	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
 	if ResourceLoader.exists(ART + "rune_off.png"):
-		_spr = Sprite2D.new()
-		_spr.centered = false
-		_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		add_child(_spr)
+		_rune_spr = Sprite2D.new()
+		_rune_spr.centered = false
+		_rune_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(_rune_spr)
 	else:
 		var stem := Polygon2D.new()
 		stem.color = Color(0.3, 0.3, 0.36)
@@ -41,8 +41,8 @@ func _ready() -> void:
 
 func _show(name: String) -> void:
 	var t: Texture2D = load(ART + name + ".png")
-	_spr.texture = t
-	_spr.offset = Vector2(-t.get_width() / 2.0, -t.get_height())
+	_rune_spr.texture = t
+	_rune_spr.offset = Vector2(-t.get_width() / 2.0, -t.get_height())
 
 
 ## Elige el sprite encendido según el tono de rune_color (rojo / verde / azul).
@@ -55,14 +55,14 @@ func _lit_name() -> String:
 
 func set_lit(value: bool) -> void:
 	lit = value
-	if _spr:
+	if _rune_spr:
 		_show(_lit_name() if value else "rune_off")
 	else:
 		_gem.color = rune_color if value else rune_color.darkened(0.65)
 
 
 func flash_wrong() -> void:
-	if _spr:
+	if _rune_spr:
 		_show("rune_fail")
 	else:
 		_gem.color = Color(1, 1, 1)

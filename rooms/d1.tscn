@@ -34,6 +34,7 @@
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGClouds.png" id="32_m33a7"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BG01.png" id="33_hki87"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGWater.png" id="34_edl17"]
+[ext_resource type="PackedScene" path="res://scenes/elemental_torch.tscn" id="tc"]
 
 [sub_resource type="Shader" id="Shader_m5exe"]
 code = "shader_type canvas_item;
@@ -795,3 +796,6 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("34_edl17")
 centered = false
+
+[node name="Antorcha1" parent="Puzzle" instance=ExtResource("tc")]
+position = Vector2(984, 432)

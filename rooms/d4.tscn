@@ -36,6 +36,7 @@
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGClouds.png" id="32_hx28j"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BG01.png" id="33_6o5ug"]
 [ext_resource type="Texture2D" path="res://art/Background/Forest/BGWater.png" id="34_u7taw"]
+[ext_resource type="Script" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 
 [sub_resource type="Shader" id="Shader_nw3sk"]
 code = "shader_type canvas_item;
@@ -942,3 +943,11 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("34_u7taw")
 centered = false
+
+[node name="Hints" type="Node2D" parent="."]
+
+[node name="Pista_HINT_D4" type="Area2D" parent="Hints"]
+position = Vector2(470, 566)
+script = ExtResource("hint_s")
+text_key = "HINT_D4"
+size = Vector2(170, 110)

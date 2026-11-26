@@ -619,5 +619,5 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 - Guardián de D5: frames reales (art/Enemies/Forest/Guardian/packed), sin tinte ni escala; tajo en frames 3–5.
 - Gota enemiga: water_shot-00/01 en enemy_shot.gd.
 - Todo con fallback a polígonos si faltan los PNG. Probado en juego (golem y guardián sin errores).
-- Cortado pero aún sin usar en salas: antorcha, semilla/enredadera, pinchos; runas y cerradura de secuencia pendientes de conectar.
+- Cortado pero aún sin usar en salas: antorcha, semilla/enredadera, pinchos; runas (rojo/verde/azul/apagada/fallo) y panel de cerradura ya conectados (probado en B2).
 - Herramienta: tools/sheet_slicer.py y tools/slice_puzzle_art.py.

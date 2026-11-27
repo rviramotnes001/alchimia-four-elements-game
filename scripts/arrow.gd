@@ -28,6 +28,9 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 	body_entered.connect(_on_body_entered)
 	get_tree().create_timer(lifetime).timeout.connect(queue_free)
+	# Evita que la interpolación de física dibuje el primer cuadro con la escala/posición anteriores.
+	reset_physics_interpolation()
+	$Sprite.reset_physics_interpolation()
 
 
 func _physics_process(delta: float) -> void:

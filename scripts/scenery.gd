@@ -6,7 +6,7 @@ extends Node2D
 ##    sube `depth_px`). width_tiles = ancho en tiles.
 ##  - "waterfall": cascada con su remate de roca (origen = centro, techo de la cueva); cae `length_px`.
 ##    fall_size 0/1/2 = estrecha / media / ancha.
-##  - "bridge": puente de madera (width_tiles múltiplo de 6) con piso de una sola vía.
+##  - "bridge": puente de madera por tiles (width_tiles >= 4, cualquier largo) con piso de una sola vía.
 
 @export_enum("waterfall", "pool", "bridge") var kind: String = "pool":
 	set(v):
@@ -152,26 +152,37 @@ func _pool() -> void:
 		add_child(s)
 
 
+## Puente por tiles: remate izquierdo (2 tiles), tramo central de 1 tile repetido (alterna las dos
+## variantes de Bridge.png) y remate derecho (2 tiles). width_tiles = ancho total, mínimo 4.
+## Con 6 queda idéntico al dibujo original.
 func _bridge() -> void:
 	var tex := load("res://art/Decorations/Bridge.png") as Texture2D
-	var n := maxi(1, width_tiles / 6)
-	for i in n:
-		var s := Sprite2D.new()
-		s.texture = tex
-		s.centered = false
-		s.position = Vector2(i * 96.0, -32)
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		s.z_index = 5
-		add_child(s)
+	var n := maxi(4, width_tiles)
+	_bridge_piece(tex, Rect2(0, 0, 32, 32), 0.0)
+	for i in n - 4:
+		_bridge_piece(tex, Rect2(32 + 16 * (i % 2), 0, 16, 32), 32.0 + 16.0 * i)
+	_bridge_piece(tex, Rect2(64, 0, 32, 32), (n - 2) * 16.0)
 	var body := StaticBody2D.new()
 	var cs := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(n * 96.0, 4)
+	rect.size = Vector2(n * 16.0, 4)
 	cs.shape = rect
 	cs.one_way_collision = true
-	cs.position = Vector2(n * 48.0, 2)
+	cs.position = Vector2(n * 8.0, 2)
 	body.add_child(cs)
 	add_child(body)
+
+
+func _bridge_piece(tex: Texture2D, region: Rect2, x: float) -> void:
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.region_enabled = true
+	s.region_rect = region
+	s.centered = false
+	s.position = Vector2(x, -32)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	s.z_index = 5
+	add_child(s)
 
 
 ## Interior de la cueva con el tile "CAVE BACK" de Most Cave.png (el fondo de roca oscura del tileset), repetido, y una

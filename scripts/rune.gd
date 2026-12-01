@@ -45,18 +45,45 @@ func _show(name: String) -> void:
 	_rune_spr.offset = Vector2(-t.get_width() / 2.0, -t.get_height())
 
 
-## Elige el sprite encendido según el tono de rune_color (rojo / verde / azul).
+## Tono base de cada dibujo encendido (rojo / verde / azul). Se parte del más cercano al color de la runa
+## y un shader mueve el tono el resto, para que la runa tenga EXACTAMENTE el color que muestra la cerradura.
+const BASES := {"rune_red": 0.0, "rune_green": 0.33, "rune_blue": 0.61}
+static var _hue_shader: Shader
+
+
 func _lit_name() -> String:
 	var h := rune_color.h
-	if h < 0.17 or h > 0.9:
-		return "rune_red"
-	return "rune_green" if h < 0.45 else "rune_blue"
+	var best := "rune_red"
+	var best_d := 9.0
+	for k in BASES:
+		var d := absf(h - BASES[k])
+		d = minf(d, 1.0 - d)
+		if d < best_d:
+			best_d = d
+			best = k
+	return best
+
+
+func _apply_hue(name: String) -> void:
+	if name == "rune_off" or name == "rune_fail":
+		_rune_spr.material = null
+		return
+	if _hue_shader == null:
+		_hue_shader = Shader.new()
+		_hue_shader.code = "shader_type canvas_item;\nuniform float shift = 0.0;\nvec3 rgb2hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);float e=1.0e-10;return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x);}\nvec3 hsv2rgb(vec3 c){vec4 K=vec4(1.,2./3.,1./3.,3.);vec3 p=abs(fract(c.xxx+K.xyz)*6.-K.www);return c.z*mix(K.xxx,clamp(p-K.xxx,0.,1.),c.y);}\nvoid fragment(){vec4 t=texture(TEXTURE,UV);vec3 h=rgb2hsv(t.rgb);if(h.y>0.25){h.x=fract(h.x+shift);}COLOR=vec4(hsv2rgb(h),t.a);}"
+	var m := ShaderMaterial.new()
+	m.shader = _hue_shader
+	var d := rune_color.h - float(BASES[name])
+	m.set_shader_parameter("shift", d)
+	_rune_spr.material = m
 
 
 func set_lit(value: bool) -> void:
 	lit = value
 	if _rune_spr:
-		_show(_lit_name() if value else "rune_off")
+		var n := _lit_name() if value else "rune_off"
+		_show(n)
+		_apply_hue(n)
 	else:
 		_gem.color = rune_color if value else rune_color.darkened(0.65)
 
@@ -64,6 +91,7 @@ func set_lit(value: bool) -> void:
 func flash_wrong() -> void:
 	if _rune_spr:
 		_show("rune_fail")
+		_apply_hue("rune_fail")
 	else:
 		_gem.color = Color(1, 1, 1)
 	var tw := create_tween()

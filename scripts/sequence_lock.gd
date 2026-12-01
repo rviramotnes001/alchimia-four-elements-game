@@ -48,35 +48,51 @@ func _open_all(value: bool) -> void:
 			t.set_open(not value)
 
 
-## Panel de pista: placa de cerradura con un cuadro de color por runa, en orden; los acertados brillan.
+## Panel de pista: la placa de piedra tiene 3 huecos redondos (centros a 12.5, 25.5 y 38.5 px del borde
+## izquierdo y a 15 px del borde superior); cada runa del orden pone su color en un hueco. Con otro número de
+## runas no hay arte que encaje, así que se dibuja un panel liso con un cuadro por runa.
+const PLATE_SIZE := Vector2(50, 30)
+const HOLE_X := [12.5, 25.5, 38.5]
+const HOLE_Y := 15.0
+
+
 func _draw() -> void:
 	var n := order.size()
 	var art := "res://art/Puzzle/lock_solved.png" if solved else "res://art/Puzzle/lock_locked.png"
-	var w := 8.0
-	var panel_h := 0.0
-	if ResourceLoader.exists(art):
-		var t: Texture2D = load(art)
-		if _plate == null:
-			_plate = Sprite2D.new()
-			_plate.centered = false
-			_plate.show_behind_parent = true
-			_plate.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			add_child(_plate)
-		_plate.texture = t
-		_plate.position = Vector2(-t.get_width() / 2.0, -t.get_height())
-		panel_h = t.get_height()
-		w = min(8.0, (t.get_width() - 10.0) / max(n, 1))
-	else:
-		w = 12.0
-		panel_h = w + 3.0
-		draw_rect(Rect2(-n * w * 0.5 - 3, -w - 3, n * w + 6, w + 6), Color(0.15, 0.13, 0.17), true)
+	var use_art := n == 3 and ResourceLoader.exists(art)
+	if _plate == null and use_art:
+		_plate = Sprite2D.new()
+		_plate.centered = false
+		_plate.show_behind_parent = true
+		_plate.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(_plate)
+	if _plate:
+		_plate.visible = use_art
+		if use_art:
+			_plate.texture = load(art)
+			_plate.position = Vector2(-PLATE_SIZE.x / 2.0, -PLATE_SIZE.y)
+	if use_art:
+		for i in n:
+			var center := Vector2(-PLATE_SIZE.x / 2.0 + HOLE_X[i], -PLATE_SIZE.y + HOLE_Y)
+			var c := _rune_color(i)
+			if not solved and i >= _idx:
+				c = c.darkened(0.45)
+			draw_circle(center, 3.4, c)
+			if i < _idx or solved:
+				draw_circle(center + Vector2(-1, -1), 1.1, Color(1, 1, 1, 0.8))
+		return
+	var w := 12.0
 	var x0 := -n * w * 0.5
-	var y0 := -panel_h * 0.5 - w * 0.5
+	draw_rect(Rect2(x0 - 3, -w - 3, n * w + 6, w + 6), Color(0.15, 0.13, 0.17), true)
 	for i in n:
-		var r := get_node_or_null(order[i]) as Rune
-		var c := r.rune_color if r else Color.GRAY
+		var c := _rune_color(i)
 		if not solved and i >= _idx:
 			c = c.darkened(0.2)
-		draw_rect(Rect2(x0 + i * w + 1, y0, w - 2, w - 2), c, true)
+		draw_rect(Rect2(x0 + i * w + 1, -w - 1, w - 2, w - 2), c, true)
 		if i < _idx or solved:
-			draw_rect(Rect2(x0 + i * w + 1, y0, w - 2, 2), Color(1, 1, 1, 0.7), true)
+			draw_rect(Rect2(x0 + i * w + 1, -w - 1, w - 2, 3), Color(1, 1, 1, 0.6), true)
+
+
+func _rune_color(i: int) -> Color:
+	var r := get_node_or_null(order[i]) as Rune
+	return r.rune_color if r else Color.GRAY

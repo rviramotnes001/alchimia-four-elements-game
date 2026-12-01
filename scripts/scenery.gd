@@ -170,7 +170,9 @@ func _bridge() -> void:
 	rect.size = Vector2(n * 16.0, 4)
 	cs.shape = rect
 	cs.one_way_collision = true
-	cs.position = Vector2(n * 8.0, 2)
+	# Piso 1 px por debajo del dibujo: si el puente queda unas décimas más arriba que la orilla, el
+	# personaje igual lo pisa caminando (un escalón de <1 px lo frena en seco).
+	cs.position = Vector2(n * 8.0, 3)
 	body.add_child(cs)
 	add_child(body)
 

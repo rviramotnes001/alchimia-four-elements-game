@@ -28,6 +28,15 @@ func _ready() -> void:
 	_add_river()
 	_fit_background()
 	get_viewport().size_changed.connect(_on_viewport_resized)
+	if OS.is_debug_build():
+		_launch_if_standalone.call_deferred()
+
+
+## F6 sobre una sala en el editor: en vez de quedarse sola (sin jugador), abre el mundo en esta sala.
+func _launch_if_standalone() -> void:
+	if get_tree().current_scene == self and room_id != &"":
+		World.test_room = room_id
+		get_tree().change_scene_to_file("res://scenes/world.tscn")
 
 
 func _apply_darkness() -> void:

@@ -45,3 +45,6 @@ Instancia `scenes/moving_platform.tscn` en la sala. Origen = esquina superior iz
 
 ## Zona de vistazo (cámara)
 Añade un nodo `CameraZone` (Area2D) a la sala. `size` cubre el área, `zoom_level` 0.5 (recomendado, es exacto en pixel art), y si quieres que encuadre un punto marca `has_focus` y mueve `focus` (relativo al centro de la zona). Úsala solo donde el jugador necesite ver el conjunto.
+
+## Probar una sala directo desde el editor
+Abre `rooms/xx.tscn` y pulsa **F6** (Run Current Scene). La sala abre el mundo en sí misma (spawn `default`), con los 4 elementos desbloqueados y **sin tocar tu guardado** (sale el aviso "PRUEBA DE SALA"). Solo en builds de depuración. Para probar otro punto de entrada, mueve el Marker2D `default` mientras pruebas.

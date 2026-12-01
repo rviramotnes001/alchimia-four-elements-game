@@ -48,6 +48,9 @@ const LOSS_FRACTION := 0.25
 static var start_mode: StartMode = StartMode.AUTO
 ## Flags con las que empieza una partida NUEVA (el menú anota aquí, p. ej., que la intro ya se vio).
 static var new_game_flags: Dictionary = {}
+## Prueba de una sala suelta (F6 sobre rooms/xx.tscn en el editor): la pone Room y NO toca el guardado.
+static var test_room: StringName = &""
+var _test_mode := false
 
 @export var start_room: StringName = &"a1"
 @export var start_spawn: StringName = &"default"
@@ -86,6 +89,13 @@ func _ready() -> void:
 	add_child(PauseMenu.new())
 	player.auto_respawn = false
 	player.died.connect(_on_player_died)
+	if OS.is_debug_build() and test_room != &"" and ROOMS.has(test_room):
+		_test_mode = true
+		start_room = test_room
+		start_spawn = &"default"
+		start_mode = StartMode.NEW
+		new_game_flags = {"cutscene_intro": true}
+		test_room = &""
 	checkpoint_room = start_room
 	# Las salidas ignoran al jugador mientras se coloca (el motor aún puede tener su posición vieja).
 	_changing = true
@@ -96,6 +106,11 @@ func _ready() -> void:
 	if start_mode == StartMode.NEW:
 		flags = new_game_flags.duplicate()
 		new_game_flags = {}
+	if _test_mode:
+		# Prueba de sala: todos los elementos desbloqueados y nada se guarda.
+		for e in Elements.Type.values():
+			player.elemental.unlock(e)
+		show_toast("PRUEBA DE SALA (no se guarda)")
 	_enter_room(checkpoint_room, start_spawn if checkpoint_id == &"" else &"default")
 	_move_to_checkpoint()
 	await get_tree().physics_frame
@@ -335,6 +350,8 @@ func get_flag(key: String, default: Variant = false) -> Variant:
 
 
 func save_game() -> bool:
+	if _test_mode:
+		return false
 	return SaveGame.write(_build_save())
 
 

@@ -13,6 +13,7 @@ signal grown
 var _player: Player = null
 var _bumped := false
 var _spr: AnimatedSprite2D
+var _flag := ""
 const ART := "res://art/Puzzle/"
 const SCALE_UP := 0.7
 
@@ -25,6 +26,10 @@ const SCALE_UP := 0.7
 
 func _ready() -> void:
 	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
+	_flag = "vine:%s:%s" % [TreeArt.room_id_of(self), name]
+	var w := TreeArt.world_of(self)
+	if w != null and int(w.get_flag(_flag, 0)) > 0:
+		is_grown = true  # la enredadera sigue crecida al volver a la sala
 	interact_area.body_entered.connect(_on_body_entered)
 	interact_area.body_exited.connect(_on_body_exited)
 	platform_shape.disabled = true
@@ -92,6 +97,9 @@ func grow() -> void:
 	if is_grown:
 		return
 	is_grown = true
+	var w := TreeArt.world_of(self)
+	if w != null:
+		w.set_flag(_flag, 1)
 	platform.visible = true
 	if _spr:
 		_spr.play("grow")

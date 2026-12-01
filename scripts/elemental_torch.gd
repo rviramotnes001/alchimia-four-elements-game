@@ -14,12 +14,17 @@ signal lit_again
 const ART := "res://art/Puzzle/"
 const SCALE_UP := 0.6
 var _spr: AnimatedSprite2D
+var _flag := ""
 
 
 func _ready() -> void:
 	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
 	if ResourceLoader.exists(ART + "torch_off.png"):
 		_build_sprite()
+	_flag = "torch:%s:%s" % [TreeArt.room_id_of(self), name]
+	var w := TreeArt.world_of(self)
+	if w != null and w.flags.has(_flag):
+		lit = bool(w.flags[_flag])  # recuerda si la apagaste (o la volviste a encender)
 	_apply(false)
 
 
@@ -50,12 +55,20 @@ func _build_sprite() -> void:
 func on_element_hit(element: int, _source: Node) -> void:
 	if element == Elements.Type.WATER and lit:
 		lit = false
+		_remember()
 		_apply(true)
 		extinguished.emit()
 	elif element == Elements.Type.FIRE and not lit:
 		lit = true
+		_remember()
 		_apply(true)
 		lit_again.emit()
+
+
+func _remember() -> void:
+	var w := TreeArt.world_of(self)
+	if w != null:
+		w.flags[_flag] = lit
 
 
 func _apply(notify: bool) -> void:

@@ -10,11 +10,29 @@ extends Node2D
 var solved := false
 var _idx := 0
 var _plate: Sprite2D
+var _flag := ""
 
 
 func _ready() -> void:
 	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
+	if not Engine.is_editor_hint():
+		_flag = "lock:%s:%s" % [TreeArt.room_id_of(self), name]
+		var w := TreeArt.world_of(self)
+		if w != null and int(w.get_flag(_flag, 0)) > 0:
+			_restore_solved.call_deferred()
 	queue_redraw.call_deferred()
+
+
+## Al volver a la sala (p. ej. tras morir) un puzzle ya resuelto sigue resuelto, igual que su compuerta.
+func _restore_solved() -> void:
+	solved = true
+	_idx = order.size()
+	for p in order:
+		var r := get_node_or_null(p) as Rune
+		if r:
+			r.set_lit(true)
+	_open_all(true)
+	queue_redraw()
 
 
 func rune_hit(rune: Rune) -> void:
@@ -26,6 +44,9 @@ func rune_hit(rune: Rune) -> void:
 		_idx += 1
 		if _idx >= order.size():
 			solved = true
+			var w := TreeArt.world_of(self)
+			if w != null:
+				w.set_flag(_flag, 1)
 			_open_all(true)
 		queue_redraw()
 	else:

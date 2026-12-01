@@ -154,14 +154,16 @@ func _pool() -> void:
 
 ## Puente por tiles: remate izquierdo (2 tiles), tramo central de 1 tile repetido (alterna las dos
 ## variantes de Bridge.png) y remate derecho (2 tiles). width_tiles = ancho total, mínimo 4.
-## Con 6 queda idéntico al dibujo original.
+## Con 6 queda idéntico al dibujo original (sin la fila 0 del PNG, que trae píxeles grises sueltos).
+## Para que las rampas toquen las dos orillas: las puntas están a 5 px del borde izquierdo y a 6 px
+## del derecho, así que  hueco_px = width_tiles * 16 - 11  y  origen_x = borde_izquierdo_del_hueco - 5.
 func _bridge() -> void:
 	var tex := load("res://art/Decorations/Bridge.png") as Texture2D
 	var n := maxi(4, width_tiles)
-	_bridge_piece(tex, Rect2(0, 0, 32, 32), 0.0)
+	_bridge_piece(tex, Rect2(0, 1, 32, 31), 0.0)
 	for i in n - 4:
-		_bridge_piece(tex, Rect2(32 + 16 * (i % 2), 0, 16, 32), 32.0 + 16.0 * i)
-	_bridge_piece(tex, Rect2(64, 0, 32, 32), (n - 2) * 16.0)
+		_bridge_piece(tex, Rect2(32 + 16 * (i % 2), 1, 16, 31), 32.0 + 16.0 * i)
+	_bridge_piece(tex, Rect2(64, 1, 32, 31), (n - 2) * 16.0)
 	var body := StaticBody2D.new()
 	var cs := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
@@ -179,7 +181,7 @@ func _bridge_piece(tex: Texture2D, region: Rect2, x: float) -> void:
 	s.region_enabled = true
 	s.region_rect = region
 	s.centered = false
-	s.position = Vector2(x, -32)
+	s.position = Vector2(x, -31)  # la fila 0 del PNG trae píxeles grises semitransparentes: se omite
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	s.z_index = 5
 	add_child(s)

@@ -45,3 +45,7 @@ Instancia `scenes/moving_platform.tscn` en la sala. Origen = esquina superior iz
 
 ## Zona de vistazo (cámara)
 Añade un nodo `CameraZone` (Area2D) a la sala. `size` cubre el área, `zoom_level` 0.5 (recomendado, es exacto en pixel art), y si quieres que encuadre un punto marca `has_focus` y mueve `focus` (relativo al centro de la zona). Úsala solo donde el jugador necesite ver el conjunto.
+
+## Puente como tiles
+El TileSet `forest_tileset.tres` tiene la fuente 4 (`Bridge.png`, 6×2 tiles). Las 6 piezas de abajo llevan piso de una sola vía; la superficie queda en el borde inferior de la fila de abajo (pónlo con esa fila a ras del suelo de los dos lados).
+Patrones del TileSet (pestaña "Patterns" del editor de tiles): 0 = puente completo (6), 1 = tramo central (2 tiles, repítelo para alargar), 2 = remate izquierdo, 3 = remate derecho. Pinta en `FrontgroundTile` si quieres que el jugador pase por detrás de las barandas (en `ForegroundTile` queda con el terreno).

@@ -65,17 +65,38 @@ func _step(delta: float) -> void:
 		if q.age >= q.life:
 			_p.remove_at(i)
 			continue
-		q.vel.y += GRAVITY * delta
+		if not q.get("puff", false):
+			q.vel.y += GRAVITY * delta
 		q.vel.x = move_toward(q.vel.x, 0.0, DRAG * absf(q.vel.x) * delta)
-		q.vel.y = move_toward(q.vel.y, 0.0, DRAG * 0.4 * absf(q.vel.y) * delta)
+		q.vel.y = move_toward(q.vel.y, 0.0, DRAG * (1.2 if q.get("puff", false) else 0.4) * absf(q.vel.y) * delta)
 		q.pos += q.vel * delta
 		i += 1
 	queue_redraw()
 
 
+func _disc(c: Vector2, r: float, col: Color) -> void:
+	var ri := int(ceilf(r))
+	for dy in range(-ri, ri + 1):
+		var w := int(floorf(sqrt(maxf(r * r - float(dy * dy), 0.0)) + 0.5))
+		if w > 0:
+			draw_rect(Rect2(c.x - w, c.y + dy, w * 2, 1), col)
+
+
 func _draw() -> void:
 	for q in _p:
 		var t: float = q.age / q.life
+		if q.get("puff", false):
+			# Nube: crece, sube despacio y se disuelve; núcleo claro arriba-izquierda para dar volumen.
+			var r: float = lerpf(q.size * 0.6, q.size * 1.7, sqrt(t))
+			var a := 0.55 * (1.0 - t) * (1.0 - t * 0.3)
+			var pc := Vector2(roundf(q.pos.x), roundf(q.pos.y))
+			var base: Color = q.col
+			base.a = a
+			_disc(pc, r, base)
+			var hi := base.lightened(0.3)
+			hi.a = a * 0.9
+			_disc(pc + Vector2(-r * 0.25, -r * 0.3).round(), r * 0.55, hi)
+			continue
 		var s: float = q.size * (1.0 - 0.55 * t)
 		var px := roundf(s)
 		if px < 1.0:
@@ -87,8 +108,21 @@ func _draw() -> void:
 
 # ------------------------------------------------------------------ Emisión
 
+func _puff(pos: Vector2, vel: Vector2, pal: Array, life: float, size: float) -> void:
+	var list: Array = pal[1] if not pal[1].is_empty() else pal[0]
+	if list.is_empty():
+		list = [Color(0.6, 0.55, 0.45)]
+	var col: Color = list[randi() % list.size()].lerp(Color(0.8, 0.76, 0.68), 0.45)
+	_p.append({"pos": pos, "vel": vel, "age": 0.0, "life": life, "size": size, "col": col, "puff": true})
+
+
 func _burst(count: int, power: float, spread: float) -> void:
 	var pal := _ground_palette()
+	for i in 3 + int(count / 3):
+		var sd := -1.0 if i % 2 == 0 else 1.0
+		_puff(_player.global_position + Vector2(sd * randf_range(1.0, 7.0) * spread, -2.0 - randf_range(0.0, 2.0)),
+				Vector2(sd * randf_range(14.0, 40.0) * power, -randf_range(3.0, 14.0)), pal, randf_range(0.4, 0.7), randf_range(2.6, 4.2) * (0.8 + 0.4 * power))
+	count = int(count / 2)
 	for i in count:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var vel := Vector2(side * randf_range(22.0, 70.0) * power, -randf_range(8.0, 46.0) * power)
@@ -97,6 +131,9 @@ func _burst(count: int, power: float, spread: float) -> void:
 
 func _run_puff(dir: float, n: int) -> void:
 	var pal := _ground_palette()
+	_puff(_player.global_position + Vector2(dir * randf_range(3.0, 7.0), -2.0),
+			Vector2(dir * randf_range(8.0, 20.0), -randf_range(2.0, 9.0)), pal, randf_range(0.32, 0.5), randf_range(2.0, 3.2))
+	n = 1 if randf() < 0.5 else 0
 	for i in n:
 		var vel := Vector2(dir * randf_range(12.0, 34.0), -randf_range(6.0, 26.0))
 		_add(_player.global_position + Vector2(dir * randf_range(2.0, 6.0), -1.0), vel, pal, randf_range(0.2, 0.34))
@@ -111,7 +148,7 @@ func _add(pos: Vector2, vel: Vector2, pal: Array, life: float) -> void:
 	if randf() < 0.3:
 		col = col.lightened(0.25)  # polvo claro
 	_p.append({"pos": pos, "vel": vel, "age": 0.0, "life": life, "size": 1.0 + float(randi() % 2) + (1.0 if randf() < 0.15 else 0.0), "col": col})
-	if _p.size() > 120:
+	if _p.size() > 160:
 		_p.remove_at(0)
 
 

@@ -73,6 +73,9 @@ func build(layer: TileMapLayer, seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var tile_size := float(layer.tile_set.tile_size.x)
+	var noise := FastNoiseLite.new()
+	noise.seed = seed_value
+	noise.frequency = 0.022
 	var images := {}
 	var surface_cache := {}  # "sid:x,y" -> PackedInt32Array con la Y del borde por columna (-1 = no pasto)
 	var greens: Array = []
@@ -90,11 +93,15 @@ func build(layer: TileMapLayer, seed_value: int) -> void:
 			continue
 		var origin := layer.position + Vector2(cell) * tile_size
 		for cx in cols.size():
-			if cols[cx] < 0 or rng.randf() > DENSITY:
+			if cols[cx] < 0:
+				continue
+			# Parches: el ruido decide dónde hay pasto (denso) y dónde queda el suelo limpio.
+			var patch := smoothstep(0.38, 0.62, noise.get_noise_1d(origin.x + cx) * 0.5 + 0.5)
+			if rng.randf() > DENSITY * 2.1 * patch:
 				continue
 			var blades: Array = []
 			for k in rng.randi_range(1, 3):
-				blades.append({"dx": k - 1 if k > 0 else 0, "h": rng.randi_range(3, 8) - (1 if k > 1 else 0),
+				blades.append({"dx": k - 1 if k > 0 else 0, "h": rng.randi_range(2, 6) - (1 if k > 2 else 0),
 						"lean": rng.randf_range(-1.0, 1.0), "shade": rng.randi() % 3 if k > 0 else 0})
 			var tallest := 0
 			for b in blades:

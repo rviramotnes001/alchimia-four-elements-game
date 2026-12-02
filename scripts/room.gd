@@ -26,6 +26,7 @@ func _ready() -> void:
 	_build_walls()
 	_cover_below()
 	_add_river()
+	_add_grass()
 	_fit_background()
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	if OS.is_debug_build():
@@ -37,6 +38,21 @@ func _launch_if_standalone() -> void:
 	if get_tree().current_scene == self and room_id != &"":
 		World.test_room = room_id
 		get_tree().change_scene_to_file("res://scenes/world.tscn")
+
+
+@export var grass_enabled := true
+
+
+func _add_grass() -> void:
+	if not grass_enabled:
+		return
+	var fg := get_node_or_null("ForegroundTile") as TileMapLayer
+	if fg == null:
+		return
+	var g := GrassLayer.new()
+	g.name = "Grass"
+	add_child(g)
+	g.build(fg, hash(String(room_id)))
 
 
 func _apply_darkness() -> void:

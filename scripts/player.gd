@@ -124,6 +124,7 @@ func _ready() -> void:
 	sword_hitbox.area_entered.connect(_on_sword_hit)
 	elemental.power_used.connect(_on_power_used)
 	add_to_group("player")
+	add_child(PlayerDust.new())
 	health = max_health
 	oxygen = max_oxygen
 	_spawn_position = global_position

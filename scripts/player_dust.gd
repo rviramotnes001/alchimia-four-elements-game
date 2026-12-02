@@ -1,0 +1,172 @@
+class_name PlayerDust
+extends Node2D
+## Polvo y tierra del jugador: despegue, aterrizaje, carrera y frenada. Partículas de 1-2 px dibujadas a mano
+## (cuadritos nítidos, sin arte). Los colores salen del propio suelo: se toman píxeles reales del tile que se pisa
+## (pasto arriba, tierra debajo), así combinan con cualquier sector. Sin sacudida de cámara.
+
+const GRAVITY := 160.0
+const DRAG := 3.0
+
+var _p: Array = []  # {pos, vel, age, life, size, col}
+var _player: Player
+var _was_grounded := true
+var _prev_vy := 0.0
+var _prev_vx := 0.0
+var _run_t := 0.0
+var _pal_cache := {}  # "source:coords" -> [colores de arriba, colores de abajo]
+var _img_cache := {}
+var _last_palette: Array = [[Color(0.42, 0.62, 0.28)], [Color(0.45, 0.34, 0.24)]]
+
+
+func _ready() -> void:
+	top_level = true
+	global_position = Vector2.ZERO
+	z_index = 1
+	_player = get_parent() as Player
+	process_physics_priority = 10  # después de que el jugador se mueva
+
+
+func _physics_process(delta: float) -> void:
+	if _player == null:
+		return
+	var grounded := _player._grounded()
+	var vx := _player.velocity.x
+	var normal := _player.state == Player.State.NORMAL or _player.state == Player.State.ATTACK
+	if not _player.is_swimming() and _player.state != Player.State.DEAD:
+		# Despegue
+		if _was_grounded and not grounded and _player.velocity.y < -60.0:
+			_burst(5, 0.55, 0.6)
+		# Aterrizaje: más fuerte cuanto más rápido caías
+		elif not _was_grounded and grounded and _prev_vy > 110.0:
+			var k := clampf((_prev_vy - 110.0) / 330.0, 0.0, 1.0)
+			_burst(5 + int(k * 9.0), 0.8 + k * 0.9, 1.0)
+		# Frenada: cambio brusco de sentido en el suelo
+		if grounded and normal and absf(_prev_vx) > 90.0 and signf(vx) != signf(_prev_vx) and absf(vx) < absf(_prev_vx):
+			_run_puff(-signf(_prev_vx), 2)
+		# Carrera
+		if grounded and normal and absf(vx) > 70.0:
+			_run_t -= delta
+			if _run_t <= 0.0:
+				_run_t = clampf(14.0 / absf(vx), 0.07, 0.16)
+				_run_puff(-signf(vx), 1 + int(randf() < 0.4))
+		else:
+			_run_t = 0.0
+	_was_grounded = grounded
+	_prev_vy = _player.velocity.y
+	_prev_vx = vx
+	_step(delta)
+
+
+func _step(delta: float) -> void:
+	var i := 0
+	while i < _p.size():
+		var q: Dictionary = _p[i]
+		q.age += delta
+		if q.age >= q.life:
+			_p.remove_at(i)
+			continue
+		q.vel.y += GRAVITY * delta
+		q.vel.x = move_toward(q.vel.x, 0.0, DRAG * absf(q.vel.x) * delta)
+		q.vel.y = move_toward(q.vel.y, 0.0, DRAG * 0.4 * absf(q.vel.y) * delta)
+		q.pos += q.vel * delta
+		i += 1
+	queue_redraw()
+
+
+func _draw() -> void:
+	for q in _p:
+		var t: float = q.age / q.life
+		var s: float = q.size * (1.0 - 0.55 * t)
+		var px := roundf(s)
+		if px < 1.0:
+			continue
+		var c: Color = q.col
+		c.a = 1.0 - maxf(0.0, (t - 0.55) / 0.45)
+		draw_rect(Rect2(Vector2(roundf(q.pos.x), roundf(q.pos.y)), Vector2(px, px)), c)
+
+
+# ------------------------------------------------------------------ Emisión
+
+func _burst(count: int, power: float, spread: float) -> void:
+	var pal := _ground_palette()
+	for i in count:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var vel := Vector2(side * randf_range(22.0, 70.0) * power, -randf_range(8.0, 46.0) * power)
+		_add(_player.global_position + Vector2(side * randf_range(1.0, 8.0) * spread, -1.0), vel, pal, randf_range(0.25, 0.5))
+
+
+func _run_puff(dir: float, n: int) -> void:
+	var pal := _ground_palette()
+	for i in n:
+		var vel := Vector2(dir * randf_range(12.0, 34.0), -randf_range(6.0, 26.0))
+		_add(_player.global_position + Vector2(dir * randf_range(2.0, 6.0), -1.0), vel, pal, randf_range(0.2, 0.34))
+
+
+func _add(pos: Vector2, vel: Vector2, pal: Array, life: float) -> void:
+	var from_top := randf() < 0.55
+	var list: Array = pal[0] if from_top else pal[1]
+	if list.is_empty():
+		list = pal[0] if not pal[0].is_empty() else [Color(0.6, 0.55, 0.45)]
+	var col: Color = list[randi() % list.size()]
+	if randf() < 0.3:
+		col = col.lightened(0.25)  # polvo claro
+	_p.append({"pos": pos, "vel": vel, "age": 0.0, "life": life, "size": 1.0 + float(randi() % 2) + (1.0 if randf() < 0.15 else 0.0), "col": col})
+	if _p.size() > 120:
+		_p.remove_at(0)
+
+
+# --------------------------------------------------- Colores del suelo real
+
+## [colores de la superficie (pasto), colores de más abajo (tierra)] del tile bajo los pies. Si el suelo no es un
+## TileMapLayer (plataformas móviles, etc.) se reutiliza la última paleta.
+func _ground_palette() -> Array:
+	var space := _player.get_world_2d().direct_space_state
+	var q := PhysicsRayQueryParameters2D.create(_player.global_position + Vector2(0, -2), _player.global_position + Vector2(0, 10), 1)
+	var hit := space.intersect_ray(q)
+	if hit.is_empty() or not (hit.collider is TileMapLayer):
+		return _last_palette
+	var layer := hit.collider as TileMapLayer
+	var cell := layer.get_coords_for_body_rid(hit.rid)
+	var sid := layer.get_cell_source_id(cell)
+	if sid < 0:
+		return _last_palette
+	var coords := layer.get_cell_atlas_coords(cell)
+	var key := "%d:%d,%d" % [sid, coords.x, coords.y]
+	if _pal_cache.has(key):
+		_last_palette = _pal_cache[key]
+		return _last_palette
+	var src := layer.tile_set.get_source(sid) as TileSetAtlasSource
+	if src == null or src.texture == null:
+		return _last_palette
+	var img := _image_of(src.texture)
+	var rect := src.get_tile_texture_region(coords)
+	var tops: Array = []
+	var bottoms: Array = []
+	for x in range(rect.position.x, rect.end.x):
+		var found := 0
+		for y in range(rect.position.y, rect.end.y):
+			var c := img.get_pixel(x, y)
+			if c.a < 0.9:
+				continue
+			found += 1
+			if found <= 3:
+				tops.append(Color(c.r, c.g, c.b, 1.0))
+			elif found >= 7:
+				bottoms.append(Color(c.r, c.g, c.b, 1.0))
+	if tops.size() > 24:
+		tops = tops.slice(0, 24)
+	if bottoms.size() > 24:
+		bottoms = bottoms.slice(0, 24)
+	var pal := [tops, bottoms]
+	_pal_cache[key] = pal
+	_last_palette = pal
+	return pal
+
+
+func _image_of(tex: Texture2D) -> Image:
+	if not _img_cache.has(tex):
+		var im := tex.get_image()
+		if im.is_compressed():
+			im.decompress()
+		_img_cache[tex] = im
+	return _img_cache[tex]

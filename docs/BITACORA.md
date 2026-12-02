@@ -633,3 +633,7 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 
 ## Ajuste de enemigos (tools/enemy_tune.py)
 Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 tiles entre enemigos, 10 de la entrada), conservando los más variados/valiosos. No toca A1, A2, B1, B2, B3, D5, E2, E5 ni la arena del Golem. Cambios: a3 8→3, c1 5→4, c2 5→4, d2 5→3, d4 5→4, e3 4→3. Las salas ya no emiten avisos de presupuesto ni de enemigos juntos.
+
+## Polvo del jugador y pasto procedural (prototipo sin arte)
+- `scripts/player_dust.gd` (PlayerDust, hijo del Player): partículas dibujadas por código al despegar, aterrizar (según velocidad de caída), derrapar y correr. Los colores salen de los píxeles reales del tile bajo los pies.
+- `scripts/grass_layer.gd` (GrassLayer, lo añade `Room._add_grass`): matas de pasto sobre el borde verde del ForegroundTile, con viento, reacción al jugador y flores ocasionales. Se desactiva por sala con `grass_enabled = false`.

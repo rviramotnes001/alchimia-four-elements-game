@@ -630,3 +630,6 @@ Decidido con el creador: el Altar de la Chispa da solo la chispa (el elemento co
 - tools/ch1_hazards.py: pinchos en C1, C2, D3, E3 y antorchas decorativas en C4, D1, E1, E4.
 - Pistas nuevas: HINT_C5, HINT_D4, HINT_E2.
 - Pendiente: cutscenes de arena/fin (faltan imágenes), salas secretas S1–S4, balance probado a mano.
+
+## Ajuste de enemigos (tools/enemy_tune.py)
+Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 tiles entre enemigos, 10 de la entrada), conservando los más variados/valiosos. No toca A1, A2, B1, B2, B3, D5, E2, E5 ni la arena del Golem. Cambios: a3 8→3, c1 5→4, c2 5→4, d2 5→3, d4 5→4, e3 4→3. Las salas ya no emiten avisos de presupuesto ni de enemigos juntos.

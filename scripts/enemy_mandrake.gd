@@ -56,8 +56,15 @@ func _ready() -> void:
 
 ## Al aparecer en la sala: si quedó en una pendiente o en un borde, se mueve al lugar plano más cercano.
 func _settle_on_flat() -> void:
+	# F6 sobre una sala cambia de escena justo al arrancar: si ya nos sacaron del árbol, no hacer nada.
+	if not is_inside_tree():
+		return
 	await get_tree().physics_frame
+	if not is_inside_tree():
+		return
 	await get_tree().physics_frame
+	if not is_inside_tree():
+		return
 	if _is_flat_at(global_position.x):
 		return
 	var x := _nearest_flat_x()

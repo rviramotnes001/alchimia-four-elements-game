@@ -18,7 +18,7 @@ const SECTORS := {
 	# C · Río y Cascadas: agua. Lobo y avispa (GDD) y los espíritus de agua (Gota).
 	"C": {"name": "Río y Cascadas", "depth": 2, "kinds": ["Wolf", "Wasp", "Gota", "Rat"]},
 	# D · Raíces del Gran Árbol: plantas y sátiros (GDD).
-	"D": {"name": "Raíces del Gran Árbol", "depth": 3, "kinds": ["Mandrake", "Satyr", "Gota"]},
+	"D": {"name": "Raíces del Gran Árbol", "depth": 3, "kinds": ["Mandrake", "Satyr", "Gota", "Guardian"]},
 	# E · Lago del Gólem: mezcla de todo, el más duro.
 	"E": {"name": "Lago del Gólem", "depth": 4, "kinds": ["Wolf", "Satyr", "Gota", "Wasp", "Mandrake", "Golem"]},
 }

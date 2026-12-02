@@ -236,7 +236,11 @@ func _sync_glow() -> void:
 
 func _snap_to_ground() -> void:
 	for i in 3:  # el suelo de la sala tarda unos cuadros en registrarse en la física
+		if not is_inside_tree():
+			return
 		await get_tree().physics_frame
+	if not is_inside_tree():
+		return  # la sala se cambió mientras esperaba (p. ej. F6 sobre una sala suelta)
 	var query := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -6), global_position + Vector2(0, 24), 1)
 	var hit := get_world_2d().direct_space_state.intersect_ray(query)
 	if hit:

@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://bsd2l2nhq2uoe"]
 
+[ext_resource type="Script" path="res://scripts/waterfall_anim.gd" id="wfanim_1"]
 [ext_resource type="Script" uid="uid://by0plxecl6087" path="res://scripts/room.gd" id="1_8bjfd"]
 [ext_resource type="TileSet" uid="uid://d34nfjn4dwy7g" path="res://tiles/forest_tileset.tres" id="2_yp58q"]
 [ext_resource type="Script" uid="uid://cvcewmlowsybn" path="res://scripts/scenery.gd" id="3_rlb55"]
@@ -162,12 +163,14 @@ position = Vector2(1480, 645)
 [node name="from_s4" type="Marker2D" parent="Spawns" unique_id=1076220249]
 position = Vector2(1292, 640)
 
-[node name="Agua1" type="Node2D" parent="." unique_id=389815652]
+[node name="Cascada" type="Node2D" parent="." unique_id=389815652]
 position = Vector2(464, 608)
-script = ExtResource("3_rlb55")
-kind = "waterfall"
-width_tiles = 8
-length_px = 97.0
+script = ExtResource("wfanim_1")
+length_px = 97
+sheet_path = "res://art/Decorations/waterfall_tile_blue.png"
+frames = 8
+top_rows = 0
+bot_rows = 8
 
 [node name="Agua0" type="Node2D" parent="." unique_id=1027425857]
 z_index = -6

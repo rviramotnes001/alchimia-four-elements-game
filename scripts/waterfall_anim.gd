@@ -92,12 +92,17 @@ func _build() -> void:
 	var h := length_px + BELOW
 	var mid := h - top_rows - bot_rows
 	var src_h := sheet.get_height()
-	mid = mini(mid, src_h - top_rows - bot_rows)
+	var src_mid := src_h - top_rows - bot_rows  # tramo del cuerpo que se repite hacia abajo si la cascada es más larga
 	_tex.clear()
 	for f in frames:
 		var out := Image.create(FW, top_rows + mid + bot_rows, false, Image.FORMAT_RGBA8)
-		out.blit_rect(sheet, Rect2i(f * FW, 0, FW, top_rows), Vector2i(0, 0))
-		out.blit_rect(sheet, Rect2i(f * FW, top_rows, FW, mid), Vector2i(0, top_rows))
+		if top_rows > 0:
+			out.blit_rect(sheet, Rect2i(f * FW, 0, FW, top_rows), Vector2i(0, 0))
+		var y := 0
+		while y < mid:
+			var n := mini(src_mid, mid - y)
+			out.blit_rect(sheet, Rect2i(f * FW, top_rows, FW, n), Vector2i(0, top_rows + y))
+			y += n
 		out.blit_rect(sheet, Rect2i(f * FW, src_h - bot_rows, FW, bot_rows), Vector2i(0, top_rows + mid))
 		_tex.append(ImageTexture.create_from_image(out))
 	_spr.position = Vector2(-FW * 0.5, 0)

@@ -28,7 +28,7 @@
 [ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="32_e58kc"]
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="33_c12k7"]
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_pxpdm"]
-[ext_resource type="Script" path="res://scripts/secret_door.gd" id="sd_door"]
+[ext_resource type="Script" uid="uid://cjbjhipun2jk5" path="res://scripts/secret_door.gd" id="sd_door"]
 [ext_resource type="PackedScene" path="res://scenes/irrigation_point.tscn" id="sd_irr"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3cxix"]
@@ -159,6 +159,9 @@ position = Vector2(56, 773)
 [node name="right" type="Marker2D" parent="Spawns" unique_id=1883987233]
 position = Vector2(1480, 645)
 
+[node name="from_s4" type="Marker2D" parent="Spawns" unique_id=1076220249]
+position = Vector2(1292, 640)
+
 [node name="Agua1" type="Node2D" parent="." unique_id=389815652]
 position = Vector2(464, 608)
 script = ExtResource("3_rlb55")
@@ -235,15 +238,13 @@ closed_y = 768.0
 
 [node name="PalancaV" parent="Puzzle" unique_id=1447258709 instance=ExtResource("11_fgh8c")]
 position = Vector2(91, 768)
-active = true
 needs_water = false
-targets = Array[NodePath]([NodePath("../PuertaB")])
+targets = Array[NodePath]([NodePath("../PuertaB"), NodePath("../PuertaA")])
 
 [node name="PuertaB" parent="Puzzle" unique_id=1751905093 instance=ExtResource("9_pjcsy")]
 position = Vector2(328, 572)
 height_tiles = 8
 open_height = 132.0
-is_open = true
 closed_y = 704.0
 
 [node name="Elevador" parent="Puzzle" unique_id=1624885057 instance=ExtResource("13_u63nn")]
@@ -593,13 +594,10 @@ position = Vector2(0, 196)
 texture = ExtResource("34_pxpdm")
 centered = false
 
-[node name="from_s4" type="Marker2D" parent="Spawns"]
-position = Vector2(1292, 640)
-
-[node name="S4_Semilla" parent="." instance=ExtResource("sd_irr")]
+[node name="S4_Semilla" parent="." unique_id=1329646218 instance=ExtResource("sd_irr")]
 position = Vector2(1190, 640)
 
-[node name="S4_Entrada" type="Area2D" parent="."]
+[node name="S4_Entrada" type="Area2D" parent="." unique_id=1618661813]
 position = Vector2(1272, 640)
 script = ExtResource("sd_door")
 target_room = &"s4"

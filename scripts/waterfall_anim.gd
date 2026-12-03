@@ -13,14 +13,18 @@ extends Node2D
 			_build()
 @export var fps: float = 8.0
 
-const SHEET := "res://art/Decorations/waterfall_anim.png"
-const FRAMES := 8
-const FW := 32
-const TOP_ROWS := 10   # remate donde sale el agua
-const BOT_ROWS := 26   # espuma de la base
+## Hoja de cuadros (tira horizontal, todos del mismo ancho) y cómo cortarla.
+@export_file("*.png") var sheet_path := "res://art/Decorations/waterfall_anim.png"
+@export var frames := 8
+## Filas de arriba que se conservan tal cual (remate o arco de roca por donde sale el agua).
+@export var top_rows := 10
+## Filas de abajo que se conservan tal cual (espuma de la base).
+@export var bot_rows := 26
+
 const BELOW := 8       # px que se esconden bajo la superficie de la poza
 const FALL_Z := -2
 
+var FW := 32
 var _tex: Array[Texture2D] = []
 var _spr: Sprite2D
 var _over: Sprite2D
@@ -81,19 +85,20 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	if _spr == null or not ResourceLoader.exists(SHEET):
+	if _spr == null or not ResourceLoader.exists(sheet_path):
 		return
-	var sheet := (load(SHEET) as Texture2D).get_image()
+	var sheet := (load(sheet_path) as Texture2D).get_image()
+	FW = sheet.get_width() / frames
 	var h := length_px + BELOW
-	var mid := h - TOP_ROWS - BOT_ROWS
+	var mid := h - top_rows - bot_rows
 	var src_h := sheet.get_height()
-	mid = mini(mid, src_h - TOP_ROWS - BOT_ROWS)
+	mid = mini(mid, src_h - top_rows - bot_rows)
 	_tex.clear()
-	for f in FRAMES:
-		var out := Image.create(FW, TOP_ROWS + mid + BOT_ROWS, false, Image.FORMAT_RGBA8)
-		out.blit_rect(sheet, Rect2i(f * FW, 0, FW, TOP_ROWS), Vector2i(0, 0))
-		out.blit_rect(sheet, Rect2i(f * FW, TOP_ROWS, FW, mid), Vector2i(0, TOP_ROWS))
-		out.blit_rect(sheet, Rect2i(f * FW, src_h - BOT_ROWS, FW, BOT_ROWS), Vector2i(0, TOP_ROWS + mid))
+	for f in frames:
+		var out := Image.create(FW, top_rows + mid + bot_rows, false, Image.FORMAT_RGBA8)
+		out.blit_rect(sheet, Rect2i(f * FW, 0, FW, top_rows), Vector2i(0, 0))
+		out.blit_rect(sheet, Rect2i(f * FW, top_rows, FW, mid), Vector2i(0, top_rows))
+		out.blit_rect(sheet, Rect2i(f * FW, src_h - bot_rows, FW, bot_rows), Vector2i(0, top_rows + mid))
 		_tex.append(ImageTexture.create_from_image(out))
 	_spr.position = Vector2(-FW * 0.5, 0)
 	if _over != null:

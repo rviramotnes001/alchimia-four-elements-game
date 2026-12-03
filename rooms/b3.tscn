@@ -30,7 +30,7 @@
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_pxpdm"]
 [ext_resource type="Script" uid="uid://cjbjhipun2jk5" path="res://scripts/secret_door.gd" id="sd_door"]
 [ext_resource type="PackedScene" path="res://scenes/irrigation_point.tscn" id="sd_irr"]
-[ext_resource type="Script" path="res://scripts/waterfall_anim.gd" id="wfproc_1"]
+[ext_resource type="Script" uid="uid://dwupskyefcb0" path="res://scripts/waterfall_anim.gd" id="wfproc_1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3cxix"]
 size = Vector2(32, 1792)
@@ -167,7 +167,11 @@ position = Vector2(1292, 640)
 z_index = -2
 position = Vector2(464, 608)
 script = ExtResource("wfproc_1")
-length_px = 108
+length_px = 97
+sheet_path = "res://art/Decorations/waterfall_rock_anim.png"
+frames = 6
+top_rows = 30
+bot_rows = 22
 
 [node name="Agua0" type="Node2D" parent="." unique_id=1027425857]
 z_index = -6

@@ -40,14 +40,29 @@ func surface_y() -> float:
 	return global_position.y + _rect().position.y
 
 
-func _process(_delta: float) -> void:
-	if Engine.is_editor_hint():
-		queue_redraw()
+var _t := 0.0
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	queue_redraw()
+
+
+## Altura (en px enteros) de la ola en la columna x: la superficie ondula en vez de ser una línea recta.
+func _wave(x: float) -> float:
+	return roundf(sin(x * 0.30 + _t * 2.2) * 1.0 + sin(x * 0.11 - _t * 1.4) * 1.0)
 
 
 func _draw() -> void:
 	var r := _rect()
 	if r.size == Vector2.ZERO:
 		return
-	draw_rect(r, color)
-	draw_rect(Rect2(r.position, Vector2(r.size.x, 2)), surface_color)
+	var x := 0.0
+	while x < r.size.x:
+		var w := minf(2.0, r.size.x - x)
+		var px := r.position.x + x
+		var off := _wave(px)
+		var top := r.position.y + 2.0 + off
+		draw_rect(Rect2(px, top, w, r.end.y - top), color)
+		draw_rect(Rect2(px, top - 2.0, w, 2.0), surface_color)
+		x += 2.0

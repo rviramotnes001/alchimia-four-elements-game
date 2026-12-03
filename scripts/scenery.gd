@@ -39,6 +39,11 @@ extends Node2D
 	set(v):
 		auto_depth = v
 		_rebuild()
+## Altura del agua en tiles de 16 px (como width_tiles). Si es > 0 manda sobre depth_px. 0 = usar depth_px.
+@export var height_tiles: int = 0:
+	set(v):
+		height_tiles = v
+		_rebuild()
 var _depth := 24
 
 const FALL_COLS := [Vector2(0, 29), Vector2(43, 47), Vector2(95, 64)]
@@ -135,7 +140,7 @@ func _waterfall() -> void:
 
 
 func _pool() -> void:
-	_depth = _auto_depth() if auto_depth else depth_px
+	_depth = _auto_depth() if auto_depth else (height_tiles * 16 if height_tiles > 0 else depth_px)
 	var w0 := load("res://art/Decorations/Water Anim/Water0.png") as Texture2D
 	var w1 := load("res://art/Decorations/Water Anim/Water1.png") as Texture2D
 	var n := ceili(width_tiles * 16.0 / 32.0)

@@ -57,8 +57,8 @@ var _fall_splash: CPUParticles2D
 const FALL_COLS := [Vector2(0, 29), Vector2(43, 47), Vector2(95, 64)]
 const LIP_H := 30
 const BODY_SRC_H := 86
-## z del chorro (relativo al padre). -6 = detrás del jugador y de los tiles.
-const FALL_Z := -6
+## z del chorro: -2 = encima del fondo (BackgroundTile -3) pero detrás del agua de la poza (-1) y del jugador (-1).
+const FALL_Z := -2
 
 
 ## Reconstruye el decorado al cambiar una propiedad (así se edita en vivo en el editor, sin darle Play).
@@ -86,7 +86,7 @@ func _waterfall() -> void:
 	var w := c.y
 	if dark_px != Vector2.ZERO:
 		_dark_cave()
-	# Toda la cascada va detrás del jugador y de los tiles delanteros; solo la capa tenue (_fall_over) va por delante.
+	# Toda la cascada va detrás del agua de la poza y del jugador; solo la capa tenue (_fall_over) va por delante.
 	z_index = FALL_Z
 	# UNA sola pieza: remate (cabeza del chorro) + cuerpo con el degradado, compuestos en una imagen. El PNG original cambia
 	# de tono de golpe en la fila 118 (se veía como una línea), así que del cuerpo solo se usan las filas del degradado.

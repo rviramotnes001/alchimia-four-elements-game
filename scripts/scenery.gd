@@ -49,6 +49,8 @@ var _fall_body: Sprite2D
 var _fall_w := 32.0
 var _fall_a := 1.0
 var _fall_t := 0.0
+var _fall_over: Sprite2D
+var _fall_splash: CPUParticles2D
 
 const FALL_COLS := [Vector2(0, 29), Vector2(43, 47), Vector2(95, 64)]
 const LIP_H := 30
@@ -107,6 +109,34 @@ func _waterfall() -> void:
 	# Brillo del agua: el cuerpo respira un poco (en _process) y se vuelve transparente cuando el jugador pasa por dentro.
 	_fall_body = body
 	_fall_w = w
+	# Capa fina por encima del jugador cuando pasa por dentro del chorro (el cuerpo se pasa detrás de él).
+	_fall_over = Sprite2D.new()
+	_fall_over.texture = at
+	_fall_over.centered = false
+	_fall_over.position = body.position
+	_fall_over.scale = body.scale
+	_fall_over.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_fall_over.z_index = 4
+	_fall_over.modulate.a = 0.0
+	add_child(_fall_over)
+	# Gotas que rebotan en la cabeza y hombros del jugador.
+	_fall_splash = CPUParticles2D.new()
+	_fall_splash.top_level = true
+	_fall_splash.emitting = false
+	_fall_splash.amount = 12
+	_fall_splash.lifetime = 0.45
+	_fall_splash.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_fall_splash.emission_rect_extents = Vector2(6, 1)
+	_fall_splash.direction = Vector2(0, -1)
+	_fall_splash.spread = 70.0
+	_fall_splash.gravity = Vector2(0, 160)
+	_fall_splash.initial_velocity_min = 25.0
+	_fall_splash.initial_velocity_max = 55.0
+	_fall_splash.scale_amount_min = 0.8
+	_fall_splash.scale_amount_max = 1.4
+	_fall_splash.color = Color(0.9, 1.0, 1.0, 0.7)
+	_fall_splash.z_index = 5
+	add_child(_fall_splash)
 	set_process(not Engine.is_editor_hint())
 	var drops := CPUParticles2D.new()
 	drops.position = Vector2(0, LIP_H)
@@ -147,14 +177,18 @@ func _process(delta: float) -> void:
 	if _fall_body == null:
 		return
 	_fall_t += delta
-	var target := 1.0
+	var inside := false
 	var pl := get_tree().get_first_node_in_group("player") as Node2D
 	if pl != null:
 		var d := to_local(pl.global_position)
-		if absf(d.x) < _fall_w * 0.5 + 6.0 and d.y > -10.0 and d.y < length_px + 24.0:
-			target = 0.3  # el jugador se ve a través del chorro
-	_fall_a = lerpf(_fall_a, target, minf(1.0, delta * 8.0))
-	_fall_body.modulate.a = _fall_a * (0.93 + 0.07 * sin(_fall_t * 3.5))
+		inside = absf(d.x) < _fall_w * 0.5 + 6.0 and d.y > -10.0 and d.y < length_px + 24.0
+		_fall_splash.global_position = pl.global_position + Vector2(0, -28)
+	# Dentro del chorro: el cuerpo pasa detrás del jugador y solo queda encima una capa tenue.
+	_fall_body.z_index = -2 if inside else 3
+	_fall_a = lerpf(_fall_a, 0.3 if inside else 0.0, minf(1.0, delta * 8.0))
+	_fall_over.modulate.a = _fall_a * (0.9 + 0.1 * sin(_fall_t * 5.0))
+	_fall_splash.emitting = inside
+	_fall_body.modulate.a = 0.93 + 0.07 * sin(_fall_t * 3.5)
 
 
 func _pool() -> void:

@@ -171,6 +171,9 @@ sheet_path = "res://art/Decorations/waterfall_tile_blue.png"
 frames = 8
 top_rows = 0
 bot_rows = 8
+hue_shift = -55.0
+saturation = 0.9
+brightness = 1.35
 
 [node name="Agua0" type="Node2D" parent="." unique_id=1027425857]
 z_index = -6

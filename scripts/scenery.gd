@@ -56,6 +56,9 @@ var _fall_splash: CPUParticles2D
 
 const FALL_COLS := [Vector2(0, 29), Vector2(43, 47), Vector2(95, 64)]
 const LIP_H := 30
+const BODY_SRC_H := 86
+## z del chorro (relativo al padre). -6 = detrás del jugador y de los tiles.
+const FALL_Z := -6
 
 
 ## Reconstruye el decorado al cambiar una propiedad (así se edita en vivo en el editor, sin darle Play).
@@ -83,50 +86,48 @@ func _waterfall() -> void:
 	var w := c.y
 	if dark_px != Vector2.ZERO:
 		_dark_cave()
-	# Cuerpo del agua (se recorta por abajo si la caída es corta, se estira si es larga).
+	# Toda la cascada va detrás del jugador y de los tiles delanteros; solo la capa tenue (_fall_over) va por delante.
+	z_index = FALL_Z
+	# UNA sola pieza: remate (cabeza del chorro) + cuerpo con el degradado, compuestos en una imagen. El PNG original cambia
+	# de tono de golpe en la fila 118 (se veía como una línea), así que del cuerpo solo se usan las filas del degradado.
+	var src := tex.get_image()
+	var lip_img := src.get_region(Rect2i(int(c.x), 0, int(w), LIP_H))
+	var body_img := src.get_region(Rect2i(int(c.x), LIP_H, int(w), BODY_SRC_H))
 	var body_h := maxf(length_px - LIP_H + 4.0, 8.0)
+	var total_h := int(length_px) + 2  # la imagen empieza 2 px arriba del origen
+	var img := Image.create(int(w), total_h, false, Image.FORMAT_RGBA8)
+	for y in total_h:
+		var sy := clampi(int((float(y - 2) - (LIP_H - 4)) * BODY_SRC_H / body_h), 0, BODY_SRC_H - 1)
+		for x in int(w):
+			var col := body_img.get_pixel(x, sy)
+			if y < LIP_H:
+				var lc := lip_img.get_pixel(x, y)
+				if lc.a >= 0.5 or y < LIP_H - 4:
+					col = lc
+			img.set_pixel(x, y, col)
+	var fall_tex := ImageTexture.create_from_image(img)
 	var body := Sprite2D.new()
-	var at := AtlasTexture.new()
-	at.atlas = tex
-	# El arte original (como se veía antes) pero SOLO las filas del degradado: a partir de la fila 118 el PNG cambia
-	# de golpe a otro tono más oscuro y eso se veía como una línea que partía el chorro en dos.
-	var src_h := 86.0
-	at.region = Rect2(c.x, LIP_H, w, src_h)
-	body.texture = at
+	body.texture = fall_tex
 	body.centered = false
-	body.position = Vector2(-w * 0.5, LIP_H - 4.0)
-	body.scale.y = body_h / src_h
+	body.position = Vector2(-w * 0.5, -2)
 	body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	body.z_index = 3
 	add_child(body)
-	# Remate de roca con el agua que sale de abajo.
-	var lip := Sprite2D.new()
-	var lat := AtlasTexture.new()
-	lat.atlas = tex
-	lat.region = Rect2(c.x, 0, w, LIP_H)
-	lip.texture = lat
-	lip.centered = false
-	lip.position = Vector2(-w * 0.5, -2)
-	lip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	lip.z_index = 4
-	add_child(lip)
 	# Brillo del agua: el cuerpo respira un poco (en _process) y se vuelve transparente cuando el jugador pasa por dentro.
 	_fall_body = body
 	_fall_w = w
-	_fall_len = body_h
+	_fall_len = length_px - 6.0
 	# Hilos de agua que caen (el arte es una imagen quieta): rayas finas que corren hacia abajo.
 	_fall_streaks = Node2D.new()
-	_fall_streaks.position = body.position
-	_fall_streaks.z_index = 3
+	_fall_streaks.position = Vector2(-w * 0.5, 4)  # empiezan donde sale el agua, no más abajo
 	_fall_streaks.draw.connect(_draw_streaks)
 	add_child(_fall_streaks)
 	# Capa fina por encima del jugador cuando pasa por dentro del chorro (el cuerpo se pasa detrás de él).
 	_fall_over = Sprite2D.new()
-	_fall_over.texture = at
+	_fall_over.texture = fall_tex
 	_fall_over.centered = false
 	_fall_over.position = body.position
-	_fall_over.scale = body.scale
 	_fall_over.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_fall_over.z_as_relative = false
 	_fall_over.z_index = 4
 	_fall_over.modulate.a = 0.0
 	add_child(_fall_over)
@@ -146,11 +147,12 @@ func _waterfall() -> void:
 	_fall_splash.scale_amount_min = 0.8
 	_fall_splash.scale_amount_max = 1.4
 	_fall_splash.color = Color(0.9, 1.0, 1.0, 0.7)
+	_fall_splash.z_as_relative = false
 	_fall_splash.z_index = 5
 	add_child(_fall_splash)
 	set_process(not Engine.is_editor_hint())
 	var drops := CPUParticles2D.new()
-	drops.position = Vector2(0, LIP_H)
+	drops.position = Vector2(0, 6)  # justo donde sale el agua
 	drops.amount = 16
 	drops.lifetime = 0.9
 	drops.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
@@ -163,7 +165,7 @@ func _waterfall() -> void:
 	drops.scale_amount_min = 0.8
 	drops.scale_amount_max = 1.2
 	drops.color = Color(0.9, 1.0, 1.0, 0.45)
-	drops.z_index = 4
+	drops.z_index = 1
 	add_child(drops)
 	# Neblina de la caída.
 	var mist := CPUParticles2D.new()
@@ -180,7 +182,7 @@ func _waterfall() -> void:
 	mist.scale_amount_min = 1.5
 	mist.scale_amount_max = 3.0
 	mist.color = Color(0.85, 1.0, 1.0, 0.3)
-	mist.z_index = 4
+	mist.z_index = 1
 	add_child(mist)
 
 
@@ -195,12 +197,10 @@ func _process(delta: float) -> void:
 		inside = absf(d.x) < _fall_w * 0.5 + 6.0 and d.y > -10.0 and d.y < length_px + 24.0
 		_fall_splash.global_position = pl.global_position + Vector2(0, -28)
 	# Dentro del chorro: el cuerpo pasa detrás del jugador y solo queda encima una capa tenue.
-	_fall_body.z_index = -2 if inside else 3
 	_fall_a = lerpf(_fall_a, 0.3 if inside else 0.0, minf(1.0, delta * 8.0))
 	_fall_over.modulate.a = _fall_a * (0.9 + 0.1 * sin(_fall_t * 5.0))
 	_fall_splash.emitting = inside
 	_fall_body.modulate.a = 0.93 + 0.07 * sin(_fall_t * 3.5)
-	_fall_streaks.z_index = -2 if inside else 3
 	_fall_streaks.queue_redraw()
 
 

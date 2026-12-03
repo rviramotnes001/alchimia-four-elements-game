@@ -50,8 +50,8 @@ var _fall_w := 32.0
 var _fall_a := 1.0
 var _fall_t := 0.0
 var _fall_over: Sprite2D
-var _fall_strip: Texture2D
-var _fall_h := 130.0
+var _fall_streaks: Node2D
+var _fall_len := 60.0
 var _fall_splash: CPUParticles2D
 
 const FALL_COLS := [Vector2(0, 29), Vector2(43, 47), Vector2(95, 64)]
@@ -88,17 +88,13 @@ func _waterfall() -> void:
 	var body := Sprite2D.new()
 	var at := AtlasTexture.new()
 	at.atlas = tex
-	var src_h := 130.0
-	var img := tex.get_image().get_region(Rect2i(int(c.x), LIP_H, int(w), int(src_h)))
-	var strip := ImageTexture.create_from_image(img)
-	_fall_strip = strip
-	body.texture = strip
-	body.region_enabled = true
-	body.region_rect = Rect2(0, 0, w, body_h)
+	var src_h := minf(body_h, 130.0)
+	at.region = Rect2(c.x, LIP_H, w, src_h)
+	body.texture = at
 	body.centered = false
 	body.position = Vector2(-w * 0.5, LIP_H - 4.0)
+	body.scale.y = body_h / src_h
 	body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	body.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	body.z_index = 3
 	add_child(body)
 	# Remate de roca con el agua que sale de abajo.
@@ -115,14 +111,19 @@ func _waterfall() -> void:
 	# Brillo del agua: el cuerpo respira un poco (en _process) y se vuelve transparente cuando el jugador pasa por dentro.
 	_fall_body = body
 	_fall_w = w
+	_fall_len = body_h
+	# Hilos de agua que caen (el arte es una imagen quieta): rayas finas que corren hacia abajo.
+	_fall_streaks = Node2D.new()
+	_fall_streaks.position = body.position
+	_fall_streaks.z_index = 3
+	_fall_streaks.draw.connect(_draw_streaks)
+	add_child(_fall_streaks)
 	# Capa fina por encima del jugador cuando pasa por dentro del chorro (el cuerpo se pasa detrás de él).
 	_fall_over = Sprite2D.new()
-	_fall_over.texture = strip
-	_fall_over.region_enabled = true
-	_fall_over.region_rect = body.region_rect
-	_fall_over.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_fall_over.texture = at
 	_fall_over.centered = false
 	_fall_over.position = body.position
+	_fall_over.scale = body.scale
 	_fall_over.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_fall_over.z_index = 4
 	_fall_over.modulate.a = 0.0
@@ -197,13 +198,26 @@ func _process(delta: float) -> void:
 	_fall_over.modulate.a = _fall_a * (0.9 + 0.1 * sin(_fall_t * 5.0))
 	_fall_splash.emitting = inside
 	_fall_body.modulate.a = 0.93 + 0.07 * sin(_fall_t * 3.5)
-	# El agua cae: la textura corre hacia abajo en píxeles enteros (el remate de la capa tenue va un poco más rápido).
-	var rb := _fall_body.region_rect
-	rb.position.y = fposmod(-floorf(_fall_t * 46.0), _fall_h)
-	_fall_body.region_rect = rb
-	var ro := _fall_over.region_rect
-	ro.position.y = fposmod(-floorf(_fall_t * 62.0) + 37.0, _fall_h)
-	_fall_over.region_rect = ro
+	_fall_streaks.z_index = -2 if inside else 3
+	_fall_streaks.queue_redraw()
+
+
+## Rayas deterministas (sin aleatorio): cada una tiene su columna, velocidad, largo y fase.
+func _draw_streaks() -> void:
+	var w := int(_fall_w)
+	var n := maxi(8, w / 2)
+	for i in n:
+		var h := hash(i * 7919 + 13)
+		var x := 1 + (h % maxi(w - 2, 1))
+		var spd := 38.0 + float((h >> 8) % 52)
+		var ln := 4.0 + float((h >> 16) % 9)
+		var y := floorf(fposmod(float((h >> 4) % 997) + _fall_t * spd, _fall_len + ln)) - ln
+		var light := (h >> 20) % 3 != 0
+		var col := Color(0.92, 1.0, 1.0, 0.42) if light else Color(0.25, 0.55, 0.75, 0.22)
+		var y0 := maxf(y, 0.0)
+		var y1 := minf(y + ln, _fall_len)
+		if y1 > y0:
+			_fall_streaks.draw_rect(Rect2(x, y0, 1, y1 - y0), col)
 
 
 func _pool() -> void:

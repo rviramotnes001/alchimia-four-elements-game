@@ -14,6 +14,7 @@ func _ready() -> void:
 	z_index = 10
 	if Engine.is_editor_hint():
 		return
+	_find_falls.call_deferred()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -41,6 +42,17 @@ func surface_y() -> float:
 
 
 var _t := 0.0
+var _falls: Array[Vector2] = []  # rangos x globales de cascadas que caen en esta poza
+
+
+func _find_falls() -> void:
+	var room := get_parent().get_parent() if get_parent() else null
+	if room == null:
+		return
+	for n in room.find_children("*", "Node2D", true, false):
+		if n.get("kind") == "waterfall":
+			var w := float(n.get("_fall_w"))
+			_falls.append(Vector2(n.global_position.x - w * 0.5 - 1.0, n.global_position.x + w * 0.5 + 1.0))
 
 
 func _process(delta: float) -> void:
@@ -64,5 +76,11 @@ func _draw() -> void:
 		var off := _wave(px)
 		var top := r.position.y + 2.0 + off
 		draw_rect(Rect2(px, top, w, r.end.y - top), color)
-		draw_rect(Rect2(px, top - 2.0, w, 2.0), surface_color)
+		var gx := global_position.x + px
+		var under_fall := false
+		for f in _falls:
+			if gx >= f.x and gx <= f.y:
+				under_fall = true
+		if not under_fall:
+			draw_rect(Rect2(px, top - 2.0, w, 2.0), surface_color)
 		x += 2.0

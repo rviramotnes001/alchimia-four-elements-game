@@ -50,6 +50,8 @@ var _fall_w := 32.0
 var _fall_a := 1.0
 var _fall_t := 0.0
 var _fall_over: Sprite2D
+var _fall_strip: Texture2D
+var _fall_h := 130.0
 var _fall_splash: CPUParticles2D
 
 const FALL_COLS := [Vector2(0, 29), Vector2(43, 47), Vector2(95, 64)]
@@ -86,13 +88,17 @@ func _waterfall() -> void:
 	var body := Sprite2D.new()
 	var at := AtlasTexture.new()
 	at.atlas = tex
-	var src_h := minf(body_h, 130.0)
-	at.region = Rect2(c.x, LIP_H, w, src_h)
-	body.texture = at
+	var src_h := 130.0
+	var img := tex.get_image().get_region(Rect2i(int(c.x), LIP_H, int(w), int(src_h)))
+	var strip := ImageTexture.create_from_image(img)
+	_fall_strip = strip
+	body.texture = strip
+	body.region_enabled = true
+	body.region_rect = Rect2(0, 0, w, body_h)
 	body.centered = false
 	body.position = Vector2(-w * 0.5, LIP_H - 4.0)
-	body.scale.y = body_h / src_h
 	body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	body.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	body.z_index = 3
 	add_child(body)
 	# Remate de roca con el agua que sale de abajo.
@@ -111,10 +117,12 @@ func _waterfall() -> void:
 	_fall_w = w
 	# Capa fina por encima del jugador cuando pasa por dentro del chorro (el cuerpo se pasa detrás de él).
 	_fall_over = Sprite2D.new()
-	_fall_over.texture = at
+	_fall_over.texture = strip
+	_fall_over.region_enabled = true
+	_fall_over.region_rect = body.region_rect
+	_fall_over.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_fall_over.centered = false
 	_fall_over.position = body.position
-	_fall_over.scale = body.scale
 	_fall_over.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_fall_over.z_index = 4
 	_fall_over.modulate.a = 0.0
@@ -189,6 +197,13 @@ func _process(delta: float) -> void:
 	_fall_over.modulate.a = _fall_a * (0.9 + 0.1 * sin(_fall_t * 5.0))
 	_fall_splash.emitting = inside
 	_fall_body.modulate.a = 0.93 + 0.07 * sin(_fall_t * 3.5)
+	# El agua cae: la textura corre hacia abajo en píxeles enteros (el remate de la capa tenue va un poco más rápido).
+	var rb := _fall_body.region_rect
+	rb.position.y = fposmod(-floorf(_fall_t * 46.0), _fall_h)
+	_fall_body.region_rect = rb
+	var ro := _fall_over.region_rect
+	ro.position.y = fposmod(-floorf(_fall_t * 62.0) + 37.0, _fall_h)
+	_fall_over.region_rect = ro
 
 
 func _pool() -> void:

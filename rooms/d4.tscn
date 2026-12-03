@@ -377,7 +377,7 @@ lock = NodePath("../Cerradura")
 rune_color = Color(0.95, 0.8, 0.25, 1)
 
 [node name="Cerradura" parent="Puzzle" unique_id=228443292 instance=ExtResource("12_nyorh")]
-position = Vector2(488, 592)
+position = Vector2(436, 624)
 order = Array[NodePath]([NodePath("../Runa2"), NodePath("../Runa1"), NodePath("../Runa3")])
 targets = Array[NodePath]([NodePath("../Reja")])
 

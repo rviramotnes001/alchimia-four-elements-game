@@ -28,6 +28,8 @@
 [ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="32_e58kc"]
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="33_c12k7"]
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_pxpdm"]
+[ext_resource type="Script" path="res://scripts/secret_door.gd" id="sd_door"]
+[ext_resource type="PackedScene" path="res://scenes/irrigation_point.tscn" id="sd_irr"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3cxix"]
 size = Vector2(32, 1792)
@@ -232,7 +234,7 @@ open_height = 132.0
 closed_y = 768.0
 
 [node name="PalancaV" parent="Puzzle" unique_id=1447258709 instance=ExtResource("11_fgh8c")]
-position = Vector2(184, 768)
+position = Vector2(91, 768)
 active = true
 needs_water = false
 targets = Array[NodePath]([NodePath("../PuertaB")])
@@ -291,7 +293,7 @@ is_open = true
 closed_y = 640.0
 
 [node name="Farol1" type="Node2D" parent="Puzzle" unique_id=1470088755]
-position = Vector2(88, 770)
+position = Vector2(300, 703.85)
 script = ExtResource("17_vrfe0")
 
 [node name="Farol2" type="Node2D" parent="Puzzle" unique_id=740193505]
@@ -378,13 +380,13 @@ centered = false
 offset = Vector2(-11.5, -32)
 
 [node name="Tronco_5" type="Sprite2D" parent="Decor" unique_id=1031402669]
-position = Vector2(1248, 644)
+position = Vector2(1247.55, 639.82)
 texture = ExtResource("25_lwgo8")
 centered = false
 offset = Vector2(-32, -25)
 
 [node name="bigBush_6" type="Sprite2D" parent="Decor" unique_id=1943661308]
-position = Vector2(1333.5, 644)
+position = Vector2(1333.5, 639.95)
 texture = ExtResource("26_ggs0a")
 centered = false
 offset = Vector2(-25.5, -27)
@@ -590,3 +592,16 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("34_pxpdm")
 centered = false
+
+[node name="from_s4" type="Marker2D" parent="Spawns"]
+position = Vector2(1292, 640)
+
+[node name="S4_Semilla" parent="." instance=ExtResource("sd_irr")]
+position = Vector2(1190, 640)
+
+[node name="S4_Entrada" type="Area2D" parent="."]
+position = Vector2(1272, 640)
+script = ExtResource("sd_door")
+target_room = &"s4"
+style = "log"
+opens_with = NodePath("../S4_Semilla")

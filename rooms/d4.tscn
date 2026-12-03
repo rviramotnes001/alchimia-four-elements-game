@@ -376,17 +376,9 @@ tree_col = 3
 lock = NodePath("../Cerradura")
 rune_color = Color(0.95, 0.8, 0.25, 1)
 
-[node name="Runa4" type="Node2D" parent="Puzzle" unique_id=802021797]
-z_index = -2
-position = Vector2(936, 579)
-script = ExtResource("9_g4w6q")
-tree_col = 3
-lock = NodePath("../Cerradura")
-rune_color = Color(0.96, 0.42, 0.62, 1)
-
 [node name="Cerradura" parent="Puzzle" unique_id=228443292 instance=ExtResource("12_nyorh")]
 position = Vector2(488, 592)
-order = Array[NodePath]([NodePath("../Runa2"), NodePath("../Runa4"), NodePath("../Runa1"), NodePath("../Runa3")])
+order = Array[NodePath]([NodePath("../Runa2"), NodePath("../Runa1"), NodePath("../Runa3")])
 targets = Array[NodePath]([NodePath("../Reja")])
 
 [node name="Reja" parent="Puzzle" unique_id=1169261760 instance=ExtResource("14_uwytv")]

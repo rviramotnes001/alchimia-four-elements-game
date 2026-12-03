@@ -11,13 +11,16 @@ extends Node2D
 
 const CHUNK := 192.0
 const DENSITY := 0.34  # matas por columna de píxel de superficie
-const BEND_RADIUS := 15.0
+const BEND_RADIUS := 14.0
 const FLOWER_COLORS := [Color(0.98, 0.96, 0.85), Color(1.0, 0.86, 0.35), Color(0.95, 0.55, 0.65), Color(0.6, 0.75, 1.0)]
 
 var _chunks := {}
 var _player: Node2D
 var time := 0.0
 var player_pos := Vector2(-9999, -9999)
+var player_vel := Vector2.ZERO
+var _prev_vy := 0.0
+var _was_floor := true
 
 
 class Chunk extends Node2D:
@@ -38,12 +41,23 @@ class Chunk extends Node2D:
 
 	func _process(delta: float) -> void:
 		var pp := grass.player_pos
+		var pv := grass.player_vel
+		var dt := minf(delta, 0.05)
 		for c in clumps:
 			var dx: float = c.x - pp.x
-			var target := 0.0
-			if absf(dx) < GrassLayer.BEND_RADIUS and absf(c.y - pp.y) < 14.0:
-				target = signf(dx if dx != 0.0 else 1.0) * (1.0 - absf(dx) / GrassLayer.BEND_RADIUS) * 3.2
-			c.bend = lerpf(c.bend, target, minf(1.0, 14.0 * delta))
+			var near := absf(dx) < GrassLayer.BEND_RADIUS and absf(c.y - pp.y) < 14.0
+			if near:
+				var fall := 1.0 - absf(dx) / GrassLayer.BEND_RADIUS
+				# Empujón en la dirección en que camina el jugador + leve apartarse mientras está encima.
+				c.vel += clampf(pv.x / 110.0, -1.5, 1.5) * fall * 70.0 * dt
+				c.vel += signf(dx if dx != 0.0 else 1.0) * fall * 10.0 * dt
+			# Resorte amortiguado (rebota un poco y se calma): se siente suave y orgánico.
+			var acc: float = -48.0 * c.bend - 5.5 * c.vel
+			c.vel += acc * dt
+			c.bend = clampf(c.bend + c.vel * dt, -3.4, 3.4)
+			if absf(c.bend) < 0.004 and absf(c.vel) < 0.01:
+				c.bend = 0.0
+				c.vel = 0.0
 		queue_redraw()
 
 	func _draw() -> void:
@@ -107,7 +121,7 @@ func build(layer: TileMapLayer, seed_value: int) -> void:
 			for b in blades:
 				tallest = maxi(tallest, b.h)
 			blades.sort_custom(func(a, b): return a.h > b.h)
-			clumps.append({"x": origin.x + cx, "y": origin.y + cols[cx], "blades": blades, "bend": 0.0,
+			clumps.append({"x": origin.x + cx, "y": origin.y + cols[cx], "blades": blades, "bend": 0.0, "vel": 0.0,
 					"phase": rng.randf() * TAU, "flower": FLOWER_COLORS[rng.randi() % FLOWER_COLORS.size()] if rng.randf() < 0.05 else null})
 	if clumps.is_empty():
 		return
@@ -143,6 +157,23 @@ func _process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player") as Node2D
 	if _player:
 		player_pos = _player.global_position - global_position
+		var body := _player as CharacterBody2D
+		if body:
+			player_vel = body.velocity
+			var on_floor := body.is_on_floor()
+			if on_floor and not _was_floor and _prev_vy > 90.0:
+				_land_pulse(player_pos, clampf((_prev_vy - 90.0) / 300.0, 0.15, 1.0))
+			_was_floor = on_floor
+			_prev_vy = body.velocity.y
+
+
+## Al aterrizar, las matas cercanas se agitan hacia afuera con más fuerza cuanto más fuerte la caída.
+func _land_pulse(pos: Vector2, strength: float) -> void:
+	for ch in _chunks.values():
+		for c in (ch as Chunk).clumps:
+			var dx: float = c.x - pos.x
+			if absf(dx) < 26.0 and absf(c.y - pos.y) < 16.0:
+				c.vel += signf(dx if dx != 0.0 else (1.0 if randf() < 0.5 else -1.0)) * (1.0 - absf(dx) / 26.0) * 16.0 * strength
 
 
 ## Para cada columna del tile: Y (en px del tile) del primer píxel opaco si es verde, o -1. Vacío si ninguna columna sirve.

@@ -38,6 +38,8 @@ const ROOMS := {
 	&"e4": "res://rooms/e4.tscn",
 	&"e5": "res://rooms/e5.tscn",
 	&"golem": "res://rooms/golem.tscn",
+	&"s1": "res://rooms/s1.tscn",
+	&"s4": "res://rooms/s4.tscn",
 }
 const FADE_TIME := 0.18
 ## Fracción de las monedas que se pierde al morir (quedan en una bolsa en el sitio de la muerte).
@@ -108,8 +110,7 @@ func _ready() -> void:
 		new_game_flags = {}
 	if _test_mode:
 		# Prueba de sala: todos los elementos desbloqueados y nada se guarda.
-		for e in Elements.Type.values():
-			player.elemental.unlock(e)
+		player.elemental.debug_unlock_all()  # elementos + chorro, respiración acuática y riego
 		show_toast("PRUEBA DE SALA (no se guarda)")
 	_enter_room(checkpoint_room, start_spawn if checkpoint_id == &"" else &"default")
 	_move_to_checkpoint()

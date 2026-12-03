@@ -637,3 +637,13 @@ Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 t
 ## Polvo del jugador y pasto procedural (prototipo sin arte)
 - `scripts/player_dust.gd` (PlayerDust, hijo del Player): partículas dibujadas por código al despegar, aterrizar (según velocidad de caída), derrapar y correr. Los colores salen de los píxeles reales del tile bajo los pies.
 - `scripts/grass_layer.gd` (GrassLayer, lo añade `Room._add_grass`): matas de pasto sobre el borde verde del ForegroundTile, con viento, reacción al jugador y flores ocasionales. Se desactiva por sala con `grass_enabled = false`.
+
+## Salas secretas S1 y S4, D4 a 3 runas, pasto vivo (2 dic)
+- **Pasto**: ahora cada mata es un resorte amortiguado: se empuja en la dirección en que camina el jugador, rebota un poco y se calma; al aterrizar las matas cercanas se agitan según la fuerza de la caída (`grass_layer.gd`).
+- **D4**: Runa4 eliminada; la cerradura pide 3 runas (Runa2, Runa1, Runa3).
+- **`scripts/secret_door.gd` (SecretDoor)**: entrada/salida de salas secretas, se usa con E de pie. `style`: trunk/falls/cave/log; `requires = "breathing"` (Respiración acuática); `opens_with` = punto de riego que debe haber crecido. Dibujo provisional por código.
+- **S1 Tras la cascada** (`rooms/s1.tscn`): entrada en C3 detrás de la cascada (`S1_Entrada`, requiere Respiración acuática, spawn `from_s1`). Gruta con poza y cofre con mejora de vida (maxpotion).
+- **S4 Tronco hueco** (`rooms/s4.tscn`): entrada en B3, boca del tronco caído (`S4_Entrada`), tapada con maleza hasta regar la semilla `S4_Semilla` (spawn `from_s4`). Dos cofres: monedas abajo, esencias arriba.
+- Generador: `tools/secret_rooms.py` (sobrescribe s1/s4: no regenerar tras editarlas a mano).
+- F6 ahora usa `debug_unlock_all()` (elementos + chorro + respiración + riego).
+- Pendiente: S2 (jardín de enredaderas, junto a D2) y S3 (cueva sumergida, junto a E3); arte real de puertas y salas.

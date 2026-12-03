@@ -45,6 +45,10 @@ extends Node2D
 		height_tiles = v
 		_rebuild()
 var _depth := 24
+var _fall_body: Sprite2D
+var _fall_w := 32.0
+var _fall_a := 1.0
+var _fall_t := 0.0
 
 const FALL_COLS := [Vector2(0, 29), Vector2(43, 47), Vector2(95, 64)]
 const LIP_H := 30
@@ -100,10 +104,10 @@ func _waterfall() -> void:
 	lip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	lip.z_index = 4
 	add_child(lip)
-	# Brillo del agua: el cuerpo respira un poco y corren gotas finas.
-	var tw := create_tween().set_loops()
-	tw.tween_property(body, "modulate:a", 0.86, 0.9).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(body, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
+	# Brillo del agua: el cuerpo respira un poco (en _process) y se vuelve transparente cuando el jugador pasa por dentro.
+	_fall_body = body
+	_fall_w = w
+	set_process(not Engine.is_editor_hint())
 	var drops := CPUParticles2D.new()
 	drops.position = Vector2(0, LIP_H)
 	drops.amount = 16
@@ -137,6 +141,20 @@ func _waterfall() -> void:
 	mist.color = Color(0.85, 1.0, 1.0, 0.3)
 	mist.z_index = 4
 	add_child(mist)
+
+
+func _process(delta: float) -> void:
+	if _fall_body == null:
+		return
+	_fall_t += delta
+	var target := 1.0
+	var pl := get_tree().get_first_node_in_group("player") as Node2D
+	if pl != null:
+		var d := to_local(pl.global_position)
+		if absf(d.x) < _fall_w * 0.5 + 6.0 and d.y > -10.0 and d.y < length_px + 24.0:
+			target = 0.3  # el jugador se ve a través del chorro
+	_fall_a = lerpf(_fall_a, target, minf(1.0, delta * 8.0))
+	_fall_body.modulate.a = _fall_a * (0.93 + 0.07 * sin(_fall_t * 3.5))
 
 
 func _pool() -> void:

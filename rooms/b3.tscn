@@ -239,6 +239,7 @@ closed_y = 768.0
 [node name="PalancaV" parent="Puzzle" unique_id=1447258709 instance=ExtResource("11_fgh8c")]
 position = Vector2(91, 768)
 needs_water = false
+one_shot = true
 targets = Array[NodePath]([NodePath("../PuertaB"), NodePath("../PuertaA")])
 
 [node name="PuertaB" parent="Puzzle" unique_id=1751905093 instance=ExtResource("9_pjcsy")]

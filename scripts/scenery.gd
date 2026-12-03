@@ -151,22 +151,43 @@ func _waterfall() -> void:
 	_fall_splash.z_index = 5
 	add_child(_fall_splash)
 	set_process(not Engine.is_editor_hint())
+	# Gotas que caen desde el punto donde sale el agua (justo bajo el remate de roca) hasta la poza.
+	var fall_t := clampf(length_px / 80.0, 0.7, 1.8)
 	var drops := CPUParticles2D.new()
-	drops.position = Vector2(0, 6)  # justo donde sale el agua
-	drops.amount = 16
-	drops.lifetime = 0.9
+	drops.position = Vector2(0, 8)
+	drops.amount = int(clampf(length_px / 3.0, 20.0, 48.0))
+	drops.lifetime = fall_t
+	drops.preprocess = fall_t
 	drops.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	drops.emission_rect_extents = Vector2(w * 0.4, 1)
+	drops.emission_rect_extents = Vector2(w * 0.42, 1)
 	drops.direction = Vector2(0, 1)
-	drops.spread = 3.0
-	drops.gravity = Vector2(0, 60)
-	drops.initial_velocity_min = 40.0
-	drops.initial_velocity_max = 70.0
-	drops.scale_amount_min = 0.8
-	drops.scale_amount_max = 1.2
-	drops.color = Color(0.9, 1.0, 1.0, 0.45)
+	drops.spread = 4.0
+	drops.gravity = Vector2(0, 90)
+	drops.initial_velocity_min = 30.0
+	drops.initial_velocity_max = 60.0
+	drops.scale_amount_min = 1.0
+	drops.scale_amount_max = 1.8
+	drops.color = Color(0.9, 1.0, 1.0, 0.85)
 	drops.z_index = 1
 	add_child(drops)
+	# Un poco de chorro que sale hacia afuera al brotar el agua.
+	var spray := CPUParticles2D.new()
+	spray.position = Vector2(0, 8)
+	spray.amount = 10
+	spray.lifetime = 0.5
+	spray.preprocess = 0.5
+	spray.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	spray.emission_rect_extents = Vector2(w * 0.4, 1)
+	spray.direction = Vector2(0, 1)
+	spray.spread = 25.0
+	spray.gravity = Vector2(0, 120)
+	spray.initial_velocity_min = 15.0
+	spray.initial_velocity_max = 35.0
+	spray.scale_amount_min = 1.0
+	spray.scale_amount_max = 1.4
+	spray.color = Color(0.8, 0.97, 1.0, 0.7)
+	spray.z_index = 1
+	add_child(spray)
 	# Neblina de la caída.
 	var mist := CPUParticles2D.new()
 	mist.position = Vector2(0, length_px)

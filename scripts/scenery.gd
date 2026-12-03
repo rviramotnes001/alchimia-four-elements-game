@@ -139,17 +139,45 @@ func _pool() -> void:
 		at.region = Rect2(0, 0, 32, depth_px)
 		frames.add_frame("flow", at)
 	var n := ceili(width_tiles * 16.0 / 32.0)
-	for i in n:
-		var s := AnimatedSprite2D.new()
-		s.sprite_frames = frames
-		s.centered = false
-		s.position = Vector2(i * 32.0, -depth_px)
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		s.z_index = 3
-		s.modulate = Color(1, 1, 1, 0.86)
-		s.play("flow")
-		s.frame = i % 2
-		add_child(s)
+	var th := 64  # alto de la textura del agua; las pozas más hondas apilan filas
+	var rows := ceili(float(depth_px) / float(th))
+	for r in rows:
+		var rh := mini(th, depth_px - r * th)
+		var rf := SpriteFrames.new()
+		rf.add_animation("flow")
+		rf.set_animation_speed("flow", 2.2)
+		for tex in [w0, w1]:
+			var rat := AtlasTexture.new()
+			rat.atlas = tex
+			rat.region = Rect2(0, 0, 32, rh)
+			rf.add_frame("flow", rat)
+		for i in n:
+			var s := AnimatedSprite2D.new()
+			s.sprite_frames = rf
+			s.centered = false
+			s.position = Vector2(i * 32.0, -depth_px + r * th)
+			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			s.z_index = 3
+			s.modulate = Color(1, 1, 1, 0.86)
+			s.play("flow")
+			s.frame = i % 2
+			add_child(s)
+	_add_water_zone()
+
+
+## Agua de verdad: el jugador nada, se tiñe de azul bajo la superficie y sin Respiración acuática se le acaba el aire.
+func _add_water_zone() -> void:
+	if Engine.is_editor_hint():
+		return
+	var zone := load("res://scenes/water_zone.tscn").instantiate() as WaterZone
+	zone.name = "Zona"
+	zone.color = Color(0.24, 0.55, 0.85, 0.26)
+	add_child(zone)
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(width_tiles * 16.0, float(depth_px))
+	var cs := zone.get_node("CollisionShape2D") as CollisionShape2D
+	cs.shape = shape
+	cs.position = Vector2(width_tiles * 8.0, -depth_px * 0.5)
 
 
 ## Puente por tiles: remate izquierdo (2 tiles), tramo central de 1 tile repetido (alterna las dos

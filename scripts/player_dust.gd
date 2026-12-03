@@ -10,6 +10,8 @@ const DRAG := 3.0
 var _p: Array = []  # {pos, vel, age, life, size, col}
 var _player: Player
 var _was_grounded := true
+var _was_swim := false
+var _bubble_t := 0.0
 var _prev_vy := 0.0
 var _prev_vx := 0.0
 var _run_t := 0.0
@@ -51,6 +53,18 @@ func _physics_process(delta: float) -> void:
 				_run_puff(-signf(vx), 1 + int(randf() < 0.4))
 		else:
 			_run_t = 0.0
+	var swim := _player.is_swimming() and _player.state != Player.State.DEAD
+	if swim != _was_swim:
+		_splash(absf(_player.velocity.y) / 260.0 if swim else 0.5)
+	_was_swim = swim
+	if swim:
+		# Burbujitas que suben desde la cabeza; más seguidas si va bajo la superficie.
+		_bubble_t -= delta
+		if _bubble_t <= 0.0:
+			_bubble_t = randf_range(0.16, 0.34) if _player.is_head_underwater() else randf_range(0.5, 0.9)
+			_bubble(_player.global_position + Vector2(randf_range(-3.0, 3.0), -22.0))
+	else:
+		_bubble_t = 0.0
 	_was_grounded = grounded
 	_prev_vy = _player.velocity.y
 	_prev_vx = vx
@@ -65,7 +79,9 @@ func _step(delta: float) -> void:
 		if q.age >= q.life:
 			_p.remove_at(i)
 			continue
-		if not q.get("puff", false):
+		if q.get("bubble", false):
+			q.pos.x += sin(q.age * 9.0 + q.size * 5.0) * 5.0 * delta
+		elif not q.get("puff", false):
 			q.vel.y += GRAVITY * delta
 		q.vel.x = move_toward(q.vel.x, 0.0, DRAG * absf(q.vel.x) * delta)
 		q.vel.y = move_toward(q.vel.y, 0.0, DRAG * (1.2 if q.get("puff", false) else 0.4) * absf(q.vel.y) * delta)
@@ -85,6 +101,14 @@ func _disc(c: Vector2, r: float, col: Color) -> void:
 func _draw() -> void:
 	for q in _p:
 		var t: float = q.age / q.life
+		if q.get("bubble", false):
+			var bc := Vector2(roundf(q.pos.x), roundf(q.pos.y))
+			var ba := 0.85 * (1.0 - maxf(0.0, (t - 0.6) / 0.4))
+			var bs: float = q.size
+			draw_rect(Rect2(bc.x, bc.y, bs, bs), Color(0.75, 0.95, 1.0, ba * 0.55))
+			draw_rect(Rect2(bc.x + 1.0, bc.y + 1.0, maxf(bs - 2.0, 1.0), maxf(bs - 2.0, 1.0)), Color(0.12, 0.3, 0.5, ba * 0.5))
+			draw_rect(Rect2(bc.x, bc.y, 1, 1), Color(1, 1, 1, ba))
+			continue
 		if q.get("puff", false):
 			# Nube: crece, sube despacio y se disuelve; núcleo claro arriba-izquierda para dar volumen.
 			var r: float = lerpf(q.size * 0.6, q.size * 1.7, sqrt(t))
@@ -107,6 +131,24 @@ func _draw() -> void:
 
 
 # ------------------------------------------------------------------ Emisión
+
+func _bubble(pos: Vector2) -> void:
+	_p.append({"pos": pos, "vel": Vector2(randf_range(-4.0, 4.0), -randf_range(14.0, 26.0)), "age": 0.0,
+			"life": randf_range(0.7, 1.2), "size": 3.0 if randf() < 0.35 else 2.0, "col": Color.WHITE, "bubble": true})
+
+
+## Salpicadura al entrar o salir del agua: gotas que saltan y burbujas.
+func _splash(power: float) -> void:
+	var k := clampf(power, 0.3, 1.2)
+	for i in 6 + int(k * 6.0):
+		var sd := -1.0 if i % 2 == 0 else 1.0
+		_p.append({"pos": _player.global_position + Vector2(sd * randf_range(1.0, 7.0), -12.0),
+				"vel": Vector2(sd * randf_range(10.0, 45.0) * k, -randf_range(40.0, 110.0) * k), "age": 0.0,
+				"life": randf_range(0.3, 0.55), "size": 1.0 + float(randi() % 2),
+				"col": Color(0.7, 0.92, 1.0).lerp(Color(0.35, 0.65, 0.95), randf() * 0.5)})
+	for i in 3:
+		_bubble(_player.global_position + Vector2(randf_range(-6.0, 6.0), -14.0))
+
 
 func _puff(pos: Vector2, vel: Vector2, pal: Array, life: float, size: float) -> void:
 	var list: Array = pal[1] if not pal[1].is_empty() else pal[0]

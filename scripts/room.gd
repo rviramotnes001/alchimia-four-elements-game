@@ -52,7 +52,14 @@ func _add_grass() -> void:
 	var g := GrassLayer.new()
 	g.name = "Grass"
 	add_child(g)
-	g.build(fg, hash(String(room_id)))
+	# Donde hay agua no crece pasto (el del fondo de una poza se vería delante del agua).
+	var waters: Array[Rect2] = []
+	for z in find_children("*", "WaterZone", true, false):
+		var cs := z.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if cs and cs.shape is RectangleShape2D:
+			var sz := (cs.shape as RectangleShape2D).size
+			waters.append(Rect2(to_local(cs.global_position) - sz * 0.5, sz))
+	g.build(fg, hash(String(room_id)), waters)
 
 
 func _apply_darkness() -> void:

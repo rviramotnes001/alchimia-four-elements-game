@@ -81,7 +81,7 @@ class Chunk extends Node2D:
 				draw_rect(Rect2(c.x + c.blades[0].dx + fo - 1.0, c.y - top - 1.0, 2, 2), c.flower)
 
 
-func build(layer: TileMapLayer, seed_value: int) -> void:
+func build(layer: TileMapLayer, seed_value: int, waters: Array[Rect2] = []) -> void:
 	if layer == null or layer.tile_set == null:
 		return
 	var rng := RandomNumberGenerator.new()
@@ -112,6 +112,13 @@ func build(layer: TileMapLayer, seed_value: int) -> void:
 			# Parches: el ruido decide dónde hay pasto (denso) y dónde queda el suelo limpio.
 			var patch := smoothstep(0.38, 0.62, noise.get_noise_1d(origin.x + cx) * 0.5 + 0.5)
 			if rng.randf() > DENSITY * 2.1 * patch:
+				continue
+			var under_water := false
+			for wr in waters:
+				if wr.has_point(Vector2(origin.x + cx, origin.y + cols[cx] - 2.0)):
+					under_water = true
+					break
+			if under_water:
 				continue
 			var blades: Array = []
 			for k in rng.randi_range(1, 3):

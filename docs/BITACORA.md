@@ -647,3 +647,8 @@ Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 t
 - Generador: `tools/secret_rooms.py` (sobrescribe s1/s4: no regenerar tras editarlas a mano).
 - F6 ahora usa `debug_unlock_all()` (elementos + chorro + respiración + riego).
 - Pendiente: S2 (jardín de enredaderas, junto a D2) y S3 (cueva sumergida, junto a E3); arte real de puertas y salas.
+
+## Agua de verdad en las pozas (2 dic)
+- Las pozas de `Scenery` (kind "pool") no tenían zona de agua: el jugador las atravesaba "de frente". Ahora crean un `WaterZone` (nada, tiñe de azul por delante del jugador, y sin Respiración acuática gasta el aire: burbujas sobre la cabeza y, a 0, baja la vida de 1 en 1 por segundo). `depth_px` admite pozas más hondas (hasta apilar filas de agua).
+- `PlayerDust`: salpicadura al entrar/salir del agua y burbujas que suben mientras nada.
+- El pasto ya no crece dentro del agua (`GrassLayer.build(..., waters)`).

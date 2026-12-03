@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://bsd2l2nhq2uoe"]
 
+[ext_resource type="Script" path="res://scripts/waterfall_proc.gd" id="wfproc_1"]
 [ext_resource type="Script" uid="uid://by0plxecl6087" path="res://scripts/room.gd" id="1_8bjfd"]
 [ext_resource type="TileSet" uid="uid://d34nfjn4dwy7g" path="res://tiles/forest_tileset.tres" id="2_yp58q"]
 [ext_resource type="Script" uid="uid://cvcewmlowsybn" path="res://scripts/scenery.gd" id="3_rlb55"]
@@ -162,11 +163,11 @@ position = Vector2(1480, 645)
 [node name="from_s4" type="Marker2D" parent="Spawns" unique_id=1076220249]
 position = Vector2(1292, 640)
 
-[node name="Agua1" type="Node2D" parent="." unique_id=389815652]
+[node name="Cascada" type="Node2D" parent="." unique_id=389815652]
 position = Vector2(464, 608)
-script = ExtResource("3_rlb55")
-kind = "waterfall"
-length_px = 108.64
+script = ExtResource("wfproc_1")
+width_px = 32
+length_px = 108
 
 [node name="Agua0" type="Node2D" parent="." unique_id=1027425857]
 z_index = -6
@@ -238,8 +239,8 @@ closed_y = 768.0
 
 [node name="PalancaV" parent="Puzzle" unique_id=1447258709 instance=ExtResource("11_fgh8c")]
 position = Vector2(91, 768)
-needs_water = false
 one_shot = true
+needs_water = false
 targets = Array[NodePath]([NodePath("../PuertaB"), NodePath("../PuertaA")])
 
 [node name="PuertaB" parent="Puzzle" unique_id=1751905093 instance=ExtResource("9_pjcsy")]

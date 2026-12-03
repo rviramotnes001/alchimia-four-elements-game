@@ -33,6 +33,13 @@ extends Node2D
 	set(v):
 		depth_px = v
 		_rebuild()
+## Si está activo, la poza se llena sola hasta cerca del borde de la orilla (ignora depth_px). El origen del nodo
+## debe estar en el fondo de la poza, en la esquina izquierda.
+@export var auto_depth := false:
+	set(v):
+		auto_depth = v
+		_rebuild()
+var _depth := 24
 
 const FALL_COLS := [Vector2(0, 29), Vector2(43, 47), Vector2(95, 64)]
 const LIP_H := 30
@@ -128,21 +135,14 @@ func _waterfall() -> void:
 
 
 func _pool() -> void:
+	_depth = _auto_depth() if auto_depth else depth_px
 	var w0 := load("res://art/Decorations/Water Anim/Water0.png") as Texture2D
 	var w1 := load("res://art/Decorations/Water Anim/Water1.png") as Texture2D
-	var frames := SpriteFrames.new()
-	frames.add_animation("flow")
-	frames.set_animation_speed("flow", 2.2)
-	for tex in [w0, w1]:
-		var at := AtlasTexture.new()
-		at.atlas = tex
-		at.region = Rect2(0, 0, 32, depth_px)
-		frames.add_frame("flow", at)
 	var n := ceili(width_tiles * 16.0 / 32.0)
 	var th := 64  # alto de la textura del agua; las pozas más hondas apilan filas
-	var rows := ceili(float(depth_px) / float(th))
+	var rows := ceili(float(_depth) / float(th))
 	for r in rows:
-		var rh := mini(th, depth_px - r * th)
+		var rh := mini(th, _depth - r * th)
 		var rf := SpriteFrames.new()
 		rf.add_animation("flow")
 		rf.set_animation_speed("flow", 2.2)
@@ -155,7 +155,7 @@ func _pool() -> void:
 			var s := AnimatedSprite2D.new()
 			s.sprite_frames = rf
 			s.centered = false
-			s.position = Vector2(i * 32.0, -depth_px + r * th)
+			s.position = Vector2(i * 32.0, -_depth + r * th)
 			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			s.z_index = 3
 			s.modulate = Color(1, 1, 1, 0.86)
@@ -173,11 +173,71 @@ func _add_water_zone() -> void:
 	zone.name = "Zona"
 	zone.color = Color(0.24, 0.55, 0.85, 0.26)
 	add_child(zone)
+	# Solo el hueco abierto de la poza: el tinte va por delante de todo, así que no puede cubrir las paredes de roca.
+	var span := _open_span()
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(width_tiles * 16.0, float(depth_px))
+	shape.size = Vector2(span.y - span.x, float(_depth))
 	var cs := zone.get_node("CollisionShape2D") as CollisionShape2D
 	cs.shape = shape
-	cs.position = Vector2(width_tiles * 8.0, -depth_px * 0.5)
+	cs.position = Vector2((span.x + span.y) * 0.5, -_depth * 0.5)
+
+
+## Profundidad para llenar la poza hasta ~8 px bajo el borde de la orilla más baja.
+func _auto_depth() -> int:
+	var room := get_parent() as Node2D
+	var layer := room.get_node_or_null("ForegroundTile") as TileMapLayer if room else null
+	if layer == null:
+		return depth_px
+	var o := room.to_local(global_position)
+	var row_b := floori((o.y - 2.0) / 16.0)
+	var c0 := floori(o.x / 16.0)
+	var c1 := ceili((o.x + width_tiles * 16.0) / 16.0)
+	var first := -1
+	var last := -1
+	for c in range(c0, c1):
+		if layer.get_cell_source_id(Vector2i(c, row_b)) == -1:
+			if first < 0:
+				first = c
+			last = c
+	if first < 0:
+		return depth_px
+	var rim_low := 0.0  # y de la parte de arriba de la orilla más baja (la mayor y de las dos)
+	for bank in [first - 1, last + 1]:
+		var r := row_b
+		while layer.get_cell_source_id(Vector2i(bank, r)) != -1 and r > row_b - 60:
+			r -= 1
+		rim_low = maxf(rim_low, float(r + 1) * 16.0)
+	return clampi(int(o.y - (rim_low + 8.0)), 16, 400)
+
+
+## Tramo (x0, x1), en px desde el origen de la poza, donde el terreno está vacío (el agua de verdad). Si no hay
+## ForegroundTile cerca, todo el ancho.
+func _open_span() -> Vector2:
+	var full := Vector2(0.0, width_tiles * 16.0)
+	var room := get_parent() as Node2D
+	if room == null:
+		return full
+	var layer := room.get_node_or_null("ForegroundTile") as TileMapLayer
+	if layer == null:
+		return full
+	var o := room.to_local(global_position)
+	var row_mid := floori((o.y - _depth * 0.5) / 16.0)
+	var row_top := floori((o.y - _depth + 2.0) / 16.0)
+	var c0 := floori(o.x / 16.0)
+	var c1 := ceili((o.x + full.y) / 16.0)
+	var best := Vector2i(-1, -1)
+	var run_start := -1
+	for c in range(c0, c1 + 1):
+		var open := c < c1 and layer.get_cell_source_id(Vector2i(c, row_mid)) == -1 and layer.get_cell_source_id(Vector2i(c, row_top)) == -1
+		if open and run_start < 0:
+			run_start = c
+		elif not open and run_start >= 0:
+			if best.x < 0 or (c - run_start) > (best.y - best.x + 1):
+				best = Vector2i(run_start, c - 1)
+			run_start = -1
+	if best.x < 0:
+		return full
+	return Vector2(maxf(best.x * 16.0 - o.x, 0.0), minf((best.y + 1) * 16.0 - o.x, full.y))
 
 
 ## Puente por tiles: remate izquierdo (2 tiles), tramo central de 1 tile repetido (alterna las dos

@@ -88,13 +88,14 @@ func _waterfall() -> void:
 	var body := Sprite2D.new()
 	var at := AtlasTexture.new()
 	at.atlas = tex
-	# Color parejo de arriba abajo: el arte original oscurece hacia abajo, así que se repite una sola fila (la del medio).
-	var row_img := tex.get_image().get_region(Rect2i(int(c.x), 100, int(w), 1))
-	var row_tex := ImageTexture.create_from_image(row_img)
-	body.texture = row_tex
+	# El arte original (como se veía antes) pero SOLO las filas del degradado: a partir de la fila 118 el PNG cambia
+	# de golpe a otro tono más oscuro y eso se veía como una línea que partía el chorro en dos.
+	var src_h := 86.0
+	at.region = Rect2(c.x, LIP_H, w, src_h)
+	body.texture = at
 	body.centered = false
 	body.position = Vector2(-w * 0.5, LIP_H - 4.0)
-	body.scale.y = body_h
+	body.scale.y = body_h / src_h
 	body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	body.z_index = 3
 	add_child(body)
@@ -121,7 +122,7 @@ func _waterfall() -> void:
 	add_child(_fall_streaks)
 	# Capa fina por encima del jugador cuando pasa por dentro del chorro (el cuerpo se pasa detrás de él).
 	_fall_over = Sprite2D.new()
-	_fall_over.texture = row_tex
+	_fall_over.texture = at
 	_fall_over.centered = false
 	_fall_over.position = body.position
 	_fall_over.scale = body.scale

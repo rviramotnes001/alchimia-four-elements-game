@@ -50,3 +50,38 @@ static func make_material() -> ShaderMaterial:
 	m.set_shader_parameter("val", VAL)
 	m.set_shader_parameter("contrast", CONTRAST)
 	return m
+
+
+## Niebla suave que flota sobre la superficie del agua al pie de una cascada. `half_width` = medio ancho por donde nace.
+static func make_fog(half_width: float) -> CPUParticles2D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 32
+	tex.height = 32
+	var p := CPUParticles2D.new()
+	p.texture = tex
+	p.amount = 18
+	p.lifetime = 3.6
+	p.preprocess = 3.6
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(half_width, 2)
+	p.direction = Vector2(0, -1)
+	p.spread = 80.0
+	p.gravity = Vector2.ZERO
+	p.initial_velocity_min = 2.0
+	p.initial_velocity_max = 8.0
+	p.scale_amount_min = 0.9
+	p.scale_amount_max = 2.0
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
+	ramp.colors = PackedColorArray([Color(0.85, 1, 1, 0.0), Color(0.85, 1, 1, 0.2), Color(0.85, 1, 1, 0.0)])
+	p.color_ramp = ramp
+	p.z_as_relative = false
+	p.z_index = 5
+	return p

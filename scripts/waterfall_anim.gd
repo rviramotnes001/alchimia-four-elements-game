@@ -115,20 +115,7 @@ func _ready() -> void:
 		_splash.z_as_relative = false
 		_splash.z_index = 5
 		add_child(_splash)
-		_mist = CPUParticles2D.new()
-		_mist.amount = 10
-		_mist.lifetime = 1.3
-		_mist.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-		_mist.emission_rect_extents = Vector2(FW * 0.4, 2)
-		_mist.direction = Vector2(0, -1)
-		_mist.spread = 40.0
-		_mist.gravity = Vector2(0, -8)
-		_mist.initial_velocity_min = 6.0
-		_mist.initial_velocity_max = 16.0
-		_mist.scale_amount_min = 1.5
-		_mist.scale_amount_max = 3.0
-		_mist.color = Color(0.85, 1.0, 1.0, 0.25)
-		_mist.z_index = 1
+		_mist = WaterColor.make_fog(FW * 1.1)
 		add_child(_mist)
 	_build()
 	_apply_color()
@@ -159,7 +146,7 @@ func _build() -> void:
 	if _over != null:
 		_over.position = _spr.position
 	if _mist != null:
-		_mist.position = Vector2(0, length_px - 2)
+		_mist.position = Vector2(0, length_px - 4)
 	_show_frame(0)
 
 

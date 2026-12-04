@@ -199,22 +199,9 @@ func _waterfall() -> void:
 	spray.color = Color(0.8, 0.97, 1.0, 0.7)
 	spray.z_index = 1
 	add_child(spray)
-	# Neblina de la caída.
-	var mist := CPUParticles2D.new()
-	mist.position = Vector2(0, length_px)
-	mist.amount = 14
-	mist.lifetime = 1.4
-	mist.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	mist.emission_rect_extents = Vector2(w * 0.4, 2)
-	mist.direction = Vector2(0, -1)
-	mist.spread = 40.0
-	mist.gravity = Vector2(0, -8)
-	mist.initial_velocity_min = 6.0
-	mist.initial_velocity_max = 16.0
-	mist.scale_amount_min = 1.5
-	mist.scale_amount_max = 3.0
-	mist.color = Color(0.85, 1.0, 1.0, 0.3)
-	mist.z_index = 1
+	# Niebla suave sobre el agua al pie de la caída.
+	var mist := WaterColor.make_fog(w * 1.1)
+	mist.position = Vector2(0, length_px - 4)
 	add_child(mist)
 
 

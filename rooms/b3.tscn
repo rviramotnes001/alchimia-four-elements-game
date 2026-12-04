@@ -181,7 +181,7 @@ z_index = -6
 position = Vector2(403.11, 736)
 script = ExtResource("3_rlb55")
 width_tiles = 7
-water_shade = null
+pool_art = "waterfall"
 
 [node name="Exits" type="Node2D" parent="." unique_id=782149094]
 

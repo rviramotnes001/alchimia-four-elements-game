@@ -44,6 +44,12 @@ extends Node2D
 	set(v):
 		height_tiles = v
 		_rebuild()
+## Arte de la poza: "classic" = Water0/1 originales (con water_shade); "waterfall" = el agua del estilo de la cascada
+## (art/Decorations/pool_tile_blue.png) teñida con WaterColor, para que haga juego con WaterfallAnim.
+@export_enum("classic", "waterfall") var pool_art: String = "classic":
+	set(v):
+		pool_art = v
+		_rebuild()
 ## Oscurece el agua de la poza (1 = como el arte original, menos = más oscura).
 @export_range(0.3, 1.2, 0.01) var water_shade := 0.8:
 	set(v):
@@ -259,12 +265,25 @@ func _pool() -> void:
 		var rh := mini(th, _depth - r * th)
 		var rf := SpriteFrames.new()
 		rf.add_animation("flow")
-		rf.set_animation_speed("flow", 2.2)
-		for tex in [w0, w1]:
-			var rat := AtlasTexture.new()
-			rat.atlas = tex
-			rat.region = Rect2(0, 0, 32, rh)
-			rf.add_frame("flow", rat)
+		var styled := pool_art == "waterfall"
+		if styled:
+			# Cuadros de 32x64 de la hoja; las filas de abajo saltan las 4 de la superficie.
+			var sheet := load("res://art/Decorations/pool_tile_blue.png") as Texture2D
+			var y0 := 0 if r == 0 else 4
+			for f in 8:
+				var fat := AtlasTexture.new()
+				fat.atlas = sheet
+				fat.region = Rect2(f * 32, y0, 32, mini(rh, 64 - y0))
+				rf.add_frame("flow", fat)
+			rf.set_animation_speed("flow", 6.0)
+		else:
+			rf.set_animation_speed("flow", 2.2)
+			for tex in [w0, w1]:
+				var rat := AtlasTexture.new()
+				rat.atlas = tex
+				rat.region = Rect2(0, 0, 32, rh)
+				rf.add_frame("flow", rat)
+		var mat: ShaderMaterial = WaterColor.make_material() if styled else null
 		for i in n:
 			var s := AnimatedSprite2D.new()
 			s.sprite_frames = rf
@@ -272,9 +291,13 @@ func _pool() -> void:
 			s.position = Vector2(i * 32.0, -_depth + r * th)
 			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			s.z_index = 3
-			s.modulate = Color(water_shade, water_shade, water_shade, 0.86)
+			if styled:
+				s.material = mat
+				s.modulate = Color(1, 1, 1, 0.9)
+			else:
+				s.modulate = Color(water_shade, water_shade, water_shade, 0.86)
 			s.play("flow")
-			s.frame = i % 2
+			s.frame = i % rf.get_frame_count("flow")
 			add_child(s)
 	_add_water_zone()
 
@@ -285,7 +308,8 @@ func _add_water_zone() -> void:
 		return
 	var zone := load("res://scenes/water_zone.tscn").instantiate() as WaterZone
 	zone.name = "Zona"
-	zone.color = Color(0.24, 0.55, 0.85, 0.26)
+	# Con el arte "waterfall" el tinte es turquesa (el azul de antes lo volvía a teñir de azul).
+	zone.color = Color(0.165, 0.8, 0.73, 0.2) if pool_art == "waterfall" else Color(0.24, 0.55, 0.85, 0.26)
 	add_child(zone)
 	# Solo el hueco abierto de la poza: el tinte va por delante de todo, así que no puede cubrir las paredes de roca.
 	var span := _open_span()

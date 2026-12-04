@@ -301,11 +301,32 @@ func _add_water_zone() -> void:
 	add_child(zone)
 	# Solo el hueco abierto de la poza: el tinte va por delante de todo, así que no puede cubrir las paredes de roca.
 	var span := _open_span() + Vector2(-3.0, 3.0)  # 3 px bajo el borde de la roca: ahí el agua se ve por los píxeles transparentes
+	# Si el suelo queda más arriba que el fondo de la poza, la zona (y su tinte) se corta ahí: sin eso el tinte
+	# pintaba un rectángulo oscuro sobre el terreno.
+	var top := -float(_depth)
+	var bottom := _floor_y((span.x + span.y) * 0.5, top)
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(span.y - span.x, float(_depth))
+	shape.size = Vector2(span.y - span.x, bottom - top)
 	var cs := zone.get_node("CollisionShape2D") as CollisionShape2D
 	cs.shape = shape
-	cs.position = Vector2((span.x + span.y) * 0.5, -_depth * 0.5)
+	cs.position = Vector2((span.x + span.y) * 0.5, (top + bottom) * 0.5)
+
+
+## Y local (<= 0) donde empieza el suelo sólido bajo la superficie, en la columna x (px desde el origen). 0 si no hay.
+func _floor_y(x: float, top: float) -> float:
+	var room := get_parent() as Node2D
+	var layer := room.get_node_or_null("ForegroundTile") as TileMapLayer if room else null
+	if layer == null:
+		return 0.0
+	var o := room.to_local(global_position)
+	var col := floori((o.x + x) / 16.0)
+	var r := floori((o.y + top + 2.0) / 16.0)
+	var last := floori((o.y - 1.0) / 16.0)
+	while r <= last:
+		if layer.get_cell_source_id(Vector2i(col, r)) != -1:
+			return minf(maxf(float(r) * 16.0 - o.y, top + 8.0), 0.0)
+		r += 1
+	return 0.0
 
 
 ## Profundidad para llenar la poza hasta ~8 px bajo el borde de la orilla más baja.

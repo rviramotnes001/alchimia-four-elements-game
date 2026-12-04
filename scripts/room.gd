@@ -184,16 +184,38 @@ func _cover_below() -> void:
 				start = float((r_col + 1 + r_in) * TILE)
 	segments.append([start, cols * TILE + 96.0])
 	var idx := fg.get_index() + 1
+	# Pozas (Scenery) que llegan a las 2 filas de abajo: la tierra oscura empieza en el fondo de la poza, no encima.
+	var pools: Array = []  # [x_ini, x_fin, y_fondo]
+	for n in find_children("*", "Node2D", true, false):
+		if n.get("kind") == "pool" and n.get("width_tiles") != null and (n as Node2D).position.y > top:
+			var o := (n as Node2D).position
+			pools.append([o.x - 8.0, o.x + float(n.get("width_tiles")) * 16.0 + 8.0, o.y])
 	for seg in segments:
-		var rect := ColorRect.new()
-		rect.name = "DeepEarth"
-		rect.color = DEEP_COLOR
-		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rect.position = Vector2(seg[0], top)
-		rect.size = Vector2(seg[1] - seg[0], 2400)
-		add_child(rect)
-		move_child(rect, idx)
-		idx += 1
+		# Cortes en x: los bordes de cada poza dentro del tramo.
+		var cuts: Array = [seg[0], seg[1]]
+		for pl in pools:
+			for x in [pl[0], pl[1]]:
+				if x > seg[0] and x < seg[1]:
+					cuts.append(x)
+		cuts.sort()
+		for i in range(cuts.size() - 1):
+			var x0: float = cuts[i]
+			var x1: float = cuts[i + 1]
+			if x1 - x0 < 0.5:
+				continue
+			var y0 := top
+			for pl in pools:
+				if (x0 + x1) * 0.5 > pl[0] and (x0 + x1) * 0.5 < pl[1]:
+					y0 = maxf(y0, pl[2])
+			var rect := ColorRect.new()
+			rect.name = "DeepEarth"
+			rect.color = DEEP_COLOR
+			rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			rect.position = Vector2(x0, y0)
+			rect.size = Vector2(x1 - x0, 2400 - (y0 - top))
+			add_child(rect)
+			move_child(rect, idx)
+			idx += 1
 	# Las paredes del foso siguen hacia abajo (sin la esquina redondeada del borde de la sala), así no se
 	# ven cortadas: se prolongan con el tile de pared de roca y el de sombra que va a su lado.
 	for w in pit_walls:

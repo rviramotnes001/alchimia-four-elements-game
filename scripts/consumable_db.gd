@@ -1,6 +1,6 @@
 class_name ConsumableDB
 extends RefCounted
-## Catálogo de consumibles del jugador (se guardan en el inventario, se EQUIPAN y se usan con `use_item` / Q).
+## Catálogo de consumibles del jugador (se guardan en el inventario, se EQUIPAN y se usan con `use_item` / R).
 ## Misma mecánica para todo el juego: solo cambian nombre, arte y efecto. Añadir uno = una línea aquí.
 ## heal = medios corazones que cura. El jugador solo gasta uno si el efecto sirve (p. ej. no cura con la vida llena).
 

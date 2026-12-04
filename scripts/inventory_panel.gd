@@ -141,7 +141,7 @@ func _collect() -> void:
 			var eq: bool = player.equipped_consumable == cid
 			_items.append({"section": _t("Consumibles", "Consumables"), "name": ConsumableDB.item_name(String(cid)) + ("  [E]" if eq else ""),
 					"icon": cd["icon"], "tint": Color.WHITE, "count": player.consumables[cid], "id": String(cid),
-					"desc": ConsumableDB.desc(String(cid)) + _t("\n\nAceptar: equipar\nY / E: usar ahora\nEn juego: Q", "\n\nAccept: equip\nY / E: use now\nIn game: Q")})
+					"desc": ConsumableDB.desc(String(cid)) + _t("\n\nAceptar: equipar\nY / E: usar ahora\nEn juego: %s\n(%s cambia de elemento)" % [InputGlyphs.action_text(&"use_item"), InputGlyphs.action_text(&"element_wheel")], "\n\nAccept: equip\nY / E: use now\nIn game: %s\n(%s switches element)" % [InputGlyphs.action_text(&"use_item"), InputGlyphs.action_text(&"element_wheel")])})
 		var names: Array = ESSENCE_NAMES_ES if Localization.language == "es" else ESSENCE_NAMES_EN
 		for i in 4:
 			if player.essence_counts[i] > 0:

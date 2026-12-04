@@ -271,11 +271,12 @@ func _pool() -> void:
 				rat.region = Rect2(0, 0, 32, rh)
 				rf.add_frame("flow", rat)
 		var mat: ShaderMaterial = WaterColor.make_material() if styled else null
-		for i in n:
+		# El agua se pasa 8 px por cada lado: queda bajo las paredes (ForegroundTile) y no deja huecos junto a la roca.
+		for i in n + 1:
 			var s := AnimatedSprite2D.new()
 			s.sprite_frames = rf
 			s.centered = false
-			s.position = Vector2(i * 32.0, -_depth + r * th)
+			s.position = Vector2(i * 32.0 - 8.0, -_depth + r * th)
 			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			s.z_index = 3
 			if styled:
@@ -299,7 +300,7 @@ func _add_water_zone() -> void:
 	zone.color = Color(0.165, 0.8, 0.73, 0.2) if pool_art == "waterfall" else Color(0.24, 0.55, 0.85, 0.26)
 	add_child(zone)
 	# Solo el hueco abierto de la poza: el tinte va por delante de todo, así que no puede cubrir las paredes de roca.
-	var span := _open_span()
+	var span := _open_span() + Vector2(-3.0, 3.0)  # 3 px bajo el borde de la roca: ahí el agua se ve por los píxeles transparentes
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(span.y - span.x, float(_depth))
 	var cs := zone.get_node("CollisionShape2D") as CollisionShape2D

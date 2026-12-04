@@ -12,6 +12,10 @@ extends Node2D
 		if is_inside_tree():
 			_build()
 @export var fps: float = 8.0
+## Niebla al pie de la caída: medio ancho en px (0 = el de la cascada) y desplazamiento en X respecto al centro.
+## Para cubrir toda la poza: medio ancho = ancho de la poza / 2.
+@export var mist_half_width := 0.0
+@export var mist_offset_x := 0.0
 ## Cambio de color para que combine con la poza: gira el tono (azul -> turquesa = -40), y ajusta saturación y brillo.
 @export_range(-180.0, 180.0, 1.0) var hue_shift := 0.0:
 	set(v):
@@ -115,7 +119,7 @@ func _ready() -> void:
 		_splash.z_as_relative = false
 		_splash.z_index = 5
 		add_child(_splash)
-		_mist = WaterColor.make_fog(FW * 1.1)
+		_mist = WaterColor.make_fog(mist_half_width if mist_half_width > 0.0 else FW * 1.1)
 		add_child(_mist)
 	_build()
 	_apply_color()
@@ -146,7 +150,7 @@ func _build() -> void:
 	if _over != null:
 		_over.position = _spr.position
 	if _mist != null:
-		_mist.position = Vector2(0, length_px - 4)
+		_mist.position = Vector2(mist_offset_x, length_px - 4)
 	_show_frame(0)
 
 

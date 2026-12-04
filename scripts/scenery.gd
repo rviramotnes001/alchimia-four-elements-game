@@ -44,6 +44,11 @@ extends Node2D
 	set(v):
 		height_tiles = v
 		_rebuild()
+## Oscurece el agua de la poza (1 = como el arte original, menos = más oscura).
+@export_range(0.3, 1.2, 0.01) var water_shade := 0.8:
+	set(v):
+		water_shade = v
+		_rebuild()
 var _depth := 24
 var _fall_body: Sprite2D
 var _fall_w := 32.0
@@ -267,7 +272,7 @@ func _pool() -> void:
 			s.position = Vector2(i * 32.0, -_depth + r * th)
 			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			s.z_index = 3
-			s.modulate = Color(1, 1, 1, 0.86)
+			s.modulate = Color(water_shade, water_shade, water_shade, 0.86)
 			s.play("flow")
 			s.frame = i % 2
 			add_child(s)

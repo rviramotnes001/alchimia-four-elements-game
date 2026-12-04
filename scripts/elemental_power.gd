@@ -101,10 +101,24 @@ func debug_unlock_all() -> void:
 		unlock(element)
 
 
+## Depuración (Mayús+U): quita todos los elementos y poderes de agua, como al empezar la partida.
+func debug_lock_all() -> void:
+	water_jet = false
+	water_breathing = false
+	irrigation = false
+	unlocked.clear()
+	current = Elements.NONE
+	wheel_is_open = false
+	_emit_state()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo \
 			and event.keycode == KEY_U:
-		debug_unlock_all()
+		if event.shift_pressed:
+			debug_lock_all()
+		else:
+			debug_unlock_all()
 
 
 func is_unlocked(element: int) -> bool:

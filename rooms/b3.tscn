@@ -1,6 +1,5 @@
 [gd_scene format=4 uid="uid://bsd2l2nhq2uoe"]
 
-[ext_resource type="Script" path="res://scripts/waterfall_anim.gd" id="wfanim_1"]
 [ext_resource type="Script" uid="uid://by0plxecl6087" path="res://scripts/room.gd" id="1_8bjfd"]
 [ext_resource type="TileSet" uid="uid://d34nfjn4dwy7g" path="res://tiles/forest_tileset.tres" id="2_yp58q"]
 [ext_resource type="Script" uid="uid://cvcewmlowsybn" path="res://scripts/scenery.gd" id="3_rlb55"]
@@ -31,6 +30,7 @@
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_pxpdm"]
 [ext_resource type="Script" uid="uid://cjbjhipun2jk5" path="res://scripts/secret_door.gd" id="sd_door"]
 [ext_resource type="PackedScene" path="res://scenes/irrigation_point.tscn" id="sd_irr"]
+[ext_resource type="Script" uid="uid://dwupskyefcb0" path="res://scripts/waterfall_anim.gd" id="wfanim_1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3cxix"]
 size = Vector2(32, 1792)
@@ -164,22 +164,24 @@ position = Vector2(1480, 645)
 position = Vector2(1292, 640)
 
 [node name="Cascada" type="Node2D" parent="." unique_id=389815652]
+z_index = -2
 position = Vector2(464, 608)
 script = ExtResource("wfanim_1")
 length_px = 97
+hue_shift = -52.0
+saturation = 0.9
+brightness = 1.15
+contrast = 0.5
 sheet_path = "res://art/Decorations/waterfall_tile_blue.png"
-frames = 8
 top_rows = 0
 bot_rows = 8
-hue_shift = -55.0
-saturation = 0.9
-brightness = 1.35
 
 [node name="Agua0" type="Node2D" parent="." unique_id=1027425857]
 z_index = -6
 position = Vector2(403.11, 736)
 script = ExtResource("3_rlb55")
 width_tiles = 7
+water_shade = null
 
 [node name="Exits" type="Node2D" parent="." unique_id=782149094]
 

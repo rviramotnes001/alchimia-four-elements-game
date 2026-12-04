@@ -25,6 +25,11 @@ extends Node2D
 	set(v):
 		brightness = v
 		_apply_color()
+## Contraste: 1 = el arte original (oscuros muy oscuros y destellos blancos); menos = más plano y suave, como el agua de la poza.
+@export_range(0.0, 1.5, 0.01) var contrast := 1.0:
+	set(v):
+		contrast = v
+		_apply_color()
 
 ## Hoja de cuadros (tira horizontal, todos del mismo ancho) y cómo cortarla.
 @export_file("*.png") var sheet_path := "res://art/Decorations/waterfall_anim.png"
@@ -39,6 +44,7 @@ shader_type canvas_item;
 uniform float hue_shift = 0.0;
 uniform float sat = 1.0;
 uniform float val = 1.0;
+uniform float contrast = 1.0;
 vec3 rgb2hsv(vec3 c) {
 	vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
 	vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
@@ -57,6 +63,8 @@ void fragment() {
 	vec3 h = rgb2hsv(t.rgb);
 	h.x = fract(h.x + hue_shift / 360.0);
 	h.y = clamp(h.y * sat, 0.0, 1.0);
+	h.z = mix(0.72, h.z, contrast);
+	h.y = mix(0.75, h.y, mix(1.0, contrast, 0.6));
 	h.z = clamp(h.z * val, 0.0, 1.0);
 	COLOR = vec4(hsv2rgb(h), t.a) * COLOR;
 }
@@ -166,7 +174,8 @@ func _apply_color() -> void:
 	_mat.set_shader_parameter("hue_shift", hue_shift)
 	_mat.set_shader_parameter("sat", saturation)
 	_mat.set_shader_parameter("val", brightness)
-	var changed := not is_equal_approx(hue_shift, 0.0) or not is_equal_approx(saturation, 1.0) or not is_equal_approx(brightness, 1.0)
+	_mat.set_shader_parameter("contrast", contrast)
+	var changed := not is_equal_approx(hue_shift, 0.0) or not is_equal_approx(saturation, 1.0) or not is_equal_approx(brightness, 1.0) or not is_equal_approx(contrast, 1.0)
 	_spr.material = _mat if changed else null
 	if _over != null:
 		_over.material = _mat if changed else null

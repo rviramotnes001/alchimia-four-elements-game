@@ -273,11 +273,11 @@ void fragment() {
 	uv.y += sin(uv.x * 18.0 + TIME * 0.7) * 0.006;
 	vec4 c = texture(TEXTURE, uv);
 	float glint = smoothstep(0.93, 1.0, sin(uv.x * 140.0 + TIME * 1.6) * sin(uv.y * 55.0 - TIME * 1.1));
-	// Más oscuro y del mismo turquesa que el agua de las pozas (la lejanía se apaga y se funde con el bosque).
+	// Un poco más oscuro y más turquesa (como el agua de las pozas) pero conservando el color y los destellos del arte.
 	float luma = dot(c.rgb, vec3(0.3, 0.59, 0.11));
-	vec3 teal = luma * vec3(0.17, 0.72, 0.66) * 0.75;
-	c.rgb = mix(c.rgb * 0.5, teal, 0.65);
-	c.rgb += vec3(0.20, 0.34, 0.34) * glint * 0.28;
+	vec3 teal = vec3(0.14, 0.80, 0.74) * (0.55 + luma * 0.55);
+	c.rgb = mix(c.rgb * 0.78, teal, 0.45);
+	c.rgb += vec3(0.30, 0.42, 0.42) * glint * 0.6;
 	float edge = smoothstep(0.0, 0.28, UV.y) * smoothstep(1.0, 0.55, UV.y);
 	c.a *= edge * 0.85;
 	COLOR = c * COLOR;

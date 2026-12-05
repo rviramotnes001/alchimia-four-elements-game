@@ -23,6 +23,10 @@ MENU_OPTIONS,Options,Opciones
 MENU_QUIT,Quit,Salir
 MENU_LANGUAGE,Language: %s,Idioma: %s
 MENU_FULLSCREEN,Fullscreen: %s,Pantalla completa: %s
+MENU_AUDIO,Audio,Audio
+MENU_VOL_MASTER,Master volume: %d%%,Volumen general: %d%%
+MENU_VOL_MUSIC,Music: %d%%,Música: %d%%
+MENU_VOL_SFX,Effects: %d%%,Efectos: %d%%
 MENU_ON,On,Sí
 MENU_OFF,Off,No
 MENU_BACK,Back,Volver

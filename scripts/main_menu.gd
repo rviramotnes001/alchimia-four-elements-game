@@ -24,7 +24,7 @@ var _prompt: Label
 var _row: HBoxContainer
 var _overlay: Control  # panel de controles a pantalla completa
 var _fade: ColorRect
-var _state := "main"  # main | options | confirm | controls
+var _state := "main"  # main | options | confirm | controls | audio
 var _busy := false
 
 
@@ -42,7 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _state != "main":
 		get_viewport().set_input_as_handled()
-		_state = "options" if _state == "controls" else "main"
+		_state = "options" if _state == "controls" or _state == "audio" else "main"
 		_refresh()
 
 
@@ -210,11 +210,21 @@ func _refresh() -> void:
 			add_child(_overlay)
 			move_child(_overlay, _fade.get_index())
 			first_button = panel.first_focus()
+		"audio":
+			first_button = _add_volume(&"master", "MENU_VOL_MASTER")
+			_add_volume(&"music", "MENU_VOL_MUSIC")
+			_add_volume(&"sfx", "MENU_VOL_SFX")
+			_add(tr("MENU_BACK"), func() -> void:
+				_state = "options"
+				_refresh())
 		"options":
 			var lang_name := "Español" if Localization.language == "es" else "English"
 			first_button = _add(tr("MENU_LANGUAGE") % lang_name, _toggle_language)
 			var on_off := tr("MENU_ON") if _is_fullscreen() else tr("MENU_OFF")
 			_add(tr("MENU_FULLSCREEN") % on_off, _toggle_fullscreen)
+			_add(tr("MENU_AUDIO"), func() -> void:
+				_state = "audio"
+				_refresh())
 			_add(ControlsPanel.t("title"), func() -> void:
 				_state = "controls"
 				_refresh())
@@ -233,6 +243,18 @@ func _refresh() -> void:
 			_add(tr("MENU_OPTIONS"), _open_options)
 			_add(tr("MENU_QUIT"), _quit_game)
 	first_button.grab_focus.call_deferred()
+
+
+
+## Botón de volumen: cada pulsación sube 10 puntos (0..100) y cambia su propio texto, sin reconstruir el menú
+## (así el foco no salta al primer botón).
+func _add_volume(kind: StringName, key: String) -> Button:
+	var holder: Array = []
+	var b := _add(tr(key) % AudioManager.volume_percent(kind), func() -> void:
+		AudioManager.cycle_volume(kind)
+		(holder[0] as Button).text = tr(key) % AudioManager.volume_percent(kind))
+	holder.append(b)
+	return b
 
 
 func _add(text: String, on_press: Callable) -> Button:

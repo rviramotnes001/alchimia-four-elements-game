@@ -59,6 +59,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _state == "controls":
 			_state = "options"
 			_refresh()
+		elif _state == "audio":
+			_state = "options"
+			_refresh()
 		elif _state == "options":
 			_state = "main"
 			_refresh()
@@ -98,6 +101,14 @@ func _refresh() -> void:
 			_refresh())
 		_list.add_child(panel)
 		first = panel.first_focus()
+	elif _state == "audio":
+		_title.text = tr("MENU_AUDIO")
+		first = _add_volume(&"master", "MENU_VOL_MASTER")
+		_add_volume(&"music", "MENU_VOL_MUSIC")
+		_add_volume(&"sfx", "MENU_VOL_SFX")
+		_add(tr("MENU_BACK"), func() -> void:
+			_state = "options"
+			_refresh())
 	elif _state == "options":
 		_title.text = tr("MENU_OPTIONS")
 		var lang := "Español" if Localization.language == "es" else "English"
@@ -105,6 +116,9 @@ func _refresh() -> void:
 			Localization.set_language("en" if Localization.language == "es" else "es"))
 		var on_off := tr("MENU_ON") if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else tr("MENU_OFF")
 		_add(tr("MENU_FULLSCREEN") % on_off, _toggle_fullscreen)
+		_add(tr("MENU_AUDIO"), func() -> void:
+			_state = "audio"
+			_refresh())
 		_add(ControlsPanel.t("title"), func() -> void:
 			_state = "controls"
 			_refresh())
@@ -167,6 +181,18 @@ func _label(size: int, color: Color) -> Label:
 	l.add_theme_color_override("font_outline_color", OUTLINE)
 	l.add_theme_constant_override("outline_size", 5)
 	return l
+
+
+
+## Botón de volumen: cada pulsación sube 10 puntos (0..100) y cambia su propio texto, sin reconstruir el menú
+## (así el foco no salta al primer botón).
+func _add_volume(kind: StringName, key: String) -> Button:
+	var holder: Array = []
+	var b := _add(tr(key) % AudioManager.volume_percent(kind), func() -> void:
+		AudioManager.cycle_volume(kind)
+		(holder[0] as Button).text = tr(key) % AudioManager.volume_percent(kind))
+	holder.append(b)
+	return b
 
 
 func _add(text: String, on_press: Callable) -> Button:

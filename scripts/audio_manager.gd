@@ -1,0 +1,191 @@
+extends Node
+## Autoload "AudioManager": canales de audio, volumen y reproducción de música y efectos.
+## - Canales: Master (general), Music (música), SFX (efectos). Se crean aquí por código, no hace falta un bus layout.
+## - Volumen: 0..1 por canal, se guarda en user://settings.cfg ([audio] master/music/sfx) y se aplica al arrancar.
+## - Efectos:  AudioManager.play_sfx(&"jump")  -> res://audio/sfx/jump.(ogg|wav|mp3). Si el archivo no existe, no pasa nada.
+## - Música:   AudioManager.play_music(&"bosque") -> res://audio/music/bosque.(ogg|mp3|wav), en bucle y con fundido.
+##             AudioManager.stop_music(1.0). Si ya suena esa pista no la reinicia.
+
+const SETTINGS_PATH := "user://settings.cfg"
+const SFX_DIR := "res://audio/sfx/"
+const MUSIC_DIR := "res://audio/music/"
+const EXTENSIONS: Array[String] = ["ogg", "wav", "mp3"]
+const KINDS: Array[StringName] = [&"master", &"music", &"sfx"]
+const BUS_NAMES := {&"master": "Master", &"music": "Music", &"sfx": "SFX"}
+const DEFAULT_VOLUME := 0.8
+const SFX_VOICES := 12
+
+var _volume := {&"master": DEFAULT_VOLUME, &"music": DEFAULT_VOLUME, &"sfx": DEFAULT_VOLUME}
+var _cache := {}  # ruta -> AudioStream o null (null = no existe)
+var _voices: Array[AudioStreamPlayer] = []
+var _music_a: AudioStreamPlayer
+var _music_b: AudioStreamPlayer
+var _music_cur: AudioStreamPlayer
+var _music_id: StringName = &""
+var _music_tween: Tween
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_ensure_bus("Music")
+	_ensure_bus("SFX")
+	for i in SFX_VOICES:
+		var p := AudioStreamPlayer.new()
+		p.bus = "SFX"
+		add_child(p)
+		_voices.append(p)
+	_music_a = _make_music_player()
+	_music_b = _make_music_player()
+	_music_cur = _music_a
+	_load_settings()
+	for k in KINDS:
+		_apply(k)
+
+
+func _ensure_bus(bus_name: String) -> void:
+	if AudioServer.get_bus_index(bus_name) >= 0:
+		return
+	AudioServer.add_bus()
+	var idx := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(idx, bus_name)
+	AudioServer.set_bus_send(idx, "Master")
+
+
+func _make_music_player() -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.bus = "Music"
+	p.volume_db = -80.0
+	add_child(p)
+	return p
+
+
+# ------------------------------------------------------------------ Volumen
+
+## Volumen 0..1 del canal (&"master", &"music" o &"sfx").
+func get_volume(kind: StringName) -> float:
+	return float(_volume.get(kind, DEFAULT_VOLUME))
+
+
+func set_volume(kind: StringName, value: float, save: bool = true) -> void:
+	if not _volume.has(kind):
+		return
+	_volume[kind] = clampf(value, 0.0, 1.0)
+	_apply(kind)
+	if save:
+		_save_settings()
+
+
+## Sube 10 puntos y vuelve a 0 después de 100 (para botones de menú). Devuelve el valor nuevo.
+func cycle_volume(kind: StringName) -> float:
+	var pct := int(round(get_volume(kind) * 10.0))
+	pct = (pct + 1) % 11
+	set_volume(kind, float(pct) / 10.0)
+	return get_volume(kind)
+
+
+func volume_percent(kind: StringName) -> int:
+	return int(round(get_volume(kind) * 100.0))
+
+
+func _apply(kind: StringName) -> void:
+	var idx := AudioServer.get_bus_index(BUS_NAMES[kind])
+	if idx < 0:
+		return
+	var v := get_volume(kind)
+	AudioServer.set_bus_volume_db(idx, linear_to_db(v) if v > 0.001 else -80.0)
+	AudioServer.set_bus_mute(idx, v <= 0.001)
+
+
+func _load_settings() -> void:
+	var config := ConfigFile.new()
+	if config.load(SETTINGS_PATH) != OK:
+		return
+	for k in KINDS:
+		_volume[k] = clampf(float(config.get_value("audio", String(k), DEFAULT_VOLUME)), 0.0, 1.0)
+
+
+func _save_settings() -> void:
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	for k in KINDS:
+		config.set_value("audio", String(k), get_volume(k))
+	config.save(SETTINGS_PATH)
+
+
+# ------------------------------------------------------------------ Efectos
+
+## Reproduce un efecto de res://audio/sfx/<id>. `pitch_jitter` varía un poco el tono (0.05 = ±5%) para que no suene repetido.
+func play_sfx(id: StringName, volume_db: float = 0.0, pitch_jitter: float = 0.0) -> void:
+	var stream := _find_stream(SFX_DIR, id)
+	if stream == null:
+		return
+	var voice: AudioStreamPlayer = null
+	for p in _voices:
+		if not p.playing:
+			voice = p
+			break
+	if voice == null:
+		voice = _voices[0]  # todas ocupadas: se corta la más vieja
+	voice.stream = stream
+	voice.volume_db = volume_db
+	voice.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter) if pitch_jitter > 0.0 else 1.0
+	voice.play()
+
+
+# ------------------------------------------------------------------ Música
+
+## Música de res://audio/music/<id>, en bucle, con fundido cruzado. Si ya suena, no hace nada.
+func play_music(id: StringName, fade: float = 1.5, volume_db: float = 0.0) -> void:
+	if id == _music_id and _music_cur.playing:
+		return
+	var stream := _find_stream(MUSIC_DIR, id)
+	if stream == null:
+		return
+	stream = stream.duplicate()
+	if "loop" in stream:
+		stream.loop = true
+	var incoming := _music_b if _music_cur == _music_a else _music_a
+	var outgoing := _music_cur
+	incoming.stream = stream
+	incoming.volume_db = -80.0
+	incoming.play()
+	_music_cur = incoming
+	_music_id = id
+	if _music_tween != null:
+		_music_tween.kill()
+	_music_tween = create_tween().set_parallel(true)
+	_music_tween.tween_property(incoming, "volume_db", volume_db, maxf(fade, 0.01))
+	if outgoing.playing:
+		_music_tween.tween_property(outgoing, "volume_db", -80.0, maxf(fade, 0.01))
+		_music_tween.chain().tween_callback(outgoing.stop)
+
+
+func stop_music(fade: float = 1.0) -> void:
+	_music_id = &""
+	if _music_tween != null:
+		_music_tween.kill()
+	_music_tween = create_tween().set_parallel(true)
+	for p in [_music_a, _music_b]:
+		if p.playing:
+			_music_tween.tween_property(p, "volume_db", -80.0, maxf(fade, 0.01))
+	_music_tween.chain().tween_callback(func() -> void:
+		_music_a.stop()
+		_music_b.stop())
+
+
+func current_music() -> StringName:
+	return _music_id
+
+
+func _find_stream(dir: String, id: StringName) -> AudioStream:
+	for ext in EXTENSIONS:
+		var path := "%s%s.%s" % [dir, id, ext]
+		if _cache.has(path):
+			if _cache[path] != null:
+				return _cache[path]
+			continue
+		if ResourceLoader.exists(path):
+			_cache[path] = load(path) as AudioStream
+			return _cache[path]
+		_cache[path] = null
+	return null

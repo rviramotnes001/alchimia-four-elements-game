@@ -459,6 +459,7 @@ func _build_ui() -> void:
 	_root.add_child(_skip_label)
 
 	_sfx = AudioStreamPlayer.new()
+	_sfx.bus = "SFX"
 	add_child(_sfx)
 
 

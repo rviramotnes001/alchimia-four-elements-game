@@ -187,7 +187,7 @@ func _cover_below() -> void:
 	# Pozas (Scenery) que llegan a las 2 filas de abajo: la tierra oscura empieza en el fondo de la poza, no encima.
 	var pools: Array = []  # [x_ini, x_fin, y_fondo]
 	for n in find_children("*", "Node2D", true, false):
-		if n.get("kind") == "pool" and n.get("width_tiles") != null and (n as Node2D).position.y > top:
+		if str(n.get("kind")) == "pool" and n.get("width_tiles") != null and (n as Node2D).position.y > top:
 			var o := (n as Node2D).position
 			pools.append([o.x - 8.0, o.x + float(n.get("width_tiles")) * 16.0 + 8.0, o.y])
 	for seg in segments:
@@ -203,7 +203,7 @@ func _cover_below() -> void:
 			var x1: float = cuts[i + 1]
 			if x1 - x0 < 0.5:
 				continue
-			var y0 := top
+			var y0: float = top
 			for pl in pools:
 				if (x0 + x1) * 0.5 > pl[0] and (x0 + x1) * 0.5 < pl[1]:
 					y0 = maxf(y0, pl[2])

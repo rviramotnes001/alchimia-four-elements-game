@@ -50,7 +50,7 @@ func _find_falls() -> void:
 	if room == null:
 		return
 	for n in room.find_children("*", "Node2D", true, false):
-		if n.get("kind") == "waterfall":
+		if str(n.get("kind")) == "waterfall":
 			var w := float(n.get("_fall_w"))
 			_falls.append(Vector2(n.global_position.x - w * 0.5 - 1.0, n.global_position.x + w * 0.5 + 1.0))
 

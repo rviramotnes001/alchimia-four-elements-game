@@ -58,6 +58,7 @@ func _toggle() -> void:
 	if active and one_shot:
 		return
 	active = not active
+	AudioManager.play_sfx(&"lever_pull")
 	_apply(true)
 	if auto_reset_time <= 0.0:
 		var world := get_tree().get_first_node_in_group("world")

@@ -143,6 +143,8 @@ func _make_label(font_size: int, color: Color, outline: int) -> Label:
 
 func _make_button(text: String, on_press: Callable) -> Button:
 	var b := Button.new()
+	b.focus_entered.connect(func() -> void: AudioManager.play_sfx(&"ui_move"))
+	b.pressed.connect(func() -> void: AudioManager.play_sfx(&"ui_select"))
 	b.text = text
 	b.flat = true
 	b.focus_mode = Control.FOCUS_ALL

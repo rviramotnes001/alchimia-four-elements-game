@@ -119,6 +119,7 @@ func _shake() -> void:
 
 func _open() -> void:
 	_busy = true
+	AudioManager.play_sfx(&"chest_open")
 	var w := TreeArt.world_of(self)
 	if w != null:
 		w.set_flag(_flag, true)

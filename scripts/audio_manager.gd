@@ -17,6 +17,7 @@ const SFX_VOICES := 12
 
 var _volume := {&"master": DEFAULT_VOLUME, &"music": DEFAULT_VOLUME, &"sfx": DEFAULT_VOLUME}
 var _cache := {}  # ruta -> AudioStream o null (null = no existe)
+var _variants := {}  # id -> Array de AudioStream
 var _voices: Array[AudioStreamPlayer] = []
 var _music_a: AudioStreamPlayer
 var _music_b: AudioStreamPlayer
@@ -116,7 +117,7 @@ func _save_settings() -> void:
 
 ## Reproduce un efecto de res://audio/sfx/<id>. `pitch_jitter` varía un poco el tono (0.05 = ±5%) para que no suene repetido.
 func play_sfx(id: StringName, volume_db: float = 0.0, pitch_jitter: float = 0.0) -> void:
-	var stream := _find_stream(SFX_DIR, id)
+	var stream := _pick_sfx(id)
 	if stream == null:
 		return
 	var voice: AudioStreamPlayer = null
@@ -175,6 +176,24 @@ func stop_music(fade: float = 1.0) -> void:
 
 func current_music() -> StringName:
 	return _music_id
+
+
+## Efecto "id" o, si hay variantes (id_1, id_2, ... hasta id_8), una al azar.
+func _pick_sfx(id: StringName) -> AudioStream:
+	if not _variants.has(id):
+		var list: Array = []
+		var single := _find_stream(SFX_DIR, id)
+		if single != null:
+			list.append(single)
+		for i in range(1, 9):
+			var v := _find_stream(SFX_DIR, StringName("%s_%d" % [id, i]))
+			if v != null:
+				list.append(v)
+		_variants[id] = list
+	var options: Array = _variants[id]
+	if options.is_empty():
+		return null
+	return options[randi() % options.size()]
 
 
 func _find_stream(dir: String, id: StringName) -> AudioStream:

@@ -59,6 +59,8 @@ func _on_enter(body: Node2D) -> void:
 		return
 	_count += 1
 	_timer = null
+	if _count == 1:
+		AudioManager.play_sfx(&"plate_down")
 	_set_pressed(true)
 
 

@@ -259,6 +259,7 @@ func _move(delta: float) -> void:
 		velocity.y = jump_velocity
 		_jump_buffer = 0.0
 		_coyote = 0.0
+		AudioManager.play_sfx(&"jump", 0.0, 0.05)
 	# Soltar el botón antes corta el salto (altura variable)
 	if not swimming and Input.is_action_just_released("jump") and velocity.y < 0.0:
 		velocity.y *= jump_cut
@@ -295,6 +296,7 @@ func _move(delta: float) -> void:
 	if state == State.NORMAL and Input.is_action_just_pressed("weapon_swap"):
 		weapon = Weapon.BOW if weapon == Weapon.SWORD else Weapon.SWORD
 		weapon_changed.emit(weapon)
+		AudioManager.play_sfx(&"weapon_swap")
 
 	# Ataque
 	if state == State.NORMAL and _attack_cd <= 0.0 and Input.is_action_just_pressed("attack"):
@@ -309,17 +311,21 @@ func _move(delta: float) -> void:
 func _swim_input(delta: float) -> void:
 	if Input.is_action_just_pressed("jump"):
 		velocity.y = swim_stroke_velocity
+		AudioManager.play_sfx(&"swim", 0.0, 0.06)
 	elif Input.is_action_pressed("move_down"):
 		velocity.y = move_toward(velocity.y, swim_dive_speed, 900.0 * delta)
 
 
 func enter_water(zone: WaterZone) -> void:
+	if _water_zone == null:
+		AudioManager.play_sfx(&"splash_in", 0.0, 0.05)
 	_water_zone = zone
 
 
 func exit_water(zone: WaterZone) -> void:
 	if _water_zone == zone:
 		_water_zone = null
+		AudioManager.play_sfx(&"splash_out", 0.0, 0.05)
 
 
 ## Con el cuerpo (centro) bajo la superficie del agua.
@@ -360,6 +366,7 @@ func _detect_landing() -> void:
 	var on_floor := _grounded()
 	if on_floor and not _was_on_floor and _prev_vy > 220.0 and state == State.NORMAL:
 		_land_timer = 0.12
+		AudioManager.play_sfx(&"land", clampf((_prev_vy - 220.0) / 400.0, 0.0, 1.0) * 4.0 - 4.0, 0.05)
 	_was_on_floor = on_floor
 
 
@@ -373,11 +380,13 @@ func _start_attack() -> void:
 	_swing_element = Elements.NONE
 	if weapon == Weapon.BOW:
 		sprite.play("bow_attack" if _grounded() else "bow_attack_air")
+		AudioManager.play_sfx(&"bow_draw")
 	else:
 		# Espada elemental: gasta un poco de energía si hay elemento activo.
 		_swing_element = elemental.try_weapon_element(elemental.weapon_cost_sword)
 		_tint_weapon(_swing_element)
 		sprite.play("attack")
+		AudioManager.play_sfx(&"sword_swing", 0.0, 0.06)
 	attack_started.emit()
 
 
@@ -413,6 +422,7 @@ func _fire_arrow() -> void:
 		return
 	arrows -= 1
 	arrows_changed.emit(arrows, max_arrows)
+	AudioManager.play_sfx(&"arrow_shoot", 0.0, 0.05)
 	var arrow: Arrow = arrow_scene.instantiate()
 	arrow.direction = facing
 	arrow.damage = arrow_damage
@@ -432,6 +442,9 @@ func _end_attack() -> void:
 
 ## El hitbox solo está activo durante los cuadros del golpe.
 func _on_frame_changed() -> void:
+	# Pasos: cuadros de apoyo de la carrera (8 cuadros: pisa en el 1 y el 5).
+	if sprite.animation == "run" and state == State.NORMAL and is_on_floor() and (sprite.frame == 1 or sprite.frame == 5):
+		AudioManager.play_sfx(&"step_water" if _water_zone != null else &"step_grass", 0.0, 0.08)
 	if state == State.ATTACK and not _arrow_fired:
 		if (sprite.animation == "bow_attack" and sprite.frame >= bow_release_frame) \
 				or (sprite.animation == "bow_attack_air" and sprite.frame >= bow_release_frame_air):
@@ -453,6 +466,7 @@ func _on_sword_hit(area: Area2D) -> void:
 	_hit_targets.append(target)
 	if target.has_method("take_damage"):
 		target.take_damage(attack_damage, global_position.x)
+		AudioManager.play_sfx(&"sword_hit", 0.0, 0.05)
 		elemental.on_hit_landed()
 		_hit_stop()
 	if reacts:
@@ -492,6 +506,7 @@ func take_hit(from_x: float, damage: int = 1, with_knockback: bool = true) -> vo
 		return
 	health = maxi(health - damage, 0)
 	health_changed.emit(health, max_health)
+	AudioManager.play_sfx(&"player_hurt" if health > 0 else &"player_die")
 	if health <= 0:
 		die()
 		return
@@ -551,11 +566,15 @@ func spend_coins(amount: int) -> bool:
 
 func add_coins(amount: int) -> void:
 	coins += amount
+	if amount > 0:
+		AudioManager.play_sfx(&"coin_pickup", 0.0, 0.04)
 	coins_changed.emit(coins)
 
 
 func add_essence(element: int, amount: int = 1) -> void:
 	essence_counts[clampi(element, 0, 3)] += amount
+	if amount > 0:
+		AudioManager.play_sfx(&"essence_pickup", 0.0, 0.04)
 	essences_changed.emit(essences_total())
 
 
@@ -596,6 +615,7 @@ func heal(half_hearts: int) -> void:
 		return
 	health = mini(health + half_hearts, max_health)
 	health_changed.emit(health, max_health)
+	AudioManager.play_sfx(&"heal")
 
 
 ## Rebote al pisar un enemigo (o un resorte): como una plataforma que te lanza.

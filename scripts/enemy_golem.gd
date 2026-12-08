@@ -79,6 +79,8 @@ func _ready() -> void:
 		queue_free()
 		return
 	_t = 1.6  # presentación: quieto e invulnerable un instante
+	if _sprite != null:
+		_sprite.play("idle")  # respira mientras espera / dialoga (sin esto el idle quedaba congelado)
 
 
 func _build_body() -> void:

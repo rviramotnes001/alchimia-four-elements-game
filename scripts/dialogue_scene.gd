@@ -13,7 +13,7 @@ const FONT_SIZE := 16
 const TEXT_COLOR := Color("fff4dc")
 const NAME_COLOR := Color("ffd27a")
 const OUTLINE := Color(0.06, 0.04, 0.03, 0.95)
-const PORTRAIT_H := 170.0  # alto del busto; sobresale un poco de la barra
+const PORTRAIT_H := 148.0  # alto del busto; sobresale un poco de la barra
 
 var _lines: Array = []
 var _top: ColorRect

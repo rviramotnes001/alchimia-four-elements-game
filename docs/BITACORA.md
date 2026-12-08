@@ -694,3 +694,4 @@ Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 t
 - Diálogo del Gólem: barras más delgadas (32 arriba / 92 abajo) para no tapar a los personajes; se dispara a 270 px para que el Gólem ya esté en pantalla.
 - Diálogos: ya no pausan el juego; Erek (`Player.input_locked`) y el Gólem se quedan quietos en idle. Retratos sin marco.
 - Retratos de diálogo: bustos grandes sin fondo (`art/Portraits/erek_bust.png`, `golem_bust.png`, recortados de los originales) apoyados en el borde inferior; barra inferior de 130 px.
+- Gólem: el idle ahora se anima durante el diálogo (antes quedaba congelado en el cuadro 0). Retratos un poco más chicos (148 px).

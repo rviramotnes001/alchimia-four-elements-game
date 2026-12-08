@@ -127,7 +127,7 @@ func _think(delta: float) -> void:
 		G.INTRO:
 			velocity.x = 0.0
 			if _dlg == 0:
-				if absf(dx_to_player()) > 420.0:
+				if absf(dx_to_player()) > 270.0:
 					return  # espera a que Erek llegue
 				_dlg = 1
 				_play_intro_dialogue()

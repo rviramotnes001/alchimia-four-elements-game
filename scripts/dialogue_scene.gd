@@ -5,15 +5,15 @@ extends CanvasLayer
 signal finished
 
 const ADVANCE_ACTIONS: Array[String] = ["jump", "attack", "interact", "ui_accept"]
-const BAR_TOP := 64.0
-const BAR_BOTTOM := 104.0
+const BAR_TOP := 32.0
+const BAR_BOTTOM := 92.0
 const BAR_TIME := 0.7
 const CHARS_PER_SECOND := 28.0
 const FONT_SIZE := 16
 const TEXT_COLOR := Color("fff4dc")
 const NAME_COLOR := Color("ffd27a")
 const OUTLINE := Color(0.06, 0.04, 0.03, 0.95)
-const PORTRAIT_SIZE := 80.0
+const PORTRAIT_SIZE := 72.0
 const FRAME_TEX := preload("res://art/UI/Dialog Box.png")
 
 var _lines: Array = []

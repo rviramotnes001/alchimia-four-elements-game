@@ -309,6 +309,11 @@ func _pick_anim() -> String:
 	return "idle"
 
 
+## El cuerpo del Gólem no hace daño por tocarlo: solo sus ataques (golpe, onda, rocas, embestida).
+func _check_contact() -> void:
+	pass
+
+
 func _on_hurt() -> void:
 	pass
 

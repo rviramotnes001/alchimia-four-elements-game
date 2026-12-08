@@ -688,3 +688,4 @@ Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 t
 - Fases por % de vida (66% y 33%) con repertorio propio: F1 onda + golpe; F2 onda/rocas/embestida; F3 onda doble/lluvia de rocas/embestida veloz. No repite el mismo ataque dos veces seguidas. La embestida deja al Gólem expuesto 1.3 s al final.
 - Control de PS: ✕ acepta y ○ cancela en menús (`InputManager._add_menu_pad_defaults`).
 - Gólem: el diálogo ahora se dispara cuando Erek se acerca (<420 px), se repite en cada intento (ui_cancel/○ lo salta) y luego empieza la pelea. Salen ratas por los lados (máx. 1 en fase 1, 2 en fases 2-3) que siempre sueltan flechas o corazón (`Enemy.boss_loot`).
+- Gólem: tocarlo ya no hace daño; solo sus ataques.

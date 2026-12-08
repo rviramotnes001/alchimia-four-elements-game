@@ -152,7 +152,7 @@ func play_sfx(id: StringName, volume_db: float = 0.0, pitch_jitter: float = 0.0)
 # ------------------------------------------------------------------ Música
 
 ## Música de res://audio/music/<id>, en bucle, con fundido cruzado. Si ya suena, no hace nada.
-func play_music(id: StringName, fade: float = 1.5, volume_db: float = 0.0) -> void:
+func play_music(id: StringName, fade: float = 1.5, volume_db: float = 0.0, loop: bool = true) -> void:
 	if id == _music_id and _music_cur.playing:
 		return
 	var stream := _find_stream(MUSIC_DIR, id)
@@ -160,7 +160,7 @@ func play_music(id: StringName, fade: float = 1.5, volume_db: float = 0.0) -> vo
 		return
 	stream = stream.duplicate()
 	if "loop" in stream:
-		stream.loop = true
+		stream.loop = loop
 	var incoming := _music_b if _music_cur == _music_a else _music_a
 	var outgoing := _music_cur
 	incoming.stream = stream

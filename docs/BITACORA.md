@@ -669,3 +669,11 @@ Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 t
 ## Ideas para después
 - **El Rey se despide de Erek afuera del castillo**: escena nueva (cutscene o diálogo) antes de empezar la aventura, con el Rey despidiendo a Erek en la entrada del castillo. Sin fecha; anotado para cuando se retome la historia de la intro.
 - **Portraits e interacciones con el Gólem**: retrato del Gólem (como los de los personajes) para diálogos antes y después de la pelea. Por definir: cuántas expresiones, dónde aparecen y cómo se muestran.
+
+
+## Diálogo cinemático del Gólem (7 dic)
+- Nuevo sistema de diálogos con retratos: `scripts/dialogues.gd` (registro de retratos y líneas), `scripts/dialogue_scene.gd` (barras negras arriba/abajo que se deslizan, retrato enmarcado, nombre y texto tecleado con sonido `typing`) y `World.play_dialogue(id)` (pausa el juego hasta que acaba; se reproduce una sola vez, flag `dialogue_<id>`).
+- Retratos recortados en `art/Portraits/` (`erek_face.png`, `golem_face.png`, este último volteado para mirar a Erek).
+- `enemy_golem.gd`: en INTRO espera a que termine el diálogo `golem_intro` y luego ruge y empieza la pelea.
+- Textos en `translations/texts.csv` (`DLG_NAME_*`, `DLG_GOLEM_01..06`).
+- Pendiente: más diálogos (Claytor, el Rey) reutilizando el mismo sistema.

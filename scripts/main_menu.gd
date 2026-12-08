@@ -326,6 +326,7 @@ func _start_new_game() -> void:
 	World.new_game_flags = {"cutscene_" + String(INTRO_ID): true}
 	var hide := create_tween()
 	hide.tween_property(_ui, "modulate:a", 0.0, 0.3)
+	AudioManager.play_music(&"introduccion", 1.5, MUSIC_DB)
 	var cs := CutscenePlayer.play(self, INTRO_ID, {"from_menu": true, "start_zoom": zoom})
 	await cs.finished
 	_fade.modulate.a = 1.0

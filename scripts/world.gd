@@ -196,12 +196,24 @@ func _enter_room(room_id: StringName, spawn_name: StringName) -> void:
 ## Música por sala: arena del Gólem = jefe; salas secretas (s1, s4...) no cambian la pista; el resto = bosque.
 func _play_room_music(room_id: StringName) -> void:
 	var id := str(room_id)
-	if id == "golem":
+	if id == "golem" and not bool(get_flag("golem_defeated", false)):
 		AudioManager.play_music(&"jefe_golem", 1.0, -6.0)
-	elif id.length() == 2 and id.begins_with("s"):
-		return
+	elif id == "s1":
+		AudioManager.play_music(&"secreto_1", 1.0, -6.0)
+	elif id == "s4":
+		AudioManager.play_music(&"secreto_2", 1.0, -6.0)
+	elif id.length() == 2 and id.begins_with("d"):
+		AudioManager.play_music(&"bosque_oscuro", 1.5, -6.0)  # zona D: raíces
 	else:
 		AudioManager.play_music(&"bosque", 1.5, -6.0)
+
+
+## Al vencer al jefe: fanfarria corta y luego vuelve la música del bosque.
+func play_victory_music() -> void:
+	AudioManager.play_music(&"victoria", 0.4, -4.0, false)
+	await get_tree().create_timer(15.5).timeout
+	if current_room != null and str(current_room.room_id) == "golem":
+		AudioManager.play_music(&"bosque", 2.0, -6.0)
 
 
 func _track_enemies(room_id: StringName) -> void:
@@ -271,6 +283,7 @@ func _move_to_checkpoint() -> void:
 
 
 func _on_player_died() -> void:
+	AudioManager.play_music(&"game_over", 0.4, -4.0, false)
 	# Penalización: pierde parte de las monedas; quedan en una bolsa donde murió.
 	var lost_amount := int(player.coins * LOSS_FRACTION)
 	if lost_amount > 0:

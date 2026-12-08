@@ -24,6 +24,7 @@ var _special_cd := 3.0
 var _wave_done := false
 var _wave_mode := false
 var _hurt_t := 0.0
+var _dlg := 0  # 0 sin empezar, 1 en curso, 2 terminado
 
 
 func _setup() -> void:
@@ -72,6 +73,14 @@ func _build_body() -> void:
 	build_melee(attack_range, 40.0)
 
 
+func _play_intro_dialogue() -> void:
+	var w := get_tree().get_first_node_in_group("world")
+	if w != null and w.has_method("play_dialogue"):
+		await w.play_dialogue(&"golem_intro")
+	_dlg = 2
+	_t = 1.0  # un instante de rugido antes de pelear
+
+
 func take_damage(amount: int, from_x: float) -> void:
 	if g == G.INTRO or dead:
 		return
@@ -99,6 +108,11 @@ func _think(delta: float) -> void:
 	match g:
 		G.INTRO:
 			velocity.x = 0.0
+			if _dlg == 0:
+				_dlg = 1
+				_play_intro_dialogue()
+			if _dlg == 1:
+				return
 			_t -= delta
 			if _t <= 0.0:
 				g = G.WALK
@@ -205,6 +219,8 @@ func _grant_water() -> void:
 	if w == null:
 		return
 	w.set_flag("golem_defeated", true)
+	if w.has_method("play_victory_music"):
+		w.play_victory_music()
 	w.set_flag("chapter1_done", true)
 	var p := get_tree().get_first_node_in_group("player")
 	if p != null and p.get("elemental") != null:

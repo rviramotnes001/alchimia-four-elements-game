@@ -56,3 +56,11 @@ ROOM_GOLEM,Golem Arena,Arena del Gólem
 HINT_C5,"Each lever opens the way ahead and shuts the one behind.","Cada palanca abre el camino de adelante y cierra el de atrás."
 HINT_D4,"The panel remembers the order. Strike the runes as it shows.","El panel recuerda el orden. Golpea las runas como él indica."
 HINT_E2,"Three stones, three elements. Feed them and the great gate yields.","Tres piedras, tres elementos. Aliméntalas y la gran puerta cederá."
+DLG_NAME_EREK,Erek,Erek
+DLG_NAME_GOLEM,Water Golem,Gólem del Agua
+DLG_GOLEM_01,Someone crosses the dam... again. Men come to steal what the water keeps.,Alguien cruza la presa... otra vez. Los hombres vienen a robar lo que el agua guarda.
+DLG_GOLEM_02,"I'm not here to steal. Claytor took the magic from our kingdom, and I need the shrine's power to get it back.",No vengo a robar. Claytor se llevó la magia de nuestro reino y necesito el poder del santuario para recuperarla.
+DLG_GOLEM_03,Claytor... that name echoes again. But the water is not given to those who only ask.,Claytor... ese nombre vuelve a oírse. Pero el agua no se entrega a quien solo pide.
+DLG_GOLEM_04,Then tell me what I must do.,Entonces dime qué debo hacer.
+DLG_GOLEM_05,"Prove your heart can hold the current. Fight, young one.","Demuestra que tu corazón puede contener la corriente. Pelea, joven."
+DLG_GOLEM_06,If that's what it takes... I'm ready.,Si es lo que hace falta... estoy listo.

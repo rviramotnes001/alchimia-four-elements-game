@@ -683,3 +683,7 @@ Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 t
 - Música cableada: menú, intro, bosque, zona oscura (d1-d5), salas secretas, jefe, victoria, game over.
 - Pendiente: `combate` (elegir sala: E4 o D3), `final_capitulo` (falta escena de fin de capítulo), `enemy_shoot`, sonidos de golem_hurt/golem_die, ambientes, `audio/CREDITOS.txt`.
 - Ideas: despedida del Rey a Erek afuera del castillo; más diálogos con retratos (Claytor, Rey).
+
+## Gólem: 3 fases y control (7 dic, noche)
+- Fases por % de vida (66% y 33%) con repertorio propio: F1 onda + golpe; F2 onda/rocas/embestida; F3 onda doble/lluvia de rocas/embestida veloz. No repite el mismo ataque dos veces seguidas. La embestida deja al Gólem expuesto 1.3 s al final.
+- Control de PS: ✕ acepta y ○ cancela en menús (`InputManager._add_menu_pad_defaults`).

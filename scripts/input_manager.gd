@@ -25,6 +25,7 @@ var _defaults := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_add_dpad_defaults()
+	_add_menu_pad_defaults()
 	for a in KEY_ACTIONS:
 		_defaults[a] = _copy_events(a)
 	_load()
@@ -57,6 +58,17 @@ func _add_dpad_defaults() -> void:
 	for pair in [[&"move_left", JOY_BUTTON_DPAD_LEFT], [&"move_right", JOY_BUTTON_DPAD_RIGHT], [&"move_down", JOY_BUTTON_DPAD_DOWN]]:
 		var action: StringName = pair[0]
 		if not InputMap.has_action(action) or primary_button(action) == pair[1] or _has_button(action, pair[1]):
+			continue
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = pair[1]
+		InputMap.action_add_event(action, ev)
+
+
+## Los menús (ui_accept / ui_cancel) no traían botones de mando: ✕ acepta y ○ cancela.
+func _add_menu_pad_defaults() -> void:
+	for pair in [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]:
+		var action: StringName = pair[0]
+		if not InputMap.has_action(action) or _has_button(action, pair[1]):
 			continue
 		var ev := InputEventJoypadButton.new()
 		ev.button_index = pair[1]

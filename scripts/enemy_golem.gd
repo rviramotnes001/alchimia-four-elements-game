@@ -2,15 +2,21 @@
 class_name EnemyGolem
 extends Enemy
 ## Gólem de Agua (jefe del Capítulo 1). Arte: art/Enemies/Forest/Water Boss (ice-golem).
-## Fase 1 (>20 vida): camina hacia ti, golpe cuerpo a cuerpo y onda de choque al suelo (se salta).
-## Fase 2 (<=20): además hace caer rocas marcadas por una sombra roja.
-## Fase 3 (<=10): más rápido y más rocas. Al caer entrega el Agua y marca "golem_defeated".
+## Tres fases según el % de vida (cada una con su repertorio, sin repetir el mismo ataque dos veces seguidas):
+## Fase 1 (>66%): camina hacia ti, golpe cuerpo a cuerpo y onda de choque al suelo (se salta).
+## Fase 2 (<=66%): rocas que caen marcadas por una sombra roja y EMBESTIDA (carga en línea recta; queda expuesto al final).
+## Fase 3 (<=33%): más rápido; onda de choque DOBLE, lluvia de rocas más densa y embestidas veloces.
+## Al caer entrega el Agua y marca "golem_defeated".
 
 const DIR := "res://art/Enemies/Forest/Water Boss/packed"
 const SCALE_UP := 1.6
 const ANCHOR := Vector2(52, 80)  # pies del dibujo (lienzo de 96x80); el dibujo mira a la IZQUIERDA
 
-enum G { INTRO, WALK, WIND, ROCKS, RECOVER, ROAR }
+enum G { INTRO, WALK, WIND, ROCKS, CHARGE, RECOVER, ROAR }
+
+const PHASE2_AT := 0.66
+const PHASE3_AT := 0.33
+const CHARGE_SPEED := 150.0
 
 @export var chase_speed: float = 38.0
 @export var attack_range: float = 64.0
@@ -24,6 +30,9 @@ var _special_cd := 3.0
 var _wave_done := false
 var _wave_mode := false
 var _hurt_t := 0.0
+var _last_special := &""
+var _combo := 0  # ondas extra pendientes (fase 3)
+var _charge_t := 0.0
 var _dlg := 0  # 0 sin empezar, 1 en curso, 2 terminado
 
 
@@ -87,7 +96,7 @@ func take_damage(amount: int, from_x: float) -> void:
 	super.take_damage(amount, from_x)
 	_stun = 0.0  # un jefe no se queda aturdido
 	_hurt_t = 0.22
-	var np := 1 + int(health <= 20) + int(health <= 10)
+	var np := 1 + int(health <= max_health * PHASE2_AT) + int(health <= max_health * PHASE3_AT)
 	if np != phase:
 		phase = np
 		_special_cd = 1.5
@@ -119,10 +128,7 @@ func _think(delta: float) -> void:
 		G.WALK:
 			facing = 1 if dx_to_player() >= 0.0 else -1
 			if _special_cd <= 0.0:
-				if phase >= 2 and randf() < 0.55:
-					_start_rocks()
-				else:
-					_start_wind(true)
+				_start_special()
 			elif _atk_cd <= 0.0 and absf(dx_to_player()) < attack_range and absf(dy_to_player()) < 40.0:
 				_start_wind(false)
 			elif absf(dx_to_player()) > 24.0 and is_on_floor():
@@ -143,7 +149,11 @@ func _think(delta: float) -> void:
 				melee_tick(f >= 3 and f <= 5, attack_damage)
 			if not _sprite.is_playing():
 				melee_off()
-				_to_recover(0.9 - 0.15 * phase)
+				if _wave_mode and _combo > 0:
+					_combo -= 1
+					_start_wind(true)  # segunda onda seguida (fase 3)
+				else:
+					_to_recover(0.9 - 0.15 * phase)
 		G.ROCKS:
 			velocity.x = 0.0
 			if _sprite.frame >= 6 and not _wave_done:
@@ -154,6 +164,21 @@ func _think(delta: float) -> void:
 					GolemRock.spawn(get_parent(), Vector2(x, global_position.y), 1, 1.1)
 			if not _sprite.is_playing():
 				_to_recover(0.9)
+		G.CHARGE:
+			_charge_t -= delta
+			if _charge_t > 0.0:
+				# aviso (primer tramo): rugido quieto; luego corre en línea recta
+				if _charge_t > _charge_len() - 0.55:
+					velocity.x = 0.0
+				else:
+					velocity.x = facing * CHARGE_SPEED * (1.0 + 0.25 * (phase - 2))
+					melee_tick(true, attack_damage)
+				if is_on_wall() and _charge_t < _charge_len() - 0.55:
+					_charge_t = 0.0
+			if _charge_t <= 0.0:
+				melee_off()
+				velocity.x = 0.0
+				_to_recover(1.3)  # queda expuesto: ventana para castigarlo
 		G.RECOVER:
 			velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
 			_t -= delta
@@ -163,6 +188,57 @@ func _think(delta: float) -> void:
 			velocity.x = 0.0
 			if not _sprite.is_playing():
 				_to_recover(0.4)
+
+
+## Elige el siguiente ataque especial según la fase, evitando repetir el anterior.
+func _start_special() -> void:
+	var pool: Array = []
+	match phase:
+		1:
+			pool = [[&"wave", 1]]
+		2:
+			pool = [[&"wave", 3], [&"rocks", 4], [&"charge", 3]]
+		_:
+			pool = [[&"wave2", 3], [&"rocks", 3], [&"charge", 4]]
+	var pick: StringName = _roll(pool)
+	if pick == _last_special and pool.size() > 1:
+		pick = _roll(pool)
+	_last_special = pick
+	match pick:
+		&"rocks":
+			_start_rocks()
+		&"charge":
+			_start_charge()
+		&"wave2":
+			_combo = 1
+			_start_wind(true)
+		_:
+			_combo = 0
+			_start_wind(true)
+
+
+func _roll(pool: Array) -> StringName:
+	var total := 0
+	for e in pool:
+		total += int(e[1])
+	var r := randi() % maxi(total, 1)
+	for e in pool:
+		r -= int(e[1])
+		if r < 0:
+			return e[0]
+	return pool[0][0]
+
+
+func _charge_len() -> float:
+	return 0.55 + 0.9
+
+
+func _start_charge() -> void:
+	g = G.CHARGE
+	facing = 1 if dx_to_player() >= 0.0 else -1
+	_charge_t = _charge_len()
+	_special_cd = 4.5 - 0.5 * phase
+	AudioManager.play_sfx(&"golem_roar", -6.0)
 
 
 func _start_wind(wave: bool) -> void:
@@ -201,6 +277,8 @@ func _pick_anim() -> String:
 			return "attack" if _wave_mode else "attack2"
 		G.ROCKS:
 			return "attack2"
+		G.CHARGE:
+			return "roar" if _charge_t > _charge_len() - 0.55 else "run"
 	return "idle"
 
 

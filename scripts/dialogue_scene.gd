@@ -13,13 +13,12 @@ const FONT_SIZE := 16
 const TEXT_COLOR := Color("fff4dc")
 const NAME_COLOR := Color("ffd27a")
 const OUTLINE := Color(0.06, 0.04, 0.03, 0.95)
-const PORTRAIT_SIZE := 72.0
-const FRAME_TEX := preload("res://art/UI/Dialog Box.png")
+const PORTRAIT_SIZE := 76.0
 
 var _lines: Array = []
 var _top: ColorRect
 var _bottom: ColorRect
-var _frame: NinePatchRect
+var _frame: Control
 var _portrait: TextureRect
 var _name: Label
 var _text: Label
@@ -42,15 +41,12 @@ func _ready() -> void:
 	layer = 60
 	_top = _bar(-BAR_TOP, BAR_TOP)
 	_bottom = _bar(360.0, BAR_BOTTOM)
-	_frame = NinePatchRect.new()
-	_frame.texture = FRAME_TEX
-	for s in ["left", "right", "top", "bottom"]:
-		_frame.set("patch_margin_" + s, 10)
-	_frame.size = Vector2(PORTRAIT_SIZE + 8, PORTRAIT_SIZE + 8)
+	_frame = Control.new()  # contenedor sin marco: solo el retrato
+	_frame.size = Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE)
 	_frame.modulate.a = 0.0
 	_bottom.add_child(_frame)
 	_portrait = TextureRect.new()
-	_portrait.position = Vector2(4, 4)
+	_portrait.position = Vector2.ZERO
 	_portrait.size = Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE)
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED

@@ -345,7 +345,9 @@ func _pick_anim() -> String:
 	if _hurt_t > 0.0 and g in [G.WALK, G.RECOVER]:
 		return "hurt"
 	match g:
-		G.INTRO, G.ROAR:
+		G.INTRO:
+			return "idle" if _dlg != 2 else "roar"  # quieto durante el diálogo; ruge al empezar
+		G.ROAR:
 			return "roar"
 		G.WALK:
 			return "run" if absf(velocity.x) > 1.0 else "idle"

@@ -364,7 +364,7 @@ func play_cutscene(id: StringName, once: bool = true, save_after: bool = false) 
 	_in_cutscene = false
 
 
-## Diálogo cinemático con retratos (barras arriba/abajo). Pausa el juego hasta que termine.
+## Diálogo cinemático con retratos (barras arriba/abajo). El jugador y el jefe se quedan quietos hasta que termine.
 func play_dialogue(id: StringName, once: bool = true) -> void:
 	var flag := "dialogue_" + String(id)
 	if once and get_flag(flag, false):
@@ -375,10 +375,10 @@ func play_dialogue(id: StringName, once: bool = true) -> void:
 		push_warning("World: el diálogo '%s' no está registrado en Dialogues.LIST." % id)
 		return
 	_in_cutscene = true
-	get_tree().paused = true
+	player.input_locked = true  # el mundo sigue en marcha; solo se quedan quietos
 	var d := DialogueScene.play(self, id)
 	await d.finished
-	get_tree().paused = false
+	player.input_locked = false
 	set_flag(flag, true)
 	_in_cutscene = false
 

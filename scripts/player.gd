@@ -133,6 +133,10 @@ func _ready() -> void:
 	weapon_changed.emit(weapon)
 
 
+## Sin control (diálogos): no se mueve ni actúa, pero el mundo sigue vivo.
+var input_locked := false
+
+
 func _physics_process(delta: float) -> void:
 	# Pendientes de 45° suaves: límite por encima de 45° y pegado al suelo al bajar.
 	floor_max_angle = deg_to_rad(50.0)
@@ -145,7 +149,11 @@ func _physics_process(delta: float) -> void:
 
 	match state:
 		State.NORMAL, State.ATTACK:
-			_move(delta)
+			if input_locked:
+				_apply_gravity(delta)  # diálogo: sin control, se queda quieto en idle
+				velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta)
+			else:
+				_move(delta)
 		State.HURT:
 			_hurt_timer -= delta
 			_apply_gravity(delta)

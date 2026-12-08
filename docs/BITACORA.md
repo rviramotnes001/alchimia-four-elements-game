@@ -692,3 +692,4 @@ Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 t
 - Fix: `World.play_dialogue` se había perdido de `world.gd` (por eso el diálogo no salía); restaurado.
 - Gólem: nuevo ataque SALTO (pasa sobre el jugador y cae del otro lado con dos ondas pequeñas); la embestida y la caída solo dañan con el collider del cuerpo; zona de golpe más pegada al cuerpo; las rocas solo dañan cuando llegan a la altura del jugador (antes dañaban desde que aparecía la sombra).
 - Diálogo del Gólem: barras más delgadas (32 arriba / 92 abajo) para no tapar a los personajes; se dispara a 270 px para que el Gólem ya esté en pantalla.
+- Diálogos: ya no pausan el juego; Erek (`Player.input_locked`) y el Gólem se quedan quietos en idle. Retratos sin marco.

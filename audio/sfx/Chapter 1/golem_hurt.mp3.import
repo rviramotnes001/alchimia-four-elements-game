@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dji3wdpyphpix"
+path="res://.godot/imported/golem_hurt.mp3-27dccc4b2199b63ea77c6012cfc4875d.mp3str"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/golem_hurt.mp3"
+dest_files=["res://.godot/imported/golem_hurt.mp3-27dccc4b2199b63ea77c6012cfc4875d.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

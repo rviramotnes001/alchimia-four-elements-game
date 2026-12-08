@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dbkpyfqj4irf0"
+path="res://.godot/imported/arrow_shoot.mp3-a9921268fd73641738cedbd9319bbb5d.mp3str"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/arrow_shoot.mp3"
+dest_files=["res://.godot/imported/arrow_shoot.mp3-a9921268fd73641738cedbd9319bbb5d.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

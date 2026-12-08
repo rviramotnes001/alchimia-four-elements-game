@@ -395,11 +395,9 @@ texture = ExtResource("4_e25af")
 8:16/0 = 0
 9:16/0 = 0
 10:16/0 = 0
-10:16/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 0, -8, 0)
-10:16/0/physics_layer_0/polygon_0/one_way = true
+10:16/0/physics_layer_0/polygon_0/points = PackedVector2Array(-3.956892, -8, 8, -8, 8, 8, -3.2644367, 8, -6.5288715, 0.9892216, -5.0450373, -6.9245615)
 11:16/0 = 0
-11:16/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 0, -8, 0)
-11:16/0/physics_layer_0/polygon_0/one_way = true
+11:16/0/physics_layer_0/polygon_0/points = PackedVector2Array(6.726717, -8, 7.122406, 1.8795223, 3.6601257, 8, -8, 8, -8, -8)
 0:17/0 = 0
 1:17/0 = 0
 2:17/0 = 0
@@ -411,7 +409,9 @@ texture = ExtResource("4_e25af")
 8:17/0 = 0
 9:17/0 = 0
 10:17/0 = 0
+10:17/0/physics_layer_0/polygon_0/points = PackedVector2Array(-3.956892, -8, 8, -8, 8, 0.09892082, 2.9676685, 0.6924553)
 11:17/0 = 0
+11:17/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 
 [resource]
 physics_layer_0/collision_layer = 1

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bey2flh72kvm1"
+path="res://.godot/imported/door_close.ogg-3099b8a0dd9f952d5f917f709ec710de.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/door_close.ogg"
+dest_files=["res://.godot/imported/door_close.ogg-3099b8a0dd9f952d5f917f709ec710de.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

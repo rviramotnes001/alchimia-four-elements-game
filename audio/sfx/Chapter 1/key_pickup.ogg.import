@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cejkslv801ycv"
+path="res://.godot/imported/key_pickup.ogg-2430f4d65a0165a22a40660bf3e3b982.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/key_pickup.ogg"
+dest_files=["res://.godot/imported/key_pickup.ogg-2430f4d65a0165a22a40660bf3e3b982.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

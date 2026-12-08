@@ -100,7 +100,7 @@ func flash_wrong() -> void:
 
 
 func on_plain_hit(_source: Node) -> void:
-	AudioManager.play_sfx(&"rune_hit")
+	AudioManager.play_sfx(&"rune_hit", -2.0)
 	var l := get_node_or_null(lock)
 	if l and l.has_method("rune_hit"):
 		l.rune_hit(self)

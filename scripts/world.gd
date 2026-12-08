@@ -188,10 +188,22 @@ func _enter_room(room_id: StringName, spawn_name: StringName) -> void:
 			push_warning("Sala %s: %s" % [room_id, problem])
 	_track_enemies(room_id)
 	_spawn_lost_bag()
+	_play_room_music(room_id)
 	room_changed.emit(current_room)
 
 
 ## Quita los enemigos ya vencidos de esta sala y anota los que mueran de ahora en adelante.
+## Música por sala: arena del Gólem = jefe; salas secretas (s1, s4...) no cambian la pista; el resto = bosque.
+func _play_room_music(room_id: StringName) -> void:
+	var id := str(room_id)
+	if id == "golem":
+		AudioManager.play_music(&"jefe_golem", 1.0, -6.0)
+	elif id.length() == 2 and id.begins_with("s"):
+		return
+	else:
+		AudioManager.play_music(&"bosque", 1.5, -6.0)
+
+
 func _track_enemies(room_id: StringName) -> void:
 	var enemies := current_room.get_node_or_null("Enemies")
 	if enemies == null:

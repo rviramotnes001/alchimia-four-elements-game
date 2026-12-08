@@ -158,6 +158,7 @@ func _grant_reward() -> void:
 		return
 	w.set_flag(flag, 1)
 	var k := KeyDB.flag(reward_key)
+	AudioManager.play_sfx(&"key_pickup", 0.0)
 	w.set_flag(k, int(w.get_flag(k, 0)) + 1)
 	if w.has_method("show_toast"):
 		w.show_toast("%s — abre algo que ya viste" % KeyDB.key_name(reward_key))

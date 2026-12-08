@@ -16,7 +16,7 @@ signal _typing_done
 const ADVANCE_ACTIONS: Array[String] = ["jump", "attack", "interact", "ui_accept"]
 const SKIP_ACTION := "ui_cancel"
 const SKIP_HOLD_TIME := 0.8
-const CHARS_PER_SECOND := 45.0
+const CHARS_PER_SECOND := 24.0
 const MOTION_ZOOM := 1.06
 const DEFAULT_MOTION_TIME := 10.0
 ## Zoom/paneo dentro del shader (no se mueve ni escala el nodo): el motor redondea la posición de los
@@ -47,6 +47,7 @@ var _shots: Array = []
 var _skipped := false
 var _skip_hold := 0.0
 var _typing := false
+var _typed_chars := 0
 var _accept_input := false
 var _shot_id := 0
 var _box_on_top := false
@@ -95,6 +96,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_type_sound()
 	if Input.is_action_pressed(SKIP_ACTION):
 		_skip_hold += delta
 		if _skip_hold >= SKIP_HOLD_TIME:
@@ -221,6 +223,7 @@ func _show_text(shot: Dictionary, key: String) -> void:
 	_speaker.text = tr(speaker_key) if speaker_key != "" else ""
 	_label.text = tr(key)
 	_label.visible_ratio = 0.0
+	_typed_chars = 0
 	_arrow.visible = false
 	_layout()
 	await _show_box(0.2)
@@ -234,6 +237,20 @@ func _show_text(shot: Dictionary, key: String) -> void:
 	_text_tween.finished.connect(_finish_typing)
 	await _typing_done
 	_arrow.visible = true
+
+
+## Sonido de "tecleo": un tic cada 2 letras que aparecen (no en los espacios).
+func _type_sound() -> void:
+	if not _typing or _label == null:
+		return
+	var total := _label.text.length()
+	var shown := int(_label.visible_ratio * total)
+	if shown - _typed_chars < 2:
+		return
+	var ch := _label.text.substr(maxi(shown - 1, 0), 1)
+	_typed_chars = shown
+	if ch != " " and ch != "\n":
+		AudioManager.play_sfx(&"typing", -6.0, 0.1)
 
 
 func _finish_typing() -> void:

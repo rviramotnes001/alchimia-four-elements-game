@@ -50,10 +50,6 @@ region = Rect2(0, 550, 96, 122)
 atlas = ExtResource("33_835cs")
 region = Rect2(4, 322, 92, 126)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_07kgm"]
-atlas = ExtResource("33_835cs")
-region = Rect2(0, 550, 96, 122)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_vkrth"]
 atlas = ExtResource("33_835cs")
 region = Rect2(4, 322, 92, 126)
@@ -407,13 +403,6 @@ texture = SubResource("AtlasTexture_vdbhi")
 centered = false
 offset = Vector2(-46, -126)
 
-[node name="pine_l_5" type="Sprite2D" parent="Props_b" unique_id=962388865]
-modulate = Color(0.58, 0.68, 0.68, 1)
-position = Vector2(1576, 576)
-texture = SubResource("AtlasTexture_07kgm")
-centered = false
-offset = Vector2(-48, -122)
-
 [node name="round_l_7" type="Sprite2D" parent="Props_b" unique_id=419089665]
 modulate = Color(0.58, 0.68, 0.68, 1)
 position = Vector2(1928, 640)
@@ -434,7 +423,7 @@ offset = Vector2(-48, -122)
 position = Vector2(1688, 576)
 texture = SubResource("AtlasTexture_drdt8")
 centered = false
-offset = Vector2(-46, -126)
+offset = Vector2(-139.31, -126)
 
 [node name="Props_f" type="Node2D" parent="." unique_id=648228038]
 z_index = 3

@@ -7,7 +7,7 @@ extends Node
 ##             AudioManager.stop_music(1.0). Si ya suena esa pista no la reinicia.
 
 const SETTINGS_PATH := "user://settings.cfg"
-const SFX_DIR := "res://audio/sfx/"
+const SFX_DIRS: Array[String] = ["res://audio/sfx/Chapter 1/", "res://audio/sfx/"]
 const MUSIC_DIR := "res://audio/music/"
 const EXTENSIONS: Array[String] = ["ogg", "wav", "mp3"]
 const KINDS: Array[StringName] = [&"master", &"music", &"sfx"]
@@ -116,6 +116,22 @@ func _save_settings() -> void:
 # ------------------------------------------------------------------ Efectos
 
 ## Reproduce un efecto de res://audio/sfx/<id>. `pitch_jitter` varía un poco el tono (0.05 = ±5%) para que no suene repetido.
+var _last_select_ms := -10000
+
+
+## Sonido de mover el cursor por un menú. No suena justo después de elegir una opción (ahí el menú cambia y el
+## foco salta solo al primer botón, y eso no es "mover").
+func play_ui_move() -> void:
+	if Time.get_ticks_msec() - _last_select_ms < 350:
+		return
+	play_sfx(&"ui_move", 0.0, 0.03)
+
+
+func play_ui_select() -> void:
+	_last_select_ms = Time.get_ticks_msec()
+	play_sfx(&"ui_select", -4.0)
+
+
 func play_sfx(id: StringName, volume_db: float = 0.0, pitch_jitter: float = 0.0) -> void:
 	var stream := _pick_sfx(id)
 	if stream == null:
@@ -182,13 +198,14 @@ func current_music() -> StringName:
 func _pick_sfx(id: StringName) -> AudioStream:
 	if not _variants.has(id):
 		var list: Array = []
-		var single := _find_stream(SFX_DIR, id)
-		if single != null:
-			list.append(single)
-		for i in range(1, 9):
-			var v := _find_stream(SFX_DIR, StringName("%s_%d" % [id, i]))
-			if v != null:
-				list.append(v)
+		for d in SFX_DIRS:
+			var single := _find_stream(d, id)
+			if single != null:
+				list.append(single)
+			for i in range(1, 9):
+				var v := _find_stream(d, StringName("%s_%d" % [id, i]))
+				if v != null:
+					list.append(v)
 		_variants[id] = list
 	var options: Array = _variants[id]
 	if options.is_empty():

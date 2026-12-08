@@ -267,6 +267,9 @@ z_index = -4
 position = Vector2(427.02, 704)
 script = ExtResource("3_jdv71")
 width_tiles = 18
+depth_px = 40
+pool_art = "waterfall"
+
 
 [node name="Exits" type="Node2D" parent="." unique_id=1106631343]
 

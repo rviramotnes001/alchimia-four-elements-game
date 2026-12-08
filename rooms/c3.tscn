@@ -29,6 +29,7 @@
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_3djan"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="Script" path="res://scripts/secret_door.gd" id="sd_door"]
+[ext_resource type="Script" uid="uid://dwupskyefcb0" path="res://scripts/waterfall_anim.gd" id="wfanim_1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3djan"]
 size = Vector2(32, 1408)
@@ -198,12 +199,22 @@ z_index = -4
 position = Vector2(297.71, 544)
 script = ExtResource("3_k5div")
 width_tiles = 11
+depth_px = 40
+pool_art = "waterfall"
+
 
 [node name="Agua1" type="Node2D" parent="." unique_id=559593679]
+z_index = -2
 position = Vector2(440, 448)
-script = ExtResource("3_k5div")
-kind = "waterfall"
-length_px = 72.0
+script = ExtResource("wfanim_1")
+length_px = 49
+hue_shift = -52.0
+saturation = 0.9
+brightness = 1.15
+contrast = 0.5
+sheet_path = "res://art/Decorations/waterfall_tile_blue.png"
+top_rows = 0
+bot_rows = 8
 
 [node name="Exits" type="Node2D" parent="." unique_id=223838064]
 

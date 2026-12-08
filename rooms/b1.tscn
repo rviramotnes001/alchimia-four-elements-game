@@ -177,7 +177,7 @@ modulate = Color(0.58, 0.68, 0.68, 1)
 position = Vector2(168, 272)
 texture = SubResource("AtlasTexture_mu05e")
 centered = false
-offset = Vector2(-46, -126)
+offset = Vector2(-46, -126.2)
 
 [node name="pine_l_4" type="Sprite2D" parent="Props_b" unique_id=200088014]
 modulate = Color(0.58, 0.68, 0.68, 1)
@@ -206,7 +206,7 @@ offset = Vector2(-15, -41)
 position = Vector2(128, 272)
 texture = SubResource("AtlasTexture_o6oqt")
 centered = false
-offset = Vector2(-67.98, -129.38)
+offset = Vector2(-67.98, -125.96)
 
 [node name="HornLight_6" type="Sprite2D" parent="Props_m" unique_id=2119105689]
 position = Vector2(344, 240)
@@ -252,7 +252,7 @@ z_index = 3
 position = Vector2(184, 272)
 texture = SubResource("AtlasTexture_gsy6m")
 centered = false
-offset = Vector2(-11.5, -35.34)
+offset = Vector2(-11.5, -32.41)
 
 [node name="SmallRock_10" type="Sprite2D" parent="Props_f" unique_id=1973356675]
 position = Vector2(712, 272)
@@ -270,7 +270,7 @@ offset = Vector2(-11.5, -31)
 position = Vector2(920, 272)
 texture = SubResource("AtlasTexture_rnhdb")
 centered = false
-offset = Vector2(-16, -27)
+offset = Vector2(-16, -26.7)
 
 [node name="Background" type="ParallaxBackground" parent="." unique_id=1612384450]
 layer = -5

@@ -19,3 +19,15 @@ rooms/_bak_retile/
 rooms/_bak_decor/
 rooms/_bak_bushes/
 rooms/_bak_a3/
+
+# Audio: paquetes de origen y descartes (pesados, licencias sin revisar); solo se versiona lo que usa el juego
+audio/all/
+audio/_descartados/
+audio/_candidatos/
+
+# Temporales de herramientas
+__pycache__/
+tools/_shot*.png*
+tools/_pt.png*
+tools/_wf_preview.png*
+art/_wf*.png*

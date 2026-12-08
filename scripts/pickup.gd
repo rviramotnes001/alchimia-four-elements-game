@@ -277,6 +277,7 @@ func _try_collect(player: Node) -> bool:
 		Kind.KEY:
 			var w := get_tree().get_first_node_in_group("world")
 			var k := KeyDB.flag(key_id)
+			AudioManager.play_sfx(&"key_pickup", 0.0)
 			if w != null:
 				w.set_flag(k, int(w.get_flag(k, 0)) + 1)
 				if w.has_method("show_toast"):

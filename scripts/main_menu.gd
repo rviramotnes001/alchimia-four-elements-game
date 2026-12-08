@@ -28,10 +28,14 @@ var _state := "main"  # main | options | confirm | controls | audio
 var _busy := false
 
 
+const MUSIC_DB := -6.0
+
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_apply_saved_window_mode()
 	_build()
+	AudioManager.play_music(&"main_theme", 1.5, MUSIC_DB)
 	Localization.language_changed.connect(func(_l: String) -> void: _refresh())
 	_refresh()
 	_fade_in()
@@ -143,8 +147,8 @@ func _make_label(font_size: int, color: Color, outline: int) -> Label:
 
 func _make_button(text: String, on_press: Callable) -> Button:
 	var b := Button.new()
-	b.focus_entered.connect(func() -> void: AudioManager.play_sfx(&"ui_move"))
-	b.pressed.connect(func() -> void: AudioManager.play_sfx(&"ui_select"))
+	b.focus_entered.connect(func() -> void: AudioManager.play_ui_move())
+	b.pressed.connect(func() -> void: AudioManager.play_ui_select())
 	b.text = text
 	b.flat = true
 	b.focus_mode = Control.FOCUS_ALL

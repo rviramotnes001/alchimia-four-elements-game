@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bf22bd1vwcvv"
+path="res://.godot/imported/typing.ogg-e5d45a9da1698f753a00d71c45d84a4f.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/typing.ogg"
+dest_files=["res://.godot/imported/typing.ogg-e5d45a9da1698f753a00d71c45d84a4f.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

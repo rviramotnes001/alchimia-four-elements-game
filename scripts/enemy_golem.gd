@@ -85,6 +85,7 @@ func take_damage(amount: int, from_x: float) -> void:
 		melee_off()
 		g = G.ROAR
 		_sprite.play("roar")
+		AudioManager.play_sfx(&"golem_roar", -3.0)
 		var w := get_tree().get_first_node_in_group("world")
 		if w != null and w.has_method("show_toast"):
 			w.show_toast("El Gólem se enfurece" if phase == 3 else "El Gólem hace temblar la cueva")
@@ -120,6 +121,7 @@ func _think(delta: float) -> void:
 			if _wave_mode:
 				if f >= 3 and not _wave_done:
 					_wave_done = true
+					AudioManager.play_sfx(&"golem_shockwave", -4.0)
 					var gp := Vector2(global_position.x, global_position.y)
 					Shockwave.spawn(get_parent(), gp + Vector2(-34, 0), -1, 1, 105.0 + 20.0 * phase)
 					Shockwave.spawn(get_parent(), gp + Vector2(34, 0), 1, 1, 105.0 + 20.0 * phase)

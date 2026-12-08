@@ -71,7 +71,7 @@ func _state_key() -> String:
 func set_open(value: bool, persist: bool = true) -> void:
 	_stop_warn()
 	if persist and value != is_open:
-		AudioManager.play_sfx(&"gate_open" if value else &"door_close")
+		AudioManager.play_sfx(&"gate_open" if value else &"door_close", -6.0)
 	is_open = value
 	if persist:
 		var world := get_tree().get_first_node_in_group("world")

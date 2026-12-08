@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://71jcxkv3o8wn"
+path="res://.godot/imported/sword_hit.ogg-a466443c2b598fd874953f3b55b52645.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/sword_hit.ogg"
+dest_files=["res://.godot/imported/sword_hit.ogg-a466443c2b598fd874953f3b55b52645.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

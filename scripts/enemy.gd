@@ -57,6 +57,7 @@ const ARROW_DROP_CHANCE := 0.12
 var health: int = 0
 var facing: int = 1
 var dead := false
+var _melee_was_active := false
 var _flash := 0.0
 var _stun := 0.0
 var _time := 0.0
@@ -297,7 +298,9 @@ func take_damage(amount: int, from_x: float) -> void:
 	velocity = Vector2(dir * knockback.x, knockback.y)
 	_on_hurt()
 	_update_label()
-	if health <= 0:
+	if health > 0:
+		AudioManager.play_sfx(&"enemy_hurt", 0.0, 0.08)
+	else:
 		_die()
 
 
@@ -316,6 +319,7 @@ func _on_hurt() -> void:
 
 func _die() -> void:
 	dead = true
+	AudioManager.play_sfx(&"enemy_die", 0.0, 0.06)
 	visual.modulate = Color.WHITE
 	contact.set_deferred("monitoring", false)
 	hurtbox.set_deferred("monitorable", false)
@@ -384,6 +388,9 @@ func build_melee(reach: float, height: float = 20.0) -> void:
 func melee_tick(active: bool, damage: int) -> void:
 	if _melee == null:
 		return
+	if active and not _melee_was_active:
+		AudioManager.play_sfx(&"enemy_slash", -2.0, 0.08)  # suena una vez al empezar el golpe
+	_melee_was_active = active
 	var reach: float = _melee.get_meta("reach")
 	_melee.position.x = facing * (body_size.x / 2.0 + reach * 0.4)
 	_melee.set_deferred("monitoring", active)
@@ -394,6 +401,7 @@ func melee_tick(active: bool, damage: int) -> void:
 
 
 func melee_off() -> void:
+	_melee_was_active = false
 	if _melee:
 		_melee.set_deferred("monitoring", false)
 
@@ -407,9 +415,10 @@ func _drop_loot() -> void:
 func _spawn_loot(parent: Node, pos: Vector2) -> void:
 	if parent == null or not is_instance_valid(parent):
 		return
-	Pickup.roll_loot(parent, pos, drop_chance, drop_weight_coin, drop_weight_food,
-		drop_weight_essence, drop_count)
-	if randf() < ARROW_DROP_CHANCE:
+	# Un solo objeto por enemigo: moneda o esencia (sin corazones); las flechas solo si no cayó nada más.
+	var dropped := Pickup.roll_loot(parent, pos, drop_chance, drop_weight_coin, 0.0,
+		drop_weight_essence, Vector2i(1, 1))
+	if not dropped and randf() < ARROW_DROP_CHANCE:
 		Pickup.spawn(parent, pos, Pickup.Kind.ARROW, 2)
 
 

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://lp5fupyw4nvi"
+path="res://.godot/imported/step_grass.ogg-783fb5534480b5b198c06b7d85a48abf.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/step_grass.ogg"
+dest_files=["res://.godot/imported/step_grass.ogg-783fb5534480b5b198c06b7d85a48abf.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -60,7 +60,7 @@ func _on_enter(body: Node2D) -> void:
 	_count += 1
 	_timer = null
 	if _count == 1:
-		AudioManager.play_sfx(&"plate_down")
+		AudioManager.play_sfx(&"plate_down", -5.0)
 	_set_pressed(true)
 
 

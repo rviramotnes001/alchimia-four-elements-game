@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cpyt48e73yvcf"
+path="res://.godot/imported/enemy_die_1.ogg-f35f74d2aa4dce8d4503ea0105139787.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/enemy_die_1.ogg"
+dest_files=["res://.godot/imported/enemy_die_1.ogg-f35f74d2aa4dce8d4503ea0105139787.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

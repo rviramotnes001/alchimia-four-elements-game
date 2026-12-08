@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dt02uwm7dgsrh"
+path="res://.godot/imported/splash_out.ogg-0a6cb1ade7b09fd4654f476e0a6d3f6a.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/splash_out.ogg"
+dest_files=["res://.godot/imported/splash_out.ogg-0a6cb1ade7b09fd4654f476e0a6d3f6a.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://c0chuh1g8r417"
+path="res://.godot/imported/step_stone_3.ogg-63b27e50dd1b781ff2e6977866c64e5c.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/step_stone_3.ogg"
+dest_files=["res://.godot/imported/step_stone_3.ogg-63b27e50dd1b781ff2e6977866c64e5c.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

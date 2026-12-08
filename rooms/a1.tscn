@@ -198,7 +198,7 @@ centered = false
 offset = Vector2(-37.5, -26)
 
 [node name="willow_l_5" type="Sprite2D" parent="Props_m" unique_id=664038987]
-position = Vector2(360, 256)
+position = Vector2(351.02, 256)
 texture = SubResource("AtlasTexture_7vg34")
 centered = false
 offset = Vector2(-48, -126)

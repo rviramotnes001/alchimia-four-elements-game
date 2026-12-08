@@ -42,18 +42,23 @@ func _on_area_entered(area: Area2D) -> void:
 	if target == null:
 		return
 	var hit := false
+	var passes_through := false
 	if target.has_method("take_damage"):
 		target.take_damage(damage, global_position.x - direction * 10.0)
 		hit = true
 	if element != Elements.NONE and target.has_method("on_element_hit"):
 		target.on_element_hit(element, self)
 		hit = true
+		passes_through = not target.has_method("take_damage")
 	if element == Elements.NONE and target.has_method("on_plain_hit"):
 		target.on_plain_hit(self)
 		hit = true
+		passes_through = not target.has_method("take_damage")
 	if element == Elements.Type.WATER and target.has_method("push"):
 		target.push(direction, 90.0)
-	if hit:
+	# Los objetos del escenario (árbol con fruta, runas...) reaccionan pero no frenan la flecha: si hay un enemigo
+	# detrás, también lo alcanza. Solo se consume al dañar algo.
+	if hit and not passes_through:
 		queue_free()
 
 

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dvtj5dvvgg0sl"
+path="res://.godot/imported/chest_open.mp3-a4824dc2e0df2647a1553ffe7a3c9e1c.mp3str"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/chest_open.mp3"
+dest_files=["res://.godot/imported/chest_open.mp3-a4824dc2e0df2647a1553ffe7a3c9e1c.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

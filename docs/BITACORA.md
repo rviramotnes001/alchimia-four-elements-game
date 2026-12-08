@@ -1,6 +1,6 @@
 # Bitácora de Alchimia: The Four Elements
 
-Resumen de todo lo hecho hasta ahora (actualizada 2026-11-21). Las entradas nuevas se agregan arriba de la sección "Historial" (más reciente primero; las entradas del 18-nov hacia abajo están en orden aproximado).
+Resumen de todo lo hecho hasta ahora (actualizada 2026-12-07). Las entradas nuevas se agregan arriba de la sección "Historial" (más reciente primero; las entradas del 18-nov hacia abajo están en orden aproximado).
 
 ## 1. Proyecto y herramientas
 - Godot 4.7.2, GDScript, Forward+, Jolt. Metroidvania 2D cozy. Diseño en `docs/GDD.md`.
@@ -652,3 +652,20 @@ Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 t
 - Las pozas de `Scenery` (kind "pool") no tenían zona de agua: el jugador las atravesaba "de frente". Ahora crean un `WaterZone` (nada, tiñe de azul por delante del jugador, y sin Respiración acuática gasta el aire: burbujas sobre la cabeza y, a 0, baja la vida de 1 en 1 por segundo). `depth_px` admite pozas más hondas (hasta apilar filas de agua).
 - `PlayerDust`: salpicadura al entrar/salir del agua y burbujas que suben mientras nada.
 - El pasto ya no crece dentro del agua (`GrassLayer.build(..., waters)`).
+
+
+## Audio del capítulo 1 (5-7 dic)
+- **Sistema**: autoload `AudioManager` (`scripts/audio_manager.gd`): buses Master/Música/Efectos en código, volúmenes en `user://settings.cfg` ([audio]) y en Opciones (menú principal y pausa). `play_sfx(id, volumen_db, variación_de_tono)` con variantes `id_1..id_8` al azar; `play_music(id, fundido, volumen_db)` con fundido cruzado y bucle. Busca primero en `res://audio/sfx/Chapter 1/` y luego en `res://audio/sfx/`; ogg, wav y mp3 (en ese orden). Si falta un archivo no pasa nada. Lista completa en `docs/AUDIO.md`.
+- **Efectos elegidos a mano** (todo en `audio/sfx/Chapter 1/`): salto, caída (`land`, no suena dentro del agua), chapuzón (`splash_in` subido de tono) y salida, nado, pasos (pasto y piedra según el tile bajo los pies: fuentes 0 y 1 del tileset = pasto; `step_water` en el agua), espada, golpe, daño y muerte del jugador, flecha, monedas, esencias, llaves, curación, cambio de arma, cofre, checkpoint, palanca, placa, compuerta (`gate_open` / `door_close`), runa, enemigos (`enemy_hurt`, `enemy_die` 1-2, `enemy_slash` al empezar cada golpe cuerpo a cuerpo), Gólem (`golem_roar`, `golem_shockwave`, `golem_hurt` aún sin conectar), menús (`ui_move`, `ui_select`) y `typing`. Varios se generaron con ElevenLabs (conector MCP, modelo `eleven_text_to_sound_v3`). Sin sonido a propósito: `bow_draw`.
+- **Volúmenes**: cada llamada a `play_sfx` lleva su ajuste en dB para que todo suene parejo (los pasos van +4, el agua -10/-12, `land` -21..-16, etc.). Si algo se oye desparejo, se corrige ahí (player.gd, enemy.gd, gate.gd...).
+- **Música** (`audio/music/`, mp3 de Suno): `main_theme` en el menú y durante la intro; `bosque` en todas las salas; `jefe_golem` en la arena del Gólem. Las salas secretas (s1, s4) no cambian la pista. Volumen de música -6 dB.
+- **Cutscene**: el texto aparece más lento (24 letras/s) y suena un tic de teclado cada 2 letras (`typing`).
+- **Menús**: `ui_move` no suena justo después de `ui_select` (el foco salta solo al abrir otra pantalla).
+- **Flecha**: los objetos del escenario (árbol con fruta, runas) reaccionan pero ya no frenan la flecha; si hay un enemigo detrás, también lo alcanza.
+- **Botín**: cada enemigo suelta un solo objeto, moneda o esencia (sin corazones); las flechas solo si no cayó otra cosa.
+- **Git**: `audio/all/` (paquetes de origen, licencias sin revisar) y `audio/_descartados/` no se versionan. Conviene crear `audio/CREDITOS.txt` con las licencias de lo que se usa.
+- **Pendiente de audio**: pistas de salas secretas, `victoria`, `game_over`, `final_capitulo`; ambientes (viento, cascada, pozas); `golem_hurt` y `golem_die`; quitar el sonido de `enemy_die` del Gólem y darle uno propio.
+
+## Ideas para después
+- **El Rey se despide de Erek afuera del castillo**: escena nueva (cutscene o diálogo) antes de empezar la aventura, con el Rey despidiendo a Erek en la entrada del castillo. Sin fecha; anotado para cuando se retome la historia de la intro.
+- **Portraits e interacciones con el Gólem**: retrato del Gólem (como los de los personajes) para diálogos antes y después de la pelea. Por definir: cuántas expresiones, dónde aparecen y cómo se muestran.

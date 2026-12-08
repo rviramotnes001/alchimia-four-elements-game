@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://p1it4ss2limp"
+path="res://.godot/imported/swim.mp3-082c7a1821e527a3cb3be2ce525b08d1.mp3str"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/swim.mp3"
+dest_files=["res://.godot/imported/swim.mp3-082c7a1821e527a3cb3be2ce525b08d1.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

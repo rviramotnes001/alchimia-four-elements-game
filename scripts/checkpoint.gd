@@ -58,7 +58,7 @@ func interact(_player_node: Player) -> void:
 	var world := get_tree().get_first_node_in_group("world") as World
 	if world:
 		world.activate_checkpoint(self)
-		AudioManager.play_sfx(&"checkpoint")
+		AudioManager.play_sfx(&"checkpoint", 4.0)
 
 
 func set_active(value: bool) -> void:

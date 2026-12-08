@@ -197,8 +197,8 @@ func _add_volume(kind: StringName, key: String) -> Button:
 
 func _add(text: String, on_press: Callable) -> Button:
 	var b := Button.new()
-	b.focus_entered.connect(func() -> void: AudioManager.play_sfx(&"ui_move"))
-	b.pressed.connect(func() -> void: AudioManager.play_sfx(&"ui_select"))
+	b.focus_entered.connect(func() -> void: AudioManager.play_ui_move())
+	b.pressed.connect(func() -> void: AudioManager.play_ui_select())
 	b.text = text
 	b.flat = true
 	b.add_theme_font_size_override("font_size", 16)

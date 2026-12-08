@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ggp7i8or8vq3"
+path="res://.godot/imported/jump.ogg-b0b90603421a72958fd1516f5e12176e.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/jump.ogg"
+dest_files=["res://.godot/imported/jump.ogg-b0b90603421a72958fd1516f5e12176e.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

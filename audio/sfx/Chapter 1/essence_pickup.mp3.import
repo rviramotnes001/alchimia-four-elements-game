@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cbjk8x3xn0mp2"
+path="res://.godot/imported/essence_pickup.mp3-9840e6c775bd6de3a71cf5fa42d92887.mp3str"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/essence_pickup.mp3"
+dest_files=["res://.godot/imported/essence_pickup.mp3-9840e6c775bd6de3a71cf5fa42d92887.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

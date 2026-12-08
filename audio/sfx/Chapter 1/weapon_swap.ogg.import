@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://560l6gd8o4gt"
+path="res://.godot/imported/weapon_swap.ogg-22c91a62d61fe36ebfce48ff35cd6a53.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/weapon_swap.ogg"
+dest_files=["res://.godot/imported/weapon_swap.ogg-22c91a62d61fe36ebfce48ff35cd6a53.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

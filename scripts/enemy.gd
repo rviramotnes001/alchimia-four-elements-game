@@ -46,6 +46,8 @@ signal died
 @export var drop_count := Vector2i(1, 2)
 ## Probabilidad extra de soltar 2 flechas.
 const ARROW_DROP_CHANCE := 0.12
+## Secuaz de jefe: siempre suelta flechas o un corazón (para seguir peleando).
+var boss_loot := false
 ## Pesos para repartir entre monedas, comida (recupera vida) y esencias.
 @export var drop_weight_coin: float = 6.0
 @export var drop_weight_food: float = 2.0
@@ -414,6 +416,12 @@ func _drop_loot() -> void:
 
 func _spawn_loot(parent: Node, pos: Vector2) -> void:
 	if parent == null or not is_instance_valid(parent):
+		return
+	if boss_loot:
+		if randf() < 0.55:
+			Pickup.spawn(parent, pos, Pickup.Kind.ARROW, 3)
+		else:
+			Pickup.spawn(parent, pos, Pickup.Kind.HEART, 1)
 		return
 	# Un solo objeto por enemigo: moneda o esencia (sin corazones); las flechas solo si no cayó nada más.
 	var dropped := Pickup.roll_loot(parent, pos, drop_chance, drop_weight_coin, 0.0,

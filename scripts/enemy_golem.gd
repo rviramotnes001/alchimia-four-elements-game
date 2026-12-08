@@ -33,6 +33,8 @@ var _hurt_t := 0.0
 var _last_special := &""
 var _combo := 0  # ondas extra pendientes (fase 3)
 var _charge_t := 0.0
+var _minions: Array = []
+var _minion_t := 6.0
 var _dlg := 0  # 0 sin empezar, 1 en curso, 2 terminado
 
 
@@ -85,7 +87,7 @@ func _build_body() -> void:
 func _play_intro_dialogue() -> void:
 	var w := get_tree().get_first_node_in_group("world")
 	if w != null and w.has_method("play_dialogue"):
-		await w.play_dialogue(&"golem_intro")
+		await w.play_dialogue(&"golem_intro", false)
 	_dlg = 2
 	_t = 1.0  # un instante de rugido antes de pelear
 
@@ -110,6 +112,8 @@ func take_damage(amount: int, from_x: float) -> void:
 
 
 func _think(delta: float) -> void:
+	if g != G.INTRO:
+		_minion_tick(delta)
 	_hurt_t = maxf(_hurt_t - delta, 0.0)
 	_atk_cd = maxf(_atk_cd - delta, 0.0)
 	_special_cd = maxf(_special_cd - delta, 0.0)
@@ -118,6 +122,8 @@ func _think(delta: float) -> void:
 		G.INTRO:
 			velocity.x = 0.0
 			if _dlg == 0:
+				if absf(dx_to_player()) > 420.0:
+					return  # espera a que Erek llegue
 				_dlg = 1
 				_play_intro_dialogue()
 			if _dlg == 1:
@@ -191,6 +197,27 @@ func _think(delta: float) -> void:
 
 
 ## Elige el siguiente ataque especial según la fase, evitando repetir el anterior.
+## Ratas que salen de los lados para que el jugador consiga flechas y corazones durante la pelea.
+func _minion_tick(delta: float) -> void:
+	_minions = _minions.filter(func(m): return is_instance_valid(m) and not m.dead)
+	_minion_t -= delta
+	if _minion_t > 0.0:
+		return
+	_minion_t = [0.0, 11.0, 9.0, 8.0][phase]
+	if _minions.size() >= (1 if phase == 1 else 2):
+		return
+	var rat := load("res://scenes/enemy_slime.tscn").instantiate() as Enemy
+	rat.boss_loot = true
+	var side := 1 if randf() < 0.5 else -1
+	if player != null and absf(player.global_position.x - 110.0) < 90.0:
+		side = 1
+	elif player != null and absf(player.global_position.x - 950.0) < 90.0:
+		side = -1
+	rat.position = Vector2(110.0 if side == -1 else 950.0, global_position.y)
+	get_parent().add_child(rat)
+	_minions.append(rat)
+
+
 func _start_special() -> void:
 	var pool: Array = []
 	match phase:
@@ -287,6 +314,9 @@ func _on_hurt() -> void:
 
 
 func _die() -> void:
+	for m in _minions:
+		if is_instance_valid(m):
+			m.queue_free()
 	melee_off()
 	super._die()
 	_grant_water()

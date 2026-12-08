@@ -27,6 +27,7 @@ var _typing := false
 var _typed := 0.0
 var _typed_chars := 0
 var _was_pressed := true
+var _skip := false
 
 
 static func play(parent: Node, id: StringName) -> DialogueScene:
@@ -86,10 +87,12 @@ func _run() -> void:
 	tw.tween_property(_bottom, "position:y", 360.0 - BAR_BOTTOM, BAR_TIME)
 	await tw.finished
 	for i in _lines.size():
+		if _skip:
+			break
 		_show_line(i)
-		while _typing:
+		while _typing and not _skip:
 			await get_tree().process_frame
-		while not _advance_edge():
+		while not _skip and not _advance_edge():
 			await get_tree().process_frame
 	_text.text = ""
 	_name.text = ""
@@ -100,6 +103,12 @@ func _run() -> void:
 	await tw2.finished
 	finished.emit()
 	queue_free()
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		_skip = true
+		_typing = false
 
 
 func _any_down() -> bool:

@@ -73,7 +73,6 @@ func _ready() -> void:
 		add_child(rk)
 		_rock = rk
 	z_index = 4
-	body_entered.connect(_on_body)
 
 
 func _physics_process(delta: float) -> void:
@@ -95,8 +94,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		position = position  # el área sigue al visual
 		for b in get_overlapping_bodies():
-			if absf(b.global_position.y - (global_position.y + _rock.position.y)) < 24.0:
-				_on_body(b)
+			_on_body(b)
+			if _landed:
 				return
 
 
@@ -127,6 +126,11 @@ func _land() -> void:
 
 
 func _on_body(body: Node) -> void:
-	if _falling and not _landed and body.has_method("take_hit"):
-		body.take_hit(global_position.x, damage)
-		_land()
+	if not (_falling and not _landed and body.has_method("take_hit")):
+		return
+	# la roca solo daña cuando ya bajó hasta el jugador (no desde la sombra)
+	var rock_bottom := global_position.y + _rock.position.y
+	if rock_bottom < body.global_position.y - 30.0:
+		return
+	body.take_hit(global_position.x, damage)
+	_land()

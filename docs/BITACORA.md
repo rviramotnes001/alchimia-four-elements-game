@@ -689,3 +689,5 @@ Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 t
 - Control de PS: ✕ acepta y ○ cancela en menús (`InputManager._add_menu_pad_defaults`).
 - Gólem: el diálogo ahora se dispara cuando Erek se acerca (<420 px), se repite en cada intento (ui_cancel/○ lo salta) y luego empieza la pelea. Salen ratas por los lados (máx. 1 en fase 1, 2 en fases 2-3) que siempre sueltan flechas o corazón (`Enemy.boss_loot`).
 - Gólem: tocarlo ya no hace daño; solo sus ataques.
+- Fix: `World.play_dialogue` se había perdido de `world.gd` (por eso el diálogo no salía); restaurado.
+- Gólem: nuevo ataque SALTO (pasa sobre el jugador y cae del otro lado con dos ondas pequeñas); la embestida y la caída solo dañan con el collider del cuerpo; zona de golpe más pegada al cuerpo; las rocas solo dañan cuando llegan a la altura del jugador (antes dañaban desde que aparecía la sombra).

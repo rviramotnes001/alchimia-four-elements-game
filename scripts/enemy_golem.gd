@@ -3,7 +3,8 @@ class_name EnemyGolem
 extends Enemy
 ## Gólem de Agua (jefe del Capítulo 1). Arte: art/Enemies/Forest/Water Boss (ice-golem).
 ## Tres fases según el % de vida (cada una con su repertorio, sin repetir el mismo ataque dos veces seguidas):
-## Fase 1 (>66%): camina hacia ti, golpe cuerpo a cuerpo y onda de choque al suelo (se salta).
+## Fase 1 (>66%): camina hacia ti, golpe cuerpo a cuerpo, onda de choque al suelo (se salta) y a veces un SALTO sobre ti.
+## El SALTO lo lleva al otro lado del jugador y al caer lanza dos ondas pequeñas.
 ## Fase 2 (<=66%): rocas que caen marcadas por una sombra roja y EMBESTIDA (carga en línea recta; queda expuesto al final).
 ## Fase 3 (<=33%): más rápido; onda de choque DOBLE, lluvia de rocas más densa y embestidas veloces.
 ## Al caer entrega el Agua y marca "golem_defeated".
@@ -12,11 +13,12 @@ const DIR := "res://art/Enemies/Forest/Water Boss/packed"
 const SCALE_UP := 1.6
 const ANCHOR := Vector2(52, 80)  # pies del dibujo (lienzo de 96x80); el dibujo mira a la IZQUIERDA
 
-enum G { INTRO, WALK, WIND, ROCKS, CHARGE, RECOVER, ROAR }
+enum G { INTRO, WALK, WIND, ROCKS, CHARGE, JUMP, RECOVER, ROAR }
 
 const PHASE2_AT := 0.66
 const PHASE3_AT := 0.33
 const CHARGE_SPEED := 150.0
+const JUMP_SPEED := 330.0
 
 @export var chase_speed: float = 38.0
 @export var attack_range: float = 64.0
@@ -33,6 +35,9 @@ var _hurt_t := 0.0
 var _last_special := &""
 var _combo := 0  # ondas extra pendientes (fase 3)
 var _charge_t := 0.0
+var _jump_t := 0.0
+var _jump_vx := 0.0
+var _jump_air := false
 var _minions: Array = []
 var _minion_t := 6.0
 var _dlg := 0  # 0 sin empezar, 1 en curso, 2 terminado
@@ -81,7 +86,7 @@ func _build_body() -> void:
 	if _sprite != null:
 		_sprite.scale = Vector2.ONE * SCALE_UP
 		_sprite.position = -ANCHOR * SCALE_UP
-	build_melee(attack_range, 40.0)
+	build_melee(44.0, 40.0)  # zona de golpe pegada al cuerpo
 
 
 func _play_intro_dialogue() -> void:
@@ -178,13 +183,32 @@ func _think(delta: float) -> void:
 					velocity.x = 0.0
 				else:
 					velocity.x = facing * CHARGE_SPEED * (1.0 + 0.25 * (phase - 2))
-					melee_tick(true, attack_damage)
+					_body_touch(attack_damage)
 				if is_on_wall() and _charge_t < _charge_len() - 0.55:
 					_charge_t = 0.0
 			if _charge_t <= 0.0:
 				melee_off()
 				velocity.x = 0.0
 				_to_recover(1.3)  # queda expuesto: ventana para castigarlo
+		G.JUMP:
+			_jump_t -= delta
+			if _jump_t > 0.0:
+				velocity.x = 0.0  # se agacha un instante
+				_jump_air = false
+			else:
+				if not _jump_air:
+					_jump_air = true
+					velocity.y = -JUMP_SPEED
+					velocity.x = _jump_vx
+					AudioManager.play_sfx(&"golem_roar", -9.0)
+				elif is_on_floor() and velocity.y >= 0.0:
+					velocity.x = 0.0
+					Shockwave.spawn(get_parent(), global_position + Vector2(-30, 0), -1, 1, 95.0)
+					Shockwave.spawn(get_parent(), global_position + Vector2(30, 0), 1, 1, 95.0)
+					AudioManager.play_sfx(&"golem_shockwave", -8.0)
+					_to_recover(0.9 - 0.1 * phase)
+				else:
+					_body_touch(attack_damage)  # cae encima: solo daña su cuerpo
 		G.RECOVER:
 			velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
 			_t -= delta
@@ -222,11 +246,11 @@ func _start_special() -> void:
 	var pool: Array = []
 	match phase:
 		1:
-			pool = [[&"wave", 1]]
+			pool = [[&"wave", 3], [&"jump", 1]]
 		2:
-			pool = [[&"wave", 3], [&"rocks", 4], [&"charge", 3]]
+			pool = [[&"wave", 3], [&"rocks", 4], [&"charge", 3], [&"jump", 2]]
 		_:
-			pool = [[&"wave2", 3], [&"rocks", 3], [&"charge", 4]]
+			pool = [[&"wave2", 3], [&"rocks", 3], [&"charge", 4], [&"jump", 3]]
 	var pick: StringName = _roll(pool)
 	if pick == _last_special and pool.size() > 1:
 		pick = _roll(pool)
@@ -236,6 +260,8 @@ func _start_special() -> void:
 			_start_rocks()
 		&"charge":
 			_start_charge()
+		&"jump":
+			_start_jump()
 		&"wave2":
 			_combo = 1
 			_start_wind(true)
@@ -254,6 +280,29 @@ func _roll(pool: Array) -> StringName:
 		if r < 0:
 			return e[0]
 	return pool[0][0]
+
+
+func _start_jump() -> void:
+	g = G.JUMP
+	_jump_t = 0.45
+	_jump_air = false
+	facing = 1 if dx_to_player() >= 0.0 else -1
+	# salta POR ENCIMA del jugador y cae del otro lado (cambia de lado a ambos)
+	var air := 2.0 * JUMP_SPEED / gravity
+	var target := player.global_position.x + facing * 70.0 if player else global_position.x
+	_jump_vx = clampf((target - global_position.x) / air, -230.0, 230.0)
+	_special_cd = 4.0 - 0.4 * phase
+
+
+## Daño por tocar el cuerpo, ajustado a su collider (solo mientras embiste o cae).
+func _body_touch(dmg: int) -> void:
+	if player == null or not player.has_method("take_hit"):
+		return
+	var half_w := body_size.x * 0.5 + 6.0
+	var gc := global_position + Vector2(0, -body_size.y * 0.5)
+	var pc: Vector2 = player.global_position + Vector2(0, -14)
+	if absf(pc.x - gc.x) < half_w and absf(pc.y - gc.y) < body_size.y * 0.5 + 12.0:
+		player.take_hit(global_position.x, dmg)
 
 
 func _charge_len() -> float:
@@ -304,6 +353,8 @@ func _pick_anim() -> String:
 			return "attack" if _wave_mode else "attack2"
 		G.ROCKS:
 			return "attack2"
+		G.JUMP:
+			return "idle" if _jump_t > 0.0 else "run"
 		G.CHARGE:
 			return "roar" if _charge_t > _charge_len() - 0.55 else "run"
 	return "idle"

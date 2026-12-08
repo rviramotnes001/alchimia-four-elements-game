@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qmnmgof1h5wc"
-path="res://.godot/imported/erek_face.png-57dffd1e7f55d457b10ed68e0e0c5bae.ctex"
+uid="uid://carbo5ocjrlyt"
+path="res://.godot/imported/erek_bust.png-33044f8d481d182ed8d6e005a37dd04e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/Portraits/erek_face.png"
-dest_files=["res://.godot/imported/erek_face.png-57dffd1e7f55d457b10ed68e0e0c5bae.ctex"]
+source_file="res://art/Portraits/erek_bust.png"
+dest_files=["res://.godot/imported/erek_bust.png-33044f8d481d182ed8d6e005a37dd04e.ctex"]
 
 [params]
 

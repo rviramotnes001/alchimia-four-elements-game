@@ -6,14 +6,14 @@ signal finished
 
 const ADVANCE_ACTIONS: Array[String] = ["jump", "attack", "interact", "ui_accept"]
 const BAR_TOP := 32.0
-const BAR_BOTTOM := 92.0
+const BAR_BOTTOM := 130.0
 const BAR_TIME := 0.7
 const CHARS_PER_SECOND := 28.0
 const FONT_SIZE := 16
 const TEXT_COLOR := Color("fff4dc")
 const NAME_COLOR := Color("ffd27a")
 const OUTLINE := Color(0.06, 0.04, 0.03, 0.95)
-const PORTRAIT_SIZE := 76.0
+const PORTRAIT_H := 170.0  # alto del busto; sobresale un poco de la barra
 
 var _lines: Array = []
 var _top: ColorRect
@@ -42,15 +42,13 @@ func _ready() -> void:
 	_top = _bar(-BAR_TOP, BAR_TOP)
 	_bottom = _bar(360.0, BAR_BOTTOM)
 	_frame = Control.new()  # contenedor sin marco: solo el retrato
-	_frame.size = Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE)
 	_frame.modulate.a = 0.0
 	_bottom.add_child(_frame)
 	_portrait = TextureRect.new()
 	_portrait.position = Vector2.ZERO
-	_portrait.size = Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE)
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_portrait.stretch_mode = TextureRect.STRETCH_SCALE
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_frame.add_child(_portrait)
 	_name = _label(NAME_COLOR)
 	_text = _label(TEXT_COLOR)
@@ -124,20 +122,25 @@ func _advance_edge() -> bool:
 func _show_line(i: int) -> void:
 	var line: Dictionary = _lines[i]
 	var info: Dictionary = Dialogues.PORTRAITS.get(line["speaker"], {})
-	_portrait.texture = load(info["tex"]) if info.has("tex") else null
+	var tex: Texture2D = load(info["tex"]) if info.has("tex") else null
+	_portrait.texture = tex
+	var pw := PORTRAIT_H * (float(tex.get_width()) / tex.get_height()) if tex != null else 0.0
+	_portrait.size = Vector2(pw, PORTRAIT_H)
+	_frame.size = _portrait.size
 	var left: bool = info.get("side", "left") == "left"
 	var margin := 12.0
-	_frame.position = Vector2(margin if left else 640.0 - margin - _frame.size.x, 8.0)
+	# el busto se apoya en el borde inferior de la pantalla y sobresale hacia arriba
+	_frame.position = Vector2(margin if left else 640.0 - margin - pw, BAR_BOTTOM - PORTRAIT_H)
 	_frame.modulate.a = 1.0
 	_name.text = tr(info.get("name", ""))
 	_text.text = tr(line["text"])
 	_text.visible_characters = 0
-	var tx := margin + _frame.size.x + 14.0 if left else margin
-	var tw := 640.0 - margin * 2.0 - _frame.size.x - 14.0
-	_name.position = Vector2(tx, 6.0)
+	var tx := margin + pw + 16.0 if left else margin
+	var tw := 640.0 - margin * 2.0 - pw - 16.0
+	_name.position = Vector2(tx, 16.0)
 	_name.size = Vector2(tw, 20)
-	_text.position = Vector2(tx, 28.0)
-	_text.size = Vector2(tw, BAR_BOTTOM - 32.0)
+	_text.position = Vector2(tx, 40.0)
+	_text.size = Vector2(tw, BAR_BOTTOM - 46.0)
 	_typed = 0.0
 	_typed_chars = 0
 	_typing = true

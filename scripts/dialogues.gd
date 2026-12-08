@@ -3,8 +3,8 @@ extends RefCounted
 ## Registro de diálogos con retratos. Cada línea: speaker (clave de PORTRAITS) y text (clave de translations/texts.csv).
 
 const PORTRAITS := {
-	"erek": {"tex": "res://art/Portraits/erek_face.png", "name": "DLG_NAME_EREK", "side": "left"},
-	"golem": {"tex": "res://art/Portraits/golem_face.png", "name": "DLG_NAME_GOLEM", "side": "right"},
+	"erek": {"tex": "res://art/Portraits/erek_bust.png", "name": "DLG_NAME_EREK", "side": "left"},
+	"golem": {"tex": "res://art/Portraits/golem_bust.png", "name": "DLG_NAME_GOLEM", "side": "right"},
 }
 
 const LIST := {

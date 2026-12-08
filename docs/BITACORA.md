@@ -695,3 +695,4 @@ Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 t
 - Diálogos: ya no pausan el juego; Erek (`Player.input_locked`) y el Gólem se quedan quietos en idle. Retratos sin marco.
 - Retratos de diálogo: bustos grandes sin fondo (`art/Portraits/erek_bust.png`, `golem_bust.png`, recortados de los originales) apoyados en el borde inferior; barra inferior de 130 px.
 - Gólem: el idle ahora se anima durante el diálogo (antes quedaba congelado en el cuadro 0). Retratos un poco más chicos (148 px).
+- Gólem: la sala se bloquea mientras vive (muro a la izquierda + World.boss_locked); hurtbox más grande (cubre los brazos); más ratas con 75% de flechas.

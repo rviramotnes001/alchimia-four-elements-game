@@ -147,8 +147,12 @@ func _unhandled_input(event: InputEvent) -> void:
 # ------------------------------------------------------------------ Salas
 
 ## Cambia de sala (lo llama RoomExit). Ignora ids sin registrar.
+## Mientras el jefe está vivo no se puede salir de su sala (lo activa/desactiva el Gólem).
+var boss_locked := false
+
+
 func change_room(room_id: StringName, spawn_name: StringName) -> void:
-	if _changing:
+	if _changing or boss_locked:
 		return
 	if not ROOMS.has(room_id):
 		push_warning("World: la sala '%s' no está registrada." % room_id)

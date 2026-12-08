@@ -418,7 +418,7 @@ func _spawn_loot(parent: Node, pos: Vector2) -> void:
 	if parent == null or not is_instance_valid(parent):
 		return
 	if boss_loot:
-		if randf() < 0.55:
+		if randf() < 0.75:
 			Pickup.spawn(parent, pos, Pickup.Kind.ARROW, 3)
 		else:
 			Pickup.spawn(parent, pos, Pickup.Kind.HEART, 1)

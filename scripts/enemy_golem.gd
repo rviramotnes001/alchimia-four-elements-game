@@ -38,6 +38,7 @@ var _charge_t := 0.0
 var _jump_t := 0.0
 var _jump_vx := 0.0
 var _jump_air := false
+var _wall: StaticBody2D
 var _minions: Array = []
 var _minion_t := 6.0
 var _dlg := 0  # 0 sin empezar, 1 en curso, 2 terminado
@@ -79,12 +80,19 @@ func _ready() -> void:
 		queue_free()
 		return
 	_t = 1.6  # presentación: quieto e invulnerable un instante
+	_lock_room(true)
+	tree_exiting.connect(_lock_room.bind(false))
 	if _sprite != null:
 		_sprite.play("idle")  # respira mientras espera / dialoga (sin esto el idle quedaba congelado)
 
 
 func _build_body() -> void:
 	super._build_body()
+	# La zona donde recibe golpes cubre sus brazos (antes era solo el torso y había que pegarse a él).
+	if hurtbox != null and hurtbox.get_child_count() > 0:
+		var hs := hurtbox.get_child(0) as CollisionShape2D
+		(hs.shape as RectangleShape2D).size = Vector2(92, 104)
+		hs.position = Vector2(0, -52)
 	if _sprite != null:
 		_sprite.scale = Vector2.ONE * SCALE_UP
 		_sprite.position = -ANCHOR * SCALE_UP
@@ -229,8 +237,8 @@ func _minion_tick(delta: float) -> void:
 	_minion_t -= delta
 	if _minion_t > 0.0:
 		return
-	_minion_t = [0.0, 11.0, 9.0, 8.0][phase]
-	if _minions.size() >= (1 if phase == 1 else 2):
+	_minion_t = [0.0, 8.0, 7.0, 6.0][phase]
+	if _minions.size() >= (2 if phase == 1 else 3):
 		return
 	var rat := load("res://scenes/enemy_slime.tscn").instantiate() as Enemy
 	rat.boss_loot = true
@@ -373,7 +381,29 @@ func _on_hurt() -> void:
 	pass
 
 
+## Encierra al jugador en la arena mientras el Gólem viva: bloquea el cambio de sala y pone un muro a la izquierda.
+func _lock_room(on: bool) -> void:
+	var w := get_tree().get_first_node_in_group("world") if is_inside_tree() else null
+	if w != null:
+		w.boss_locked = on
+	if on:
+		if _wall == null and get_parent() != null and get_parent().get_parent() != null:
+			_wall = StaticBody2D.new()
+			_wall.collision_layer = 1
+			_wall.collision_mask = 0
+			var cs := CollisionShape2D.new()
+			cs.shape = RectangleShape2D.new()
+			(cs.shape as RectangleShape2D).size = Vector2(24, 800)
+			_wall.add_child(cs)
+			_wall.position = Vector2(-4, 300)
+			get_parent().get_parent().add_child.call_deferred(_wall)  # la sala aún está montando sus hijos
+	elif _wall != null and is_instance_valid(_wall):
+		_wall.queue_free.call_deferred()
+		_wall = null
+
+
 func _die() -> void:
+	_lock_room(false)
 	for m in _minions:
 		if is_instance_valid(m):
 			m.queue_free()

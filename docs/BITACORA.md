@@ -677,3 +677,9 @@ Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 t
 - `enemy_golem.gd`: en INTRO espera a que termine el diálogo `golem_intro` y luego ruge y empieza la pelea.
 - Textos en `translations/texts.csv` (`DLG_NAME_*`, `DLG_GOLEM_01..06`).
 - Pendiente: más diálogos (Claytor, el Rey) reutilizando el mismo sistema.
+
+### Estado al cierre del 7 dic (noche)
+- Probado por el usuario: el diálogo previo al Gólem funciona y se ve bien.
+- Música cableada: menú, intro, bosque, zona oscura (d1-d5), salas secretas, jefe, victoria, game over.
+- Pendiente: `combate` (elegir sala: E4 o D3), `final_capitulo` (falta escena de fin de capítulo), `enemy_shoot`, sonidos de golem_hurt/golem_die, ambientes, `audio/CREDITOS.txt`.
+- Ideas: despedida del Rey a Erek afuera del castillo; más diálogos con retratos (Claytor, Rey).

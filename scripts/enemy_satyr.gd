@@ -6,7 +6,8 @@ extends Enemy
 ## (tu aviso para saltar o alejarte) y luego corta. No se puede pisar. Pierde el
 ## interés si te alejas mucho o cambias de nivel, y vuelve a patrullar.
 
-const DIR := "res://art/Enemies/Forest/Satyr"
+const DIR := "res://art/Enemies/Forest/Satyr/"
+const SPRITE_SCALE := 0.5
 
 enum State { PATROL, CHASE, ATTACK, RECOVER }
 
@@ -17,8 +18,8 @@ enum State { PATROL, CHASE, ATTACK, RECOVER }
 @export var attack_range: float = 34.0
 @export var attack_damage: int = 2
 @export var attack_cooldown: float = 1.0
-## Cuadros de "attack" en los que la espada hace daño (0-2 = levanta la espada).
-@export var slash_frames := Vector2i(3, 4)
+## Cuadros de "attack" en los que la espada hace daño (0-3 = levanta la espada).
+@export var slash_frames := Vector2i(4, 5)
 
 var state: State = State.PATROL
 var _timer := 0.0
@@ -34,23 +35,35 @@ func _setup() -> void:
 	drop_weight_coin = 5.0
 	drop_weight_food = 2.0
 	drop_weight_essence = 3.0
-	sprite_faces = -1
+	sprite_faces = 1
 	facing = -1
 
 
 func _make_frames() -> SpriteFrames:
 	var sf := Enemy.new_frames()
-	Enemy.add_files_anim(sf, "idle", DIR, "satyr-idle", 4, 6.0)
-	Enemy.add_files_anim(sf, "run", DIR, "satyr-run", 6, 9.0)
-	Enemy.add_files_anim(sf, "chase", DIR, "satyr-run", 6, 13.0)
-	Enemy.add_files_anim(sf, "attack", DIR, "satyr-attack", 7, 9.0, false)
-	Enemy.add_files_anim(sf, "hurt", DIR, "satyr-hurt", 3, 10.0, false)
-	Enemy.add_files_anim(sf, "die", DIR, "satyr-die", 8, 9.0, false)
+	_add_anim(sf, "idle", "idle", 6, 6.0, true)
+	_add_anim(sf, "run", "walk", 6, 8.0, true)
+	_add_anim(sf, "chase", "walk", 6, 13.0, true)
+	_add_anim(sf, "attack", "attack", 7, 10.0, false)
+	_add_anim(sf, "hurt", "hurt", 3, 10.0, false)
+	_add_anim(sf, "die", "die", 8, 9.0, false)
 	return sf
 
 
+func _add_anim(sf: SpriteFrames, anim: String, folder: String, n: int, fps: float, loop: bool) -> void:
+	sf.add_animation(anim)
+	sf.set_animation_speed(anim, fps)
+	sf.set_animation_loop(anim, loop)
+	for i in n:
+		sf.add_frame(anim, load("%s%s/satyr_%s_%02d.png" % [DIR, folder, folder, i]))
+
+
 func _sprite_anchor() -> Vector2:
-	return Vector2(48, 45)
+	return Vector2(32, 60)  # pies en la base del cuerpo (lienzo 64x64, escala 0.5)
+
+
+func _sprite_scale() -> float:
+	return SPRITE_SCALE
 
 
 func _build_body() -> void:

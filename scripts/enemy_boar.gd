@@ -7,7 +7,10 @@ extends Enemy
 ## para golpearlo. Si ya estás cerca hace un zarpazo (se prepara con el brazo atrás
 ## y luego golpea). NO se puede pisar (daña aunque caigas encima).
 
-const DIR := "res://art/Enemies/Forest/Wolf"
+## Arte de Pixellab: lienzo 64x64, mira a la derecha. Se dibuja a la mitad de tamaño.
+const DIR := "res://art/Enemies/Forest/Wolf/"
+const SPRITE_SCALE := 0.75
+const ANCHOR := Vector2(30, 59)  # centro del cuerpo y planta de las patas en el lienzo
 
 enum State { PATROL, WINDUP, CHARGE, ATTACK, RECOVER }
 
@@ -32,30 +35,42 @@ var _claw: Area2D
 
 func _setup() -> void:
 	max_health = 3
-	body_size = Vector2(24, 26)
+	body_size = Vector2(30, 30)
 	contact_damage = 2
 	drop_chance = 0.9
 	drop_count = Vector2i(2, 3)
 	drop_weight_coin = 5.0
 	drop_weight_food = 3.0
 	drop_weight_essence = 2.0
-	sprite_faces = -1
+	sprite_faces = 1  # el dibujo mira a la derecha
 	facing = -1
 
 
 func _make_frames() -> SpriteFrames:
 	var sf := Enemy.new_frames()
-	Enemy.add_files_anim(sf, "idle", DIR, "werewolf-idle", 4, 6.0)
-	Enemy.add_files_anim(sf, "run", DIR, "werewolf-run", 6, 8.0)
-	Enemy.add_files_anim(sf, "charge", DIR, "werewolf-run", 6, 16.0)
-	Enemy.add_files_anim(sf, "attack", DIR, "werewolf-attack", 7, 10.0, false)
-	Enemy.add_files_anim(sf, "hurt", DIR, "werewolf-hurt", 3, 10.0, false)
-	Enemy.add_files_anim(sf, "die", DIR, "werewolf-die", 9, 10.0, false)
+	_add_anim(sf, "idle", "idle", 6, 6.0, true)
+	_add_anim(sf, "run", "walk", 6, 8.0, true)
+	_add_anim(sf, "charge", "walk", 6, 16.0, true)
+	_add_anim(sf, "attack", "attack", 7, 10.0, false)
+	_add_anim(sf, "hurt", "hurt", 3, 10.0, false)
+	_add_anim(sf, "die", "die", 8, 10.0, false)
 	return sf
 
 
+func _add_anim(sf: SpriteFrames, anim: String, folder: String, count: int, fps: float, loop: bool) -> void:
+	sf.add_animation(anim)
+	sf.set_animation_speed(anim, fps)
+	sf.set_animation_loop(anim, loop)
+	for i in count:
+		sf.add_frame(anim, load("%s%s/wolf_%s_%02d.png" % [DIR, folder, folder, i]))
+
+
 func _sprite_anchor() -> Vector2:
-	return Vector2(45, 42)
+	return ANCHOR
+
+
+func _sprite_scale() -> float:
+	return SPRITE_SCALE
 
 
 func _build_body() -> void:

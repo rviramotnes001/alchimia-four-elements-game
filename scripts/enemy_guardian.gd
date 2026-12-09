@@ -33,8 +33,8 @@ func _setup() -> void:
 func _make_frames() -> SpriteFrames:
 	var sf := Enemy.new_frames()
 	_g_anim(sf, "idle", "idle", 6, 6.0, true)
-	_g_anim(sf, "run", "walk", 6, 8.0, true)
-	_g_anim(sf, "chase", "walk", 6, 11.0, true)
+	_g_anim(sf, "run", "walk", 6, 5.0, true)
+	_g_anim(sf, "chase", "walk", 6, 7.0, true)
 	_g_anim(sf, "attack", "attack", 7, 9.0, false)  # 0-2 levanta, 3-5 golpe, 6 recupera
 	_g_anim(sf, "hurt", "hurt", 3, 10.0, false)
 	_g_anim(sf, "die", "die", 8, 8.0, false)

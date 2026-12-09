@@ -63,10 +63,16 @@ static func apply(player: Node) -> void:
 		for f in range(1, 6):
 			sf.add_frame(tname, load("res://art/Player/transition_after%d/transition_after%d_%02d.png" % [n, n, f]))
 	sprite.sprite_frames = sf
+	# La posición del sprite se corrige justo antes de dibujar cada cuadro, así nunca hay un cuadro
+	# con la animación nueva y el desplazamiento viejo (eso se veía como un "tick" o salto).
 	var fix := func() -> void:
+		if not is_instance_valid(sprite):
+			return
 		if sprite.animation in anims() or String(sprite.animation).begins_with("transition"):
 			sprite.position = SWING_POS
 		elif sprite.animation != &"swim":
 			sprite.position = BASE_POS
 	sprite.animation_changed.connect(fix)
 	sprite.frame_changed.connect(fix)
+	RenderingServer.frame_pre_draw.connect(fix)
+	sprite.tree_exiting.connect(func() -> void: RenderingServer.frame_pre_draw.disconnect(fix))

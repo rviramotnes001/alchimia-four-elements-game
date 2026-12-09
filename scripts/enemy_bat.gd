@@ -6,7 +6,8 @@ extends Enemy
 ## luego vuelve a su sitio. Se puede PISAR en pleno vuelo (rebote). Con la espada
 ## cuando pase cerca, o derríbala con el arco antes de que llegue.
 
-const DIR := "res://art/Enemies/Forest/Wasp"
+const DIR := "res://art/Enemies/Forest/Wasp/"
+const SPRITE_SCALE := 0.5
 
 enum State { HOVER, SWOOP, PAUSE, RETURN }
 
@@ -38,22 +39,34 @@ func _setup() -> void:
 	drop_weight_coin = 5.0
 	drop_weight_food = 1.0
 	drop_weight_essence = 4.0
-	sprite_faces = -1
+	sprite_faces = 1
 	_home = global_position + Vector2(0, -body_size.y / 2.0)
 
 
 func _make_frames() -> SpriteFrames:
 	var sf := Enemy.new_frames()
-	Enemy.add_files_anim(sf, "idle", DIR, "wasp-idle", 6, 10.0)
-	Enemy.add_files_anim(sf, "move", DIR, "wasp-move", 3, 12.0)
-	Enemy.add_files_anim(sf, "attack", DIR, "wasp-attack", 2, 12.0)
-	Enemy.add_files_anim(sf, "hurt", DIR, "wasp-hurt", 3, 10.0, false)
-	Enemy.add_files_anim(sf, "die", DIR, "_asp-die", 13, 14.0, false)
+	_add_anim(sf, "idle", "idle", 6, 8.0, true)
+	_add_anim(sf, "move", "walk", 6, 12.0, true)
+	_add_anim(sf, "attack", "attack", 7, 12.0, true)
+	_add_anim(sf, "hurt", "hurt", 3, 10.0, false)
+	_add_anim(sf, "die", "die", 8, 10.0, false)
 	return sf
 
 
+func _add_anim(sf: SpriteFrames, anim: String, folder: String, n: int, fps: float, loop: bool) -> void:
+	sf.add_animation(anim)
+	sf.set_animation_speed(anim, fps)
+	sf.set_animation_loop(anim, loop)
+	for i in n:
+		sf.add_frame(anim, load("%s%s/wasp_%s_%02d.png" % [DIR, folder, folder, i]))
+
+
 func _sprite_anchor() -> Vector2:
-	return Vector2(21, 34)  # el centro del cuerpo queda a 8 px sobre el origen
+	return Vector2(31, 48)  # centro del cuerpo a 8 px sobre el origen (lienzo 64x64, escala 0.5)
+
+
+func _sprite_scale() -> float:
+	return SPRITE_SCALE
 
 
 func _uses_gravity() -> bool:

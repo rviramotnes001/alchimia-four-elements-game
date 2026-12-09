@@ -7,7 +7,7 @@ extends Enemy
 ## interés si te alejas mucho o cambias de nivel, y vuelve a patrullar.
 
 const DIR := "res://art/Enemies/Forest/Satyr/"
-const SPRITE_SCALE := 0.5
+const SPRITE_SCALE := 0.6
 
 enum State { PATROL, CHASE, ATTACK, RECOVER }
 
@@ -28,7 +28,7 @@ var _atk_cd := 0.0
 
 func _setup() -> void:
 	max_health = 4
-	body_size = Vector2(18, 30)
+	body_size = Vector2(20, 34)
 	contact_damage = 1
 	drop_chance = 0.85
 	drop_count = Vector2i(2, 3)
@@ -59,7 +59,7 @@ func _add_anim(sf: SpriteFrames, anim: String, folder: String, n: int, fps: floa
 
 
 func _sprite_anchor() -> Vector2:
-	return Vector2(32, 60)  # pies en la base del cuerpo (lienzo 64x64, escala 0.5)
+	return Vector2(32, 60)  # pies en la base del cuerpo (lienzo 64x64, escala 0.6)
 
 
 func _sprite_scale() -> float:

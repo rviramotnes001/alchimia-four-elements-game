@@ -12,6 +12,7 @@ var ENEMIES: Array = [
 	["Gota de agua (EnemyWater)", EnemyWater],
 	["Guardián (EnemyGuardian)", EnemyGuardian],
 	["Gólem (EnemyGolem)", EnemyGolem],
+	["JEFE AGUA (Pixellab, carpeta)", "res://art/Enemies/_pixellab/boss_water_golem"],
 ]
 
 var _page := 0
@@ -51,15 +52,24 @@ func _show_page() -> void:
 	_cells.clear()
 	_ground_lines.clear()
 	var entry: Array = ENEMIES[_page]
-	var e: Enemy = entry[1].new()
-	var sf: SpriteFrames = e._make_frames()
-	var anchor: Vector2 = e._sprite_anchor()
-	var sc: float = e._sprite_scale()
-	e.free()
+	var sf: SpriteFrames
+	var anchor := Vector2.ZERO
+	var sc := 1.0
+	if entry[1] is String:
+		sf = _frames_from_dir(entry[1])
+		anchor = Vector2(64, 92)
+	else:
+		var e: Enemy = entry[1].new()
+		sf = e._make_frames()
+		anchor = e._sprite_anchor()
+		sc = e._sprite_scale()
+		e.free()
 	var names := sf.get_animation_names()
 	var n := names.size()
 	var cols := 3 if n <= 6 else 4
 	var zoom := 2.0 if cols == 3 else 1.0
+	if entry[1] is String:
+		zoom = 1.5
 	var rows := int(ceil(float(n) / cols))
 	var cw := 640.0 / cols
 	var ch := minf(150.0, 320.0 / rows)
@@ -82,6 +92,33 @@ func _show_page() -> void:
 	_title.text = "%s   (%d/%d)   escala en juego %.2f  ·  vista x%.0f" % [entry[0], _page + 1, ENEMIES.size(), sc, zoom]
 	_apply_speed()
 	queue_redraw()
+
+
+## Carga cada subcarpeta de `dir` como una animación (png ordenados). Útil para ver arte nuevo sin integrarlo.
+func _frames_from_dir(dir: String) -> SpriteFrames:
+	var sf := Enemy.new_frames()
+	var d := DirAccess.open(dir)
+	if d == null:
+		return sf
+	var subs := Array(d.get_directories())
+	subs.sort()
+	for sub in subs:
+		if sub == "candidates":
+			continue
+		var files: Array = []
+		for f in DirAccess.get_files_at("%s/%s" % [dir, sub]):
+			if f.ends_with(".png"):
+				files.append(f)
+		files.sort()
+		if files.is_empty():
+			continue
+		var loop: bool = sub in ["idle", "walk", "run", "charge", "stun"]
+		sf.add_animation(sub)
+		sf.set_animation_speed(sub, 9.0)
+		sf.set_animation_loop(sub, loop)
+		for f in files:
+			sf.add_frame(sub, load("%s/%s/%s" % [dir, sub, f]))
+	return sf
 
 
 func _draw() -> void:

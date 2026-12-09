@@ -445,7 +445,13 @@ func _start_cast(element: int) -> void:
 	attack_started.emit()
 
 
+var _tint_tween: Tween
+
+
 func _tint_weapon(element: int) -> void:
+	if _tint_tween != null:
+		_tint_tween.kill()
+		_tint_tween = null
 	sprite.self_modulate = Color.WHITE if element == Elements.NONE \
 		else Elements.primary(element).lerp(Color.WHITE, 0.55)
 
@@ -490,7 +496,12 @@ func _end_attack() -> void:
 	_attack_cd = attack_cooldown
 	_swing_element = Elements.NONE
 	_cast_element = Elements.NONE
-	_tint_weapon(Elements.NONE)
+	if sprite.self_modulate != Color.WHITE and sprite.animation in PlayerCombo.anims():
+		# El tinte del elemento se desvanece durante la transición en vez de cortarse de golpe.
+		_tint_tween = create_tween()
+		_tint_tween.tween_property(sprite, "self_modulate", Color.WHITE, 0.2)
+	else:
+		_tint_weapon(Elements.NONE)
 	sword_hitbox.set_deferred("monitoring", false)
 
 

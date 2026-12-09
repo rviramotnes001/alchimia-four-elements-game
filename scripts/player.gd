@@ -456,7 +456,10 @@ func _on_animation_finished() -> void:
 		if _combo_queued and sprite.animation in PlayerCombo.anims() and _combo_step < PlayerCombo.SWINGS.size() - 1:
 			_start_attack(_combo_step + 1)
 		else:
+			var was_swing: bool = sprite.animation in PlayerCombo.anims()
 			_end_attack()
+			if was_swing and sprite.sprite_frames.has_animation(&"transition"):
+				sprite.play(&"transition")
 
 
 func _fire_arrow() -> void:
@@ -774,6 +777,9 @@ func _update_animation() -> void:
 
 	if is_swimming() and sprite.sprite_frames.has_animation(&"swim"):
 		anim = "swim"
+	# Tras un golpe, "transition" guarda la espada y vuelve a la pose idle (se corta si el jugador se mueve).
+	if sprite.animation == &"transition" and sprite.is_playing() and anim == "idle":
+		return
 	if sprite.animation != anim:
 		sprite.play(anim)
 

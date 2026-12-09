@@ -49,9 +49,15 @@ static func apply(player: Node) -> void:
 		var durs: Array = sw["dur"]
 		for f in durs.size():
 			sf.add_frame(name, load("res://" + DIR % [i + 1, i + 1, f]), durs[f])
+	# Transición de salida: guarda la espada y termina en la pose idle (6 cuadros).
+	sf.add_animation(&"transition")
+	sf.set_animation_speed(&"transition", 30.0)
+	sf.set_animation_loop(&"transition", false)
+	for f in 6:
+		sf.add_frame(&"transition", load("res://art/Player/transition/transition_%02d.png" % f))
 	sprite.sprite_frames = sf
 	var fix := func() -> void:
-		if sprite.animation in anims():
+		if sprite.animation in anims() or sprite.animation == &"transition":
 			sprite.position = SWING_POS
 		elif sprite.animation != &"swim":
 			sprite.position = BASE_POS

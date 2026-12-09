@@ -6,7 +6,8 @@ extends Enemy
 ## mucho vuelve a enterrarse. Mientras está enterrada no se le puede dañar.
 ## Se puede PISAR una vez fuera.
 
-const DIR := "res://art/Enemies/Forest/Plant"
+const DIR := "res://art/Enemies/Forest/Mandrake/"
+const SPRITE_SCALE := 0.75
 
 enum State { HIDDEN, EMERGE, CHASE, ATTACK, RECOVER, BURROW, RETURN }
 
@@ -44,7 +45,7 @@ func _setup() -> void:
 	drop_weight_coin = 3.0
 	drop_weight_food = 3.0
 	drop_weight_essence = 4.0
-	sprite_faces = -1
+	sprite_faces = 1
 	facing = -1
 
 
@@ -131,17 +132,29 @@ func _start_burrow() -> void:
 
 func _make_frames() -> SpriteFrames:
 	var sf := Enemy.new_frames()
-	Enemy.add_files_anim(sf, "idle", DIR, "mandrake-idle", 4, 6.0)
-	Enemy.add_files_anim(sf, "show", DIR, "mandrake-show", 5, 10.0, false)
-	Enemy.add_files_anim(sf, "run", DIR, "mandrake-run", 6, 11.0)
-	Enemy.add_files_anim(sf, "attack", DIR, "mandrake-attack", 7, 11.0, false)
-	Enemy.add_files_anim(sf, "hurt", DIR, "mandrake-hurt", 3, 10.0, false)
-	Enemy.add_files_anim(sf, "die", DIR, "mandrake-die", 10, 10.0, false)
+	_add_anim(sf, "idle", "idle", 6, 6.0, true)
+	_add_anim(sf, "show", "show", 5, 10.0, false)
+	_add_anim(sf, "run", "walk", 6, 10.0, true)
+	_add_anim(sf, "attack", "attack", 7, 11.0, false)
+	_add_anim(sf, "hurt", "hurt", 3, 10.0, false)
+	_add_anim(sf, "die", "die", 8, 10.0, false)
 	return sf
 
 
+func _add_anim(sf: SpriteFrames, anim: String, folder: String, n: int, fps: float, loop: bool) -> void:
+	sf.add_animation(anim)
+	sf.set_animation_speed(anim, fps)
+	sf.set_animation_loop(anim, loop)
+	for i in n:
+		sf.add_frame(anim, load("%s%s/mandrake_%s_%02d.png" % [DIR, folder, folder, i]))
+
+
 func _sprite_anchor() -> Vector2:
-	return Vector2(36, 37)
+	return Vector2(32, 43)  # pies en la base del cuerpo (lienzo 64x48, escala 0.75)
+
+
+func _sprite_scale() -> float:
+	return SPRITE_SCALE
 
 
 func _build_body() -> void:

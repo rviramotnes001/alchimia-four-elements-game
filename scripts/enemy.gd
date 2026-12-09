@@ -79,6 +79,7 @@ var _body_shape: CollisionShape2D
 
 
 func _ready() -> void:
+	z_index = -1  # como Erek: el pasto procedural (z 0) se dibuja por delante y les cubre los pies
 	collision_layer = 4
 	collision_mask = 1
 	# Pendientes de 45° exactos cuentan como suelo (con el límite por defecto se tratan como pared

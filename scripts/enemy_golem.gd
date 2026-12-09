@@ -32,7 +32,10 @@ var _special_cd := 3.0
 var _wave_done := false
 var _wave_mode := false
 var _hurt_t := 0.0
-var _last_special := &""
+var _pat_i := 0  # posición dentro del patrón de la fase
+var _tide_side := 1
+var _geyser_alt := 0
+var _rat_side := 1
 var _combo := 0  # ondas extra pendientes (fase 3)
 var _charge_t := 0.0
 var _trail_t := 0.0
@@ -132,6 +135,7 @@ func take_damage(amount: int, from_x: float) -> void:
 	var np := 1 + int(health <= max_health * PHASE2_AT) + int(health <= max_health * PHASE3_AT)
 	if np != phase:
 		phase = np
+		_pat_i = 0
 		_special_cd = 1.5
 		melee_off()
 		g = G.ROAR
@@ -299,7 +303,8 @@ func _minion_tick(delta: float) -> void:
 		return
 	var rat := load("res://scenes/enemy_slime.tscn").instantiate() as Enemy
 	rat.boss_loot = true
-	var side := 1 if randf() < 0.5 else -1
+	_rat_side = -_rat_side
+	var side := _rat_side
 	if player != null and absf(player.global_position.x - 110.0) < 90.0:
 		side = 1
 	elif player != null and absf(player.global_position.x - 950.0) < 90.0:
@@ -309,19 +314,19 @@ func _minion_tick(delta: float) -> void:
 	_minions.append(rat)
 
 
+## Patrón FIJO de ataques por fase (se repite en orden), para que el jugador aprenda la pelea.
+## Entre uno y otro el Gólem camina hacia ti y golpea si estás cerca (el cooldown también es fijo).
+const PATTERNS := {
+	1: [&"wave", &"jump", &"wave"],
+	2: [&"geysers", &"spit", &"charge", &"wave", &"jump"],
+	3: [&"wave2", &"geysers", &"spit", &"tide", &"charge", &"jump"],
+}
+
+
 func _start_special() -> void:
-	var pool: Array = []
-	match phase:
-		1:
-			pool = [[&"wave", 3], [&"jump", 1]]
-		2:
-			pool = [[&"wave", 2], [&"geysers", 4], [&"spit", 3], [&"charge", 3], [&"jump", 1]]
-		_:
-			pool = [[&"wave2", 3], [&"geysers", 3], [&"spit", 2], [&"charge", 4], [&"jump", 2], [&"tide", 3]]
-	var pick: StringName = _roll(pool)
-	if pick == _last_special and pool.size() > 1:
-		pick = _roll(pool)
-	_last_special = pick
+	var pat: Array = PATTERNS[phase]
+	var pick: StringName = pat[_pat_i % pat.size()]
+	_pat_i += 1
 	match pick:
 		&"geysers":
 			_start_geysers()
@@ -339,18 +344,6 @@ func _start_special() -> void:
 		_:
 			_combo = 0
 			_start_wind(true)
-
-
-func _roll(pool: Array) -> StringName:
-	var total := 0
-	for e in pool:
-		total += int(e[1])
-	var r := randi() % maxi(total, 1)
-	for e in pool:
-		r -= int(e[1])
-		if r < 0:
-			return e[0]
-	return pool[0][0]
 
 
 func _start_jump() -> void:
@@ -410,10 +403,13 @@ func _start_geysers() -> void:
 
 
 func _spawn_geysers() -> void:
+	_geyser_alt += 1
 	var n := phase + 1
 	var warn := 0.9 if phase < 3 else 0.75
 	for i in n:
-		var x := player.global_position.x + (i - (n - 1) / 2.0) * 52.0 + randf_range(-8.0, 8.0)
+		# Alterna entre dos formaciones fijas: una cae justo bajo el jugador y la otra queda a los lados.
+		var shift := 26.0 if _geyser_alt % 2 == 1 else 0.0
+		var x := player.global_position.x + (i - (n - 1) / 2.0) * 52.0 + shift
 		GolemGeyser.spawn(get_parent(), Vector2(clampf(x, 130.0, 930.0), global_position.y), warn, 2)
 
 
@@ -442,7 +438,8 @@ func _start_tide() -> void:
 
 func _spawn_tide() -> void:
 	# Nace fuera de pantalla, al lado contrario del que mira el jugador; la flecha avisa en el borde.
-	var dir := -1 if randf() < 0.5 else 1
+	_tide_side = -_tide_side  # alterna de lado en cada marea
+	var dir := _tide_side
 	var start := Vector2(player.global_position.x - dir * 340.0, global_position.y)
 	GolemTide.spawn(get_parent(), start, dir, 290.0)
 

@@ -9,7 +9,7 @@ var damage := 2
 var lifetime := 2.2
 var _t := 0.0
 const ART := "res://art/Enemies/Forest/Water Boss/packed/"
-const WAVE_ART := "res://art/Enemies/Forest/Water Golem/fx/wave_low/wave_low_00.png"
+const WAVE_ART := "res://art/Enemies/Forest/Water Golem/fx/tide_wave/tide_wave_00.png"
 
 
 static func spawn(parent: Node, pos: Vector2, dir: int, dmg := 2, spd := 130.0) -> Shockwave:
@@ -27,11 +27,13 @@ func _ready() -> void:
 	collision_mask = 3
 	var cs := CollisionShape2D.new()
 	cs.shape = RectangleShape2D.new()
-	(cs.shape as RectangleShape2D).size = Vector2(36, 16)
-	cs.position = Vector2(0, -8)
+	(cs.shape as RectangleShape2D).size = Vector2(34, 22)
+	cs.position = Vector2(0, -11)
 	add_child(cs)
 	if ResourceLoader.exists(WAVE_ART):
-		var wspr := GolemFx.sprite("wave_low", 4, 10.0, true, Vector2(24, 17))
+		# Versión chica de la marea (mismo dibujo a la mitad): se lee como una ola que rueda, no como un charco plano.
+		var wspr := GolemFx.sprite("tide_wave", 6, 10.0, true, Vector2(48, 80))
+		wspr.scale = Vector2(0.5, 0.5)
 		wspr.flip_h = direction < 0  # el dibujo viaja hacia la derecha
 		add_child(wspr)
 	elif ResourceLoader.exists(ART + "shockwave-00.png"):

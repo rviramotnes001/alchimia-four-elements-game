@@ -72,6 +72,9 @@ static func apply(player: Node) -> void:
 		for f in range(1, 6):
 			sf.add_frame(tname, load("res://art/Player/transition_after%d/transition_after%d_%02d.png" % [n, n, f]))
 	sprite.sprite_frames = sf
+	# El proyecto usa interpolación de física: al cambiar la posición del sprite entre animaciones (64x64 contra
+	# 48x36) el motor la deslizaba durante un tick y Erek "subía y bajaba" un instante. Se desactiva para el sprite.
+	sprite.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	# La posición del sprite se corrige justo antes de dibujar cada cuadro, así nunca hay un cuadro
 	# con la animación nueva y el desplazamiento viejo (eso se veía como un "tick" o salto).
 	var fix := func() -> void:

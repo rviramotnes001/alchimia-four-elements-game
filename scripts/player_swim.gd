@@ -1,9 +1,8 @@
-class_name TestSwim
+class_name PlayerSwim
 extends RefCounted
-## PRUEBA TEMPORAL (rama test-swim): agrega la animación "swim" de Pixellab.
-## Para quitarla: borrar este archivo y la línea `TestSwim.apply(self)` y el bloque "swim" de player.gd (o volver a main).
+## Agrega la animación "swim" (Pixellab, 8 frames) al sprite del jugador y ajusta su posición.
 
-const DIR := "res://art/Player/_pixellab/swim/swim_%02d.png"
+const DIR := "res://art/Player/swim/swim_%02d.png"
 const FRAMES := 8
 const BASE_POS := Vector2(5, -18)
 const SWIM_POS := Vector2(-6, -30)  # cuerpo centrado en el jugador y a la altura de la superficie

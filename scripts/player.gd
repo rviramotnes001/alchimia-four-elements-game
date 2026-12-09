@@ -120,6 +120,7 @@ var _hit_targets: Array[Node] = []
 
 func _ready() -> void:
 	sprite.animation_finished.connect(_on_animation_finished)
+	TestSwim.apply(self)  # PRUEBA TEMPORAL (rama test-swim)
 	sprite.frame_changed.connect(_on_frame_changed)
 	sword_hitbox.area_entered.connect(_on_sword_hit)
 	elemental.power_used.connect(_on_power_used)
@@ -741,6 +742,8 @@ func _update_animation() -> void:
 	# Nota: idle_bow, jump_bow, apex_bow y fall_bow existen en erek_frames.tres
 	# pero no se usan (muy pocos cuadros). El arco solo se ve al disparar.
 
+	if is_swimming() and sprite.sprite_frames.has_animation(&"swim"):  # PRUEBA TEMPORAL
+		anim = "swim"
 	if sprite.animation != anim:
 		sprite.play(anim)
 

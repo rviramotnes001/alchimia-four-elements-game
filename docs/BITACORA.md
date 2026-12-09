@@ -696,3 +696,12 @@ Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 t
 - Retratos de diálogo: bustos grandes sin fondo (`art/Portraits/erek_bust.png`, `golem_bust.png`, recortados de los originales) apoyados en el borde inferior; barra inferior de 130 px.
 - Gólem: el idle ahora se anima durante el diálogo (antes quedaba congelado en el cuadro 0). Retratos un poco más chicos (148 px).
 - Gólem: la sala se bloquea mientras vive (muro a la izquierda + World.boss_locked); hurtbox más grande (cubre los brazos); más ratas con 75% de flechas.
+
+
+## Animaciones nuevas de Erek con Pixellab (8 dic)
+- **Nado**: animación `swim` (8 cuadros, `art/Player/swim/`) que se usa cuando `is_swimming()`. Código en `scripts/player_swim.gd`.
+- **Combo de espada de 3 golpes** (`scripts/player_combo.gd`, cuadros en `art/Player/swing1..3/`, 12 cuadros de 64x64 cada uno). Se encadena pulsando ataque otra vez durante el golpe; si ya se pidió el siguiente se corta la recuperación. Daño 1/1/2, impulso hacia adelante por golpe y hitbox más grande por golpe (alcance acorde a la espada dibujada). El cuadro del impacto dura más ("cámara lenta") para dar peso. Datos de cada golpe (velocidad, cuadros con daño, duración por cuadro, hitbox) en `PlayerCombo.SWINGS`.
+- **Transiciones** `transition1..3` (`art/Player/transition_after1..3/`): al terminar un golpe sin encadenar, guardan la espada y terminan idénticas al primer cuadro del idle. Se cortan si el jugador se mueve o ataca. El tinte del elemento se desvanece durante la transición.
+- **Lecciones**: el proyecto tiene `physics_interpolation=true`; al cambiar la posición del sprite entre animaciones de distinto tamaño (64x64 contra el idle de 48x36) el motor la deslizaba un tick y Erek "subía y bajaba". Solución: `sprite.physics_interpolation_mode = OFF` y corregir la posición justo antes de dibujar (`frame_pre_draw`). Los lienzos de Pixellab van con los pies abajo; el sprite se coloca en (5,-32) (el idle en (5,-18)).
+- Pendiente: animaciones `cast` y `crouch`; el arco no usa el combo.
+- Los archivos originales de Pixellab quedan en `art/Player/_pixellab/` (sin versionar).

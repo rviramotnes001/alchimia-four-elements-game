@@ -28,6 +28,15 @@ const SWINGS: Array[Dictionary] = [
 ]
 
 
+## Ajuste vertical (px) por cuadro de cada transición: en algunos cuadros los pies de Pixellab quedan 1 px más
+## abajo que en el idle, y al enderezarse se veía un saltito justo antes de pasar al idle.
+const TRANSITION_Y := {
+	&"transition1": [0, 0, 0, 0, 0],
+	&"transition2": [-1, -1, 0, 0, 0],
+	&"transition3": [-1, -1, 0, 0, 0],
+}
+
+
 static func transition_anim(step: int) -> StringName:
 	return StringName("transition%d" % (step + 1))
 
@@ -68,7 +77,10 @@ static func apply(player: Node) -> void:
 	var fix := func() -> void:
 		if not is_instance_valid(sprite):
 			return
-		if sprite.animation in anims() or String(sprite.animation).begins_with("transition"):
+		if TRANSITION_Y.has(sprite.animation):
+			var ys: Array = TRANSITION_Y[sprite.animation]
+			sprite.position = SWING_POS + Vector2(0, ys[mini(sprite.frame, ys.size() - 1)])
+		elif sprite.animation in anims():
 			sprite.position = SWING_POS
 		elif sprite.animation != &"swim":
 			sprite.position = BASE_POS

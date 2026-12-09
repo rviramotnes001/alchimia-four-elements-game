@@ -4,15 +4,17 @@ extends EnemySatyr
 ## Guardián de las raíces (mini-jefe de D5). Sátiro anciano enorme con garrote; 14 de vida y golpe fuerte.
 ## Al caer entrega (una sola vez) la llave de la Cripta. Arte: art/Enemies/Forest/Guardian.
 
-const GDIR := "res://art/Enemies/Forest/Guardian/packed"
-const ANCHOR := Vector2(47, 68)  # pies (lienzo 95x68); el dibujo mira a la IZQUIERDA
+const GDIR := "res://art/Enemies/Forest/Guardian/"
+const G_SCALE := 0.7
+const ANCHOR := Vector2(47, 92)  # pies (lienzo 96x96, escala 0.7); el dibujo de Pixellab mira a la DERECHA
 @export var reward_key := "cripta"
 
 
 func _setup() -> void:
 	super._setup()
 	max_health = 14
-	body_size = Vector2(30, 56)
+	sprite_faces = 1
+	body_size = Vector2(32, 62)
 	contact_damage = 1
 	attack_damage = 3
 	attack_range = 52.0
@@ -30,17 +32,29 @@ func _setup() -> void:
 
 func _make_frames() -> SpriteFrames:
 	var sf := Enemy.new_frames()
-	Enemy.add_files_anim(sf, "idle", GDIR, "guardian-idle", 4, 6.0)
-	Enemy.add_files_anim(sf, "run", GDIR, "guardian-run", 6, 9.0)
-	Enemy.add_files_anim(sf, "chase", GDIR, "guardian-run", 6, 12.0)
-	Enemy.add_files_anim(sf, "attack", GDIR, "guardian-attack", 7, 9.0, false)  # 0-2 levanta, 3-5 golpe, 6 recupera
-	Enemy.add_files_anim(sf, "hurt", GDIR, "guardian-hurt", 3, 10.0, false)
-	Enemy.add_files_anim(sf, "die", GDIR, "guardian-die", 8, 8.0, false)
+	_g_anim(sf, "idle", "idle", 6, 6.0, true)
+	_g_anim(sf, "run", "walk", 6, 8.0, true)
+	_g_anim(sf, "chase", "walk", 6, 11.0, true)
+	_g_anim(sf, "attack", "attack", 7, 9.0, false)  # 0-2 levanta, 3-5 golpe, 6 recupera
+	_g_anim(sf, "hurt", "hurt", 3, 10.0, false)
+	_g_anim(sf, "die", "die", 8, 8.0, false)
 	return sf
+
+
+func _g_anim(sf: SpriteFrames, anim: String, folder: String, n: int, fps: float, loop: bool) -> void:
+	sf.add_animation(anim)
+	sf.set_animation_speed(anim, fps)
+	sf.set_animation_loop(anim, loop)
+	for i in n:
+		sf.add_frame(anim, load("%s%s/guardian_%s_%02d.png" % [GDIR, folder, folder, i]))
 
 
 func _sprite_anchor() -> Vector2:
 	return ANCHOR
+
+
+func _sprite_scale() -> float:
+	return G_SCALE
 
 
 func take_damage(amount: int, from_x: float) -> void:

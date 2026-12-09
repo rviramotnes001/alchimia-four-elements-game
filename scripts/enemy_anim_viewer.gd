@@ -69,7 +69,9 @@ func _show_page() -> void:
 	var cols := 3 if n <= 6 else 4
 	var zoom := 2.0 if cols == 3 else 1.0
 	if entry[1] is String:
-		zoom = 1.5
+		zoom = 1.5 if cols == 3 else 1.1
+		for an in names:
+			sf.set_animation_speed(an, 9.0)
 	var rows := int(ceil(float(n) / cols))
 	var cw := 640.0 / cols
 	var ch := minf(150.0, 320.0 / rows)

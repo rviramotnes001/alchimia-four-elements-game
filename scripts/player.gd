@@ -121,6 +121,7 @@ var _hit_targets: Array[Node] = []
 func _ready() -> void:
 	sprite.animation_finished.connect(_on_animation_finished)
 	PlayerSwim.apply(self)
+	TestAttack2.apply(self)  # PRUEBA TEMPORAL (rama test-attack2)
 	sprite.frame_changed.connect(_on_frame_changed)
 	sword_hitbox.area_entered.connect(_on_sword_hit)
 	elemental.power_used.connect(_on_power_used)

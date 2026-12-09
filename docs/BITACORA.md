@@ -705,3 +705,13 @@ Quita enemigos hasta cumplir el presupuesto y la separación de EnemyZones (12 t
 - **Lecciones**: el proyecto tiene `physics_interpolation=true`; al cambiar la posición del sprite entre animaciones de distinto tamaño (64x64 contra el idle de 48x36) el motor la deslizaba un tick y Erek "subía y bajaba". Solución: `sprite.physics_interpolation_mode = OFF` y corregir la posición justo antes de dibujar (`frame_pre_draw`). Los lienzos de Pixellab van con los pies abajo; el sprite se coloca en (5,-32) (el idle en (5,-18)).
 - Pendiente: animaciones `cast` y `crouch`; el arco no usa el combo.
 - Los archivos originales de Pixellab quedan en `art/Player/_pixellab/` (sin versionar).
+
+## Enemigos nuevos con Pixellab (9 dic)
+
+Se recrean los enemigos del bosque con el estilo de Erek (arte en `art/Enemies/_pixellab/`, copiado a `art/Enemies/Forest/<Nombre>/<anim>/`).
+- **Hechos:** rata (`enemy_slime`, 0.5, muerde al acercarse), lobo (`enemy_boar`, 0.75), avispa (`enemy_bat`, 0.5), sátiro (`enemy_satyr`, 0.6), mandrágora (`enemy_mandrake`, 0.75, anim `show`), gota de agua (`enemy_water`, 0.5).
+- **Pendiente:** Guardián y Gólem (jefes, siguen con arte viejo).
+- **Convención:** cada script define `SPRITE_SCALE`, `_sprite_scale()`, `_sprite_anchor()` (pies en la base del lienzo), `sprite_faces = 1` (el arte mira a la derecha) y `_ground_sink()` (2 px).
+- **Pies/pasto:** los enemigos usan `z_index = -1` como Erek para que el pasto procedural les cubra los pies; el dibujo se hunde `GROUND_SINK` (2 px) en `enemy.gd`.
+- **Sala de prueba:** `scenes/test_enemigos.tscn` (F6) muestra todas las animaciones por enemigo (pausa, frame a frame, velocidad, línea de suelo).
+- Ojo: los frames editados a mano de mandrágora (walk/attack/hurt/die) tienen los pies 2-4 px más arriba que el reposo.

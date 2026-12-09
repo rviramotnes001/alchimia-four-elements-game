@@ -38,10 +38,8 @@ enum Weapon { SWORD, BOW }
 @export var attack_move_factor: float = 0.35
 @export var attack_cooldown: float = 0.08
 @export var attack_damage: int = 1
-## Cuadros de la animación "attack" en los que la espada hace daño (inicio, fin).
+## Cuadros de la animación "attack" (vieja, sin usar con espada) en los que la espada hace daño.
 @export var attack_active_frames: Vector2i = Vector2i(4, 8)
-## Igual, para el segundo golpe del combo ("attack2").
-@export var attack2_active_frames: Vector2i = Vector2i(3, 5)
 ## Pausa breve al conectar un golpe (segundos). 0 la desactiva.
 @export var hitstop: float = 0.06
 
@@ -123,7 +121,7 @@ var _hit_targets: Array[Node] = []
 func _ready() -> void:
 	sprite.animation_finished.connect(_on_animation_finished)
 	PlayerSwim.apply(self)
-	TestAttack2.apply(self)  # PRUEBA TEMPORAL (rama test-attack2)
+	PlayerCombo.apply(self)
 	sprite.frame_changed.connect(_on_frame_changed)
 	sword_hitbox.area_entered.connect(_on_sword_hit)
 	elemental.power_used.connect(_on_power_used)
@@ -311,9 +309,9 @@ func _move(delta: float) -> void:
 		AudioManager.play_sfx(&"weapon_swap", -4.0)
 
 	# Ataque
-	if state == State.ATTACK and weapon == Weapon.SWORD and sprite.animation == "attack" \
+	if state == State.ATTACK and weapon == Weapon.SWORD and _combo_step < PlayerCombo.SWINGS.size() - 1 \
 			and Input.is_action_just_pressed("attack"):
-		_combo_queued = true  # segundo golpe del combo al terminar el primero
+		_combo_queued = true  # siguiente golpe del combo
 	if state == State.NORMAL and _attack_cd <= 0.0 and Input.is_action_just_pressed("attack"):
 		if weapon == Weapon.BOW and arrows <= 0:
 			_attack_cd = 0.3
@@ -407,10 +405,13 @@ func _detect_landing() -> void:
 # -------------------------------------------------------------------- Ataque
 
 var _combo_queued := false
+var _combo_step := 0   # 0..2: golpe actual del combo de espada
+var _swing_damage := 1
 
 
-func _start_attack(sword_anim: StringName = &"attack") -> void:
+func _start_attack(step: int = 0) -> void:
 	_combo_queued = false
+	_combo_step = step
 	state = State.ATTACK
 	_hit_targets.clear()
 	_arrow_fired = false
@@ -423,7 +424,12 @@ func _start_attack(sword_anim: StringName = &"attack") -> void:
 		# Espada elemental: gasta un poco de energía si hay elemento activo.
 		_swing_element = elemental.try_weapon_element(elemental.weapon_cost_sword)
 		_tint_weapon(_swing_element)
-		sprite.play(sword_anim)
+		var sw: Dictionary = PlayerCombo.SWINGS[step]
+		_swing_damage = attack_damage * int(sw["damage"])
+		var shape := sword_hitbox.get_node("CollisionShape2D") as CollisionShape2D
+		(shape.shape as RectangleShape2D).size = sw["hit_size"]
+		shape.position = Vector2(float(sw["hit_x"]) - 14.0, sw["hit_y"])
+		sprite.play(sw["anim"])
 		AudioManager.play_sfx(&"sword_swing", 0.0, 0.06)
 	attack_started.emit()
 
@@ -445,9 +451,10 @@ func _tint_weapon(element: int) -> void:
 
 
 func _on_animation_finished() -> void:
-	if state == State.ATTACK and sprite.animation in ["attack", "attack2", "bow_attack", "bow_attack_air"]:
-		if sprite.animation == "attack" and _combo_queued and sprite.sprite_frames.has_animation(&"attack2"):
-			_start_attack(&"attack2")
+	if state == State.ATTACK and (sprite.animation in PlayerCombo.anims() \
+			or sprite.animation in ["bow_attack", "bow_attack_air"]):
+		if _combo_queued and sprite.animation in PlayerCombo.anims() and _combo_step < PlayerCombo.SWINGS.size() - 1:
+			_start_attack(_combo_step + 1)
 		else:
 			_end_attack()
 
@@ -474,6 +481,8 @@ func _fire_arrow() -> void:
 
 func _end_attack() -> void:
 	state = State.NORMAL
+	_combo_step = 0
+	_combo_queued = false
 	_attack_cd = attack_cooldown
 	_swing_element = Elements.NONE
 	_cast_element = Elements.NONE
@@ -491,9 +500,16 @@ func _on_frame_changed() -> void:
 		if (sprite.animation == "bow_attack" and sprite.frame >= bow_release_frame) \
 				or (sprite.animation == "bow_attack_air" and sprite.frame >= bow_release_frame_air):
 			_fire_arrow()
-	if not sprite.animation in ["attack", "attack2"] or state != State.ATTACK:
+	if not sprite.animation in PlayerCombo.anims() or state != State.ATTACK:
 		return
-	var frames := attack_active_frames if sprite.animation == "attack" else attack2_active_frames
+	var sw: Dictionary = PlayerCombo.SWINGS[_combo_step]
+	var frames: Vector2i = sw["active"]
+	# Si ya se pidió el siguiente golpe, se corta la recuperación y se encadena de inmediato.
+	if _combo_queued and sprite.frame > frames.y and _combo_step < PlayerCombo.SWINGS.size() - 1:
+		_start_attack(_combo_step + 1)
+		return
+	if sprite.frame == frames.x:
+		velocity.x = facing * float(sw["lunge"])  # impulso hacia el enemigo al conectar el tajo
 	var active := sprite.frame >= frames.x and sprite.frame <= frames.y
 	sword_hitbox.set_deferred("monitoring", active)
 
@@ -508,7 +524,7 @@ func _on_sword_hit(area: Area2D) -> void:
 		return
 	_hit_targets.append(target)
 	if target.has_method("take_damage"):
-		target.take_damage(attack_damage, global_position.x)
+		target.take_damage(_swing_damage if weapon == Weapon.SWORD else attack_damage, global_position.x)
 		AudioManager.play_sfx(&"sword_hit", 0.0, 0.05)
 		elemental.on_hit_landed()
 		_hit_stop()

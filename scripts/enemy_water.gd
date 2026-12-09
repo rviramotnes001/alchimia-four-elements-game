@@ -6,8 +6,8 @@ extends Enemy
 ## (la puedes saltar o esquivar). Cuerpo a cuerpo es inofensiva salvo el contacto.
 ## Se puede PISAR.
 
-const SHEET := "res://art/Enemies/Forest/Mini Element/Water_Enemy.png"
-const CELL := Vector2i(64, 64)
+const DIR := "res://art/Enemies/Forest/Water Drop/"
+const SPRITE_SCALE := 0.5
 
 enum State { PATROL, AIM, RECOVER }
 
@@ -16,8 +16,8 @@ enum State { PATROL, AIM, RECOVER }
 @export var shot_damage: int = 1
 @export var shot_speed: float = 120.0
 @export var shoot_cooldown: float = 1.6
-## Cuadro de "attack" en el que sale la gota (0-2 = preparación).
-@export var shoot_frame: int = 3
+## Cuadro de "attack" en el que sale la gota (0-3 = preparación).
+@export var shoot_frame: int = 4
 
 var state: State = State.PATROL
 var _cd := 0.0
@@ -26,7 +26,7 @@ var _shot_fired := false
 
 func _setup() -> void:
 	max_health = 2
-	body_size = Vector2(10, 14)
+	body_size = Vector2(12, 16)
 	stompable = true
 	drop_chance = 0.6
 	drop_weight_coin = 3.0
@@ -39,22 +39,28 @@ func _setup() -> void:
 
 func _make_frames() -> SpriteFrames:
 	var sf := Enemy.new_frames()
-	var tex: Texture2D = load(SHEET)
-	var row := func(r: int, n: int) -> Array:
-		var a := []
-		for c in n:
-			a.append(Vector2i(c, r))
-		return a
-	Enemy.add_sheet_anim(sf, "idle", tex, CELL, row.call(1, 6), 8.0)
-	Enemy.add_sheet_anim(sf, "walk", tex, CELL, row.call(0, 8), 9.0)
-	Enemy.add_sheet_anim(sf, "attack", tex, CELL, row.call(2, 10), 11.0, false)
-	Enemy.add_sheet_anim(sf, "hurt", tex, CELL, row.call(3, 6), 12.0, false)
-	Enemy.add_sheet_anim(sf, "die", tex, CELL, row.call(4, 8), 10.0, false)
+	_add_anim(sf, "idle", "idle", 6, 8.0, true)
+	_add_anim(sf, "walk", "walk", 6, 9.0, true)
+	_add_anim(sf, "attack", "attack", 7, 11.0, false)
+	_add_anim(sf, "hurt", "hurt", 3, 12.0, false)
+	_add_anim(sf, "die", "die", 8, 10.0, false)
 	return sf
 
 
+func _add_anim(sf: SpriteFrames, anim: String, folder: String, n: int, fps: float, loop: bool) -> void:
+	sf.add_animation(anim)
+	sf.set_animation_speed(anim, fps)
+	sf.set_animation_loop(anim, loop)
+	for i in n:
+		sf.add_frame(anim, load("%s%s/water_drop_%s_%02d.png" % [DIR, folder, folder, i]))
+
+
 func _sprite_anchor() -> Vector2:
-	return Vector2(31, 64)
+	return Vector2(23, 43)  # pies en la base del cuerpo (lienzo 48x48, escala 0.5)
+
+
+func _sprite_scale() -> float:
+	return SPRITE_SCALE
 
 
 func _think(delta: float) -> void:

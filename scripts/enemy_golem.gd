@@ -9,11 +9,11 @@ extends Enemy
 ## Fase 3 (<=33%): más rápido; onda de choque DOBLE, lluvia de rocas más densa y embestidas veloces.
 ## Al caer entrega el Agua y marca "golem_defeated".
 
-const DIR := "res://art/Enemies/Forest/Water Boss/packed"
-const SCALE_UP := 1.6
-const ANCHOR := Vector2(52, 80)  # pies del dibujo (lienzo de 96x80); el dibujo mira a la IZQUIERDA
+const DIR := "res://art/Enemies/Forest/Water Golem/"
+const SCALE_UP := 1.25
+const ANCHOR := Vector2(64, 90)  # pies del dibujo (lienzo de 128x96); el dibujo de Pixellab mira a la DERECHA
 
-enum G { INTRO, WALK, WIND, ROCKS, CHARGE, JUMP, RECOVER, ROAR }
+enum G { INTRO, WALK, WIND, GEYSERS, CHARGE, JUMP, RECOVER, ROAR, SPIT, TIDE, STUN_IN, STUN }
 
 const PHASE2_AT := 0.66
 const PHASE3_AT := 0.33
@@ -21,7 +21,7 @@ const CHARGE_SPEED := 150.0
 const JUMP_SPEED := 330.0
 
 @export var chase_speed: float = 38.0
-@export var attack_range: float = 64.0
+@export var attack_range: float = 72.0
 @export var attack_damage: int = 2
 
 var g: G = G.INTRO
@@ -35,6 +35,9 @@ var _hurt_t := 0.0
 var _last_special := &""
 var _combo := 0  # ondas extra pendientes (fase 3)
 var _charge_t := 0.0
+var _trail_t := 0.0
+var _charge_wall := false
+var _stun_len := 2.4
 var _jump_t := 0.0
 var _jump_vx := 0.0
 var _jump_air := false
@@ -46,25 +49,38 @@ var _dlg := 0  # 0 sin empezar, 1 en curso, 2 terminado
 
 func _setup() -> void:
 	max_health = 24
-	body_size = Vector2(48, 62)
+	body_size = Vector2(44, 78)
 	contact_damage = 1
 	knockback = Vector2.ZERO
 	drop_chance = 0.0
-	sprite_faces = -1
+	sprite_faces = 1
 	facing = -1
 	stompable = false
 
 
 func _make_frames() -> SpriteFrames:
 	var sf := Enemy.new_frames()
-	Enemy.add_files_anim(sf, "idle", DIR, "golem-idle", 5, 6.0)
-	Enemy.add_files_anim(sf, "run", DIR, "golem-run", 6, 9.0)
-	Enemy.add_files_anim(sf, "attack", DIR, "golem-attack", 7, 9.0, false)    # 0-2 levanta, 3-6 golpe al suelo
-	Enemy.add_files_anim(sf, "attack2", DIR, "golem-attack2", 10, 11.0, false)  # 0-2 prepara, 3-5 puñetazo, 6 brazo en alto
-	Enemy.add_files_anim(sf, "hurt", DIR, "golem-hurt", 3, 12.0, false)
-	Enemy.add_files_anim(sf, "die", DIR, "golem-die", 8, 7.0, false)
-	Enemy.add_files_anim(sf, "roar", DIR, "golem-roar", 6, 8.0, false)
+	_ga(sf, "idle", "idle", 6, 6.0, true)
+	_ga(sf, "run", "walk", 6, 7.0, true)
+	_ga(sf, "attack", "attack", 7, 9.0, false)    # 0-2 levanta, 3-6 golpe al suelo
+	_ga(sf, "attack2", "attack2", 10, 12.0, false)  # 0-2 prepara, 3-5 puñetazo (extendido en 4), 6-9 regresa
+	_ga(sf, "hurt", "hurt", 3, 12.0, false)
+	_ga(sf, "die", "die", 8, 8.0, false)
+	_ga(sf, "roar", "roar", 6, 8.0, false)
+	_ga(sf, "jump", "jump", 7, 9.0, false)    # 0-1 se agacha, 2-3 en el aire, 4-6 aterriza
+	_ga(sf, "charge", "charge", 6, 12.0, true)
+	_ga(sf, "spit", "spit", 6, 9.0, false)    # 3-4 sueltan las gotas
+	_ga(sf, "stun", "stun", 6, 6.0, true)
+	_ga(sf, "stun_in", "stun_in", 4, 8.0, false)
 	return sf
+
+
+func _ga(sf: SpriteFrames, anim: String, folder: String, n: int, fps: float, loop: bool) -> void:
+	sf.add_animation(anim)
+	sf.set_animation_speed(anim, fps)
+	sf.set_animation_loop(anim, loop)
+	for i in n:
+		sf.add_frame(anim, load("%s%s/water_golem_%s_%02d.png" % [DIR, folder, folder, i]))
 
 
 func _sprite_anchor() -> Vector2:
@@ -91,12 +107,12 @@ func _build_body() -> void:
 	# La zona donde recibe golpes cubre sus brazos (antes era solo el torso y había que pegarse a él).
 	if hurtbox != null and hurtbox.get_child_count() > 0:
 		var hs := hurtbox.get_child(0) as CollisionShape2D
-		(hs.shape as RectangleShape2D).size = Vector2(92, 104)
-		hs.position = Vector2(0, -52)
+		(hs.shape as RectangleShape2D).size = Vector2(86, 96)
+		hs.position = Vector2(0, -48)
 	if _sprite != null:
 		_sprite.scale = Vector2.ONE * SCALE_UP
 		_sprite.position = -ANCHOR * SCALE_UP
-	build_melee(44.0, 40.0)  # zona de golpe pegada al cuerpo
+	build_melee(66.0, 50.0)  # zona de golpe: llega hasta el puño
 
 
 func _play_intro_dialogue() -> void:
@@ -123,7 +139,7 @@ func take_damage(amount: int, from_x: float) -> void:
 		AudioManager.play_sfx(&"golem_roar", -3.0)
 		var w := get_tree().get_first_node_in_group("world")
 		if w != null and w.has_method("show_toast"):
-			w.show_toast("El Gólem se enfurece" if phase == 3 else "El Gólem hace temblar la cueva")
+			w.show_toast("El Gólem se enfurece" if phase == 3 else "El agua empieza a brotar")
 
 
 func _think(delta: float) -> void:
@@ -164,8 +180,9 @@ func _think(delta: float) -> void:
 					_wave_done = true
 					AudioManager.play_sfx(&"golem_shockwave", -4.0)
 					var gp := Vector2(global_position.x, global_position.y)
-					Shockwave.spawn(get_parent(), gp + Vector2(-34, 0), -1, 1, 105.0 + 20.0 * phase)
-					Shockwave.spawn(get_parent(), gp + Vector2(34, 0), 1, 1, 105.0 + 20.0 * phase)
+					Shockwave.spawn(get_parent(), gp + Vector2(-40, 0), -1, 1, 105.0 + 20.0 * phase)
+					Shockwave.spawn(get_parent(), gp + Vector2(40, 0), 1, 1, 105.0 + 20.0 * phase)
+					GolemFx.splash(get_parent(), gp + Vector2(facing * 56, 0), "slam_splash", facing)
 			else:
 				melee_tick(f >= 3 and f <= 5, attack_damage)
 			if not _sprite.is_playing():
@@ -175,36 +192,70 @@ func _think(delta: float) -> void:
 					_start_wind(true)  # segunda onda seguida (fase 3)
 				else:
 					_to_recover(0.9 - 0.15 * phase)
-		G.ROCKS:
+		G.GEYSERS:
 			velocity.x = 0.0
-			if _sprite.frame >= 6 and not _wave_done:
+			if _sprite.frame >= 1 and not _wave_done:
 				_wave_done = true
-				var n := 1 + phase
-				for i in n:
-					var x := player.global_position.x + (i - n / 2.0) * 38.0 + randf_range(-10.0, 10.0)
-					GolemRock.spawn(get_parent(), Vector2(x, global_position.y), 1, 1.1)
+				_spawn_geysers()
 			if not _sprite.is_playing():
-				_to_recover(0.9)
+				_to_recover(1.0)
+		G.SPIT:
+			velocity.x = 0.0
+			if _sprite.frame >= 3 and not _wave_done:
+				_wave_done = true
+				_spit_droplets()
+			if not _sprite.is_playing():
+				_to_recover(0.8)
+		G.TIDE:
+			velocity.x = 0.0
+			if _sprite.frame >= 2 and not _wave_done:
+				_wave_done = true
+				_spawn_tide()
+			if not _sprite.is_playing():
+				_to_recover(1.3)
+		G.STUN_IN:
+			velocity.x = 0.0
+			if not _sprite.is_playing():
+				g = G.STUN
+				_t = _stun_len
+		G.STUN:
+			velocity.x = 0.0  # cristal apagado: ventana para castigarlo
+			_t -= delta
+			if _t <= 0.0:
+				_to_recover(0.4)
 		G.CHARGE:
 			_charge_t -= delta
 			if _charge_t > 0.0:
-				# aviso (primer tramo): rugido quieto; luego corre en línea recta
+				# aviso (primer tramo): rugido quieto; luego corre en línea recta dejando un charco
 				if _charge_t > _charge_len() - 0.55:
 					velocity.x = 0.0
 				else:
 					velocity.x = facing * CHARGE_SPEED * (1.0 + 0.25 * (phase - 2))
 					_body_touch(attack_damage)
+					_trail_t -= delta
+					if _trail_t <= 0.0:
+						_trail_t = 0.13
+						GolemTrail.spawn(get_parent(), global_position + Vector2(-facing * 14, 0))
 				if is_on_wall() and _charge_t < _charge_len() - 0.55:
+					_charge_wall = true
 					_charge_t = 0.0
 			if _charge_t <= 0.0:
 				melee_off()
 				velocity.x = 0.0
-				_to_recover(1.3)  # queda expuesto: ventana para castigarlo
+				if _charge_wall or phase >= 3:
+					g = G.STUN_IN  # chocó con la pared (o, en fase 3, se sobrecalienta): aturdido y expuesto
+					_stun_len = 2.4 if _charge_wall else 1.4
+					_sprite.play("stun_in")
+					AudioManager.play_sfx(&"golem_shockwave", -6.0)
+				else:
+					_to_recover(1.3)  # falló: queda expuesto un instante
 		G.JUMP:
 			_jump_t -= delta
 			if _jump_t > 0.0:
 				velocity.x = 0.0  # se agacha un instante
 				_jump_air = false
+				_sprite.pause()
+				_sprite.frame = 0 if _jump_t > 0.2 else 1
 			else:
 				if not _jump_air:
 					_jump_air = true
@@ -213,11 +264,17 @@ func _think(delta: float) -> void:
 					AudioManager.play_sfx(&"golem_roar", -9.0)
 				elif is_on_floor() and velocity.y >= 0.0:
 					velocity.x = 0.0
-					Shockwave.spawn(get_parent(), global_position + Vector2(-30, 0), -1, 1, 95.0)
-					Shockwave.spawn(get_parent(), global_position + Vector2(30, 0), 1, 1, 95.0)
+					Shockwave.spawn(get_parent(), global_position + Vector2(-34, 0), -1, 1, 95.0)
+					Shockwave.spawn(get_parent(), global_position + Vector2(34, 0), 1, 1, 95.0)
+					GolemFx.splash(get_parent(), global_position, "slam_splash")
 					AudioManager.play_sfx(&"golem_shockwave", -8.0)
+					_sprite.pause()
+					_sprite.frame = 4
+					_sprite.play("jump")  # aterriza: cuadros 4 a 6
 					_to_recover(0.9 - 0.1 * phase)
 				else:
+					_sprite.pause()
+					_sprite.frame = 2 if velocity.y < 0.0 else 3
 					_body_touch(attack_damage)  # cae encima: solo daña su cuerpo
 		G.RECOVER:
 			velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
@@ -258,16 +315,20 @@ func _start_special() -> void:
 		1:
 			pool = [[&"wave", 3], [&"jump", 1]]
 		2:
-			pool = [[&"wave", 3], [&"rocks", 4], [&"charge", 3], [&"jump", 2]]
+			pool = [[&"wave", 2], [&"geysers", 4], [&"spit", 3], [&"charge", 3], [&"jump", 1]]
 		_:
-			pool = [[&"wave2", 3], [&"rocks", 3], [&"charge", 4], [&"jump", 3]]
+			pool = [[&"wave2", 3], [&"geysers", 3], [&"spit", 2], [&"charge", 4], [&"jump", 2], [&"tide", 3]]
 	var pick: StringName = _roll(pool)
 	if pick == _last_special and pool.size() > 1:
 		pick = _roll(pool)
 	_last_special = pick
 	match pick:
-		&"rocks":
-			_start_rocks()
+		&"geysers":
+			_start_geysers()
+		&"spit":
+			_start_spit()
+		&"tide":
+			_start_tide()
 		&"charge":
 			_start_charge()
 		&"jump":
@@ -323,6 +384,8 @@ func _start_charge() -> void:
 	g = G.CHARGE
 	facing = 1 if dx_to_player() >= 0.0 else -1
 	_charge_t = _charge_len()
+	_charge_wall = false
+	_trail_t = 0.0
 	_special_cd = 4.5 - 0.5 * phase
 	AudioManager.play_sfx(&"golem_roar", -6.0)
 
@@ -338,12 +401,50 @@ func _start_wind(wave: bool) -> void:
 		_special_cd = 4.0 - 0.6 * phase
 
 
-func _start_rocks() -> void:
-	g = G.ROCKS
+func _start_geysers() -> void:
+	g = G.GEYSERS
 	_wave_done = false
 	facing = 1 if dx_to_player() >= 0.0 else -1
-	_sprite.play("attack2")
+	_sprite.play("roar")
 	_special_cd = 5.0 - 0.8 * phase
+
+
+func _spawn_geysers() -> void:
+	var n := phase + 1
+	var warn := 0.9 if phase < 3 else 0.75
+	for i in n:
+		var x := player.global_position.x + (i - (n - 1) / 2.0) * 52.0 + randf_range(-8.0, 8.0)
+		GolemGeyser.spawn(get_parent(), Vector2(clampf(x, 130.0, 930.0), global_position.y), warn, 2)
+
+
+func _start_spit() -> void:
+	g = G.SPIT
+	_wave_done = false
+	facing = 1 if dx_to_player() >= 0.0 else -1
+	_sprite.play("spit")
+	_special_cd = 4.2 - 0.5 * phase
+
+
+func _spit_droplets() -> void:
+	AudioManager.play_sfx(&"enemy_shoot", -2.0, 0.06)
+	var origin := global_position + Vector2(facing * 52, -62)
+	for vy in [-70.0, -15.0, 35.0]:
+		GolemDroplet.spawn(get_parent(), origin, Vector2(facing * 150.0, vy), 1)
+
+
+func _start_tide() -> void:
+	g = G.TIDE
+	_wave_done = false
+	facing = 1 if dx_to_player() >= 0.0 else -1
+	_sprite.play("roar")
+	_special_cd = 6.0 - 0.5 * phase
+
+
+func _spawn_tide() -> void:
+	# Nace fuera de pantalla, al lado contrario del que mira el jugador; la flecha avisa en el borde.
+	var dir := -1 if randf() < 0.5 else 1
+	var start := Vector2(player.global_position.x - dir * 340.0, global_position.y)
+	GolemTide.spawn(get_parent(), start, dir, 290.0)
 
 
 func _to_recover(time: float) -> void:
@@ -363,12 +464,21 @@ func _pick_anim() -> String:
 			return "run" if absf(velocity.x) > 1.0 else "idle"
 		G.WIND:
 			return "attack" if _wave_mode else "attack2"
-		G.ROCKS:
-			return "attack2"
+		G.GEYSERS, G.TIDE:
+			return "roar"
+		G.SPIT:
+			return "spit"
+		G.STUN_IN:
+			return "stun_in"
+		G.STUN:
+			return "stun"
 		G.JUMP:
-			return "idle" if _jump_t > 0.0 else "run"
+			return "jump"
+		G.RECOVER:
+			if _sprite.animation == "jump" and _sprite.is_playing():
+				return "jump"  # termina de aterrizar
 		G.CHARGE:
-			return "roar" if _charge_t > _charge_len() - 0.55 else "run"
+			return "roar" if _charge_t > _charge_len() - 0.55 else "charge"
 	return "idle"
 
 

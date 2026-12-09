@@ -69,6 +69,10 @@ func _sprite_anchor() -> Vector2:
 	return ANCHOR
 
 
+func _ground_sink() -> float:
+	return GROUND_SINK
+
+
 func _sprite_scale() -> float:
 	return SPRITE_SCALE
 

@@ -62,6 +62,10 @@ func _sprite_anchor() -> Vector2:
 	return Vector2(32, 60)  # pies en la base del cuerpo (lienzo 64x64, escala 0.6)
 
 
+func _ground_sink() -> float:
+	return GROUND_SINK
+
+
 func _sprite_scale() -> float:
 	return SPRITE_SCALE
 

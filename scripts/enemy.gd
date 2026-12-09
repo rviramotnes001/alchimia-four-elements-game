@@ -117,7 +117,7 @@ func _build_body() -> void:
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var tex := frames.get_frame_texture(frames.get_animation_names()[0], 0)
 		_sprite.scale = Vector2.ONE * _sprite_scale()
-		_sprite.position = Vector2(-_sprite_anchor().x, -_sprite_anchor().y) * _sprite_scale() if tex else Vector2.ZERO
+		_sprite.position = Vector2(-_sprite_anchor().x, -_sprite_anchor().y) * _sprite_scale() + Vector2(0.0, _ground_sink()) if tex else Vector2.ZERO
 		var holder := Node2D.new()
 		holder.add_child(_sprite)
 		visual = holder
@@ -188,6 +188,15 @@ func _sprite_anchor() -> Vector2:
 
 
 ## Escala del dibujo (1.0 = tamaño original del arte).
+## Cuántos px se hunde el dibujo bajo el suelo (el pasto del frente cubre los pies, como en Erek).
+## Los enemigos con arte de Pixellab lo devuelven GROUND_SINK; el resto, 0.
+const GROUND_SINK := 2.0
+
+
+func _ground_sink() -> float:
+	return 0.0
+
+
 func _sprite_scale() -> float:
 	return 1.0
 

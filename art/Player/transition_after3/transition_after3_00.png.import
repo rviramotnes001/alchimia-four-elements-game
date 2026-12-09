@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxqetphgvglql"
-path="res://.godot/imported/transition_02.png-d9a40ba27a8dcbdfe9adfd19f24a77b2.ctex"
+uid="uid://bxlc81bpsvnqu"
+path="res://.godot/imported/transition_after3_00.png-35f38ec5eb388e696eeae21dec3dfb68.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/Player/transition/transition_02.png"
-dest_files=["res://.godot/imported/transition_02.png-d9a40ba27a8dcbdfe9adfd19f24a77b2.ctex"]
+source_file="res://art/Player/transition_after3/transition_after3_00.png"
+dest_files=["res://.godot/imported/transition_after3_00.png-35f38ec5eb388e696eeae21dec3dfb68.ctex"]
 
 [params]
 

@@ -13,19 +13,23 @@ const SWINGS: Array[Dictionary] = [
 	{
 		"anim": &"swing1", "speed": 44.0, "active": Vector2i(8, 10), "damage": 1, "lunge": 70.0,
 		"hit_size": Vector2(44, 34), "hit_x": 20.0, "hit_y": -21.0,
-		"dur": [1, 1, 1, 0.5, 0.5, 0.5, 0.5, 1, 1.4, 1.4, 1, 1],
+		"dur": [1, 1, 1, 0.5, 0.5, 0.5, 0.5, 1, 2.6, 2.0, 1, 1],
 	},
 	{
 		"anim": &"swing2", "speed": 44.0, "active": Vector2i(4, 5), "damage": 1, "lunge": 80.0,
 		"hit_size": Vector2(48, 34), "hit_x": 22.0, "hit_y": -21.0,
-		"dur": [0.6, 0.6, 1, 1, 1.5, 1.5, 1, 1, 1, 1, 1, 1],
+		"dur": [0.6, 0.6, 1, 1, 2.6, 2.2, 1, 1, 1, 1, 1, 1],
 	},
 	{
 		"anim": &"swing3", "speed": 38.0, "active": Vector2i(5, 8), "damage": 2, "lunge": 120.0,
 		"hit_size": Vector2(54, 48), "hit_x": 26.0, "hit_y": -24.0,
-		"dur": [1, 1.2, 1.2, 1.2, 1, 1.4, 1.4, 1.4, 1.2, 1, 1, 1],
+		"dur": [1, 1.2, 1.2, 1.2, 1, 2.2, 2.6, 2.0, 1.6, 1, 1, 1],
 	},
 ]
+
+
+static func transition_anim(step: int) -> StringName:
+	return StringName("transition%d" % (step + 1))
 
 
 static func anims() -> Array[StringName]:
@@ -49,15 +53,18 @@ static func apply(player: Node) -> void:
 		var durs: Array = sw["dur"]
 		for f in durs.size():
 			sf.add_frame(name, load("res://" + DIR % [i + 1, i + 1, f]), durs[f])
-	# Transición de salida: guarda la espada y termina en la pose idle (6 cuadros).
-	sf.add_animation(&"transition")
-	sf.set_animation_speed(&"transition", 30.0)
-	sf.set_animation_loop(&"transition", false)
-	for f in 6:
-		sf.add_frame(&"transition", load("res://art/Player/transition/transition_%02d.png" % f))
+	# Transición de salida de cada golpe: arranca en el último cuadro del golpe y termina en la pose idle.
+	# Se salta el cuadro 0 porque repite el último cuadro del golpe.
+	for n in range(1, SWINGS.size() + 1):
+		var tname := StringName("transition%d" % n)
+		sf.add_animation(tname)
+		sf.set_animation_speed(tname, 30.0)
+		sf.set_animation_loop(tname, false)
+		for f in range(1, 6):
+			sf.add_frame(tname, load("res://art/Player/transition_after%d/transition_after%d_%02d.png" % [n, n, f]))
 	sprite.sprite_frames = sf
 	var fix := func() -> void:
-		if sprite.animation in anims() or sprite.animation == &"transition":
+		if sprite.animation in anims() or String(sprite.animation).begins_with("transition"):
 			sprite.position = SWING_POS
 		elif sprite.animation != &"swim":
 			sprite.position = BASE_POS

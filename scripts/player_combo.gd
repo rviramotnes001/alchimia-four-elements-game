@@ -11,19 +11,19 @@ const SWING_POS := Vector2(5, -32)  # lienzo 64x64: pies abajo, cuerpo centrado 
 ## "dur" = duración relativa de cada cuadro (más corto = más rápido). Cortos en la preparación, largos en el impacto.
 const SWINGS: Array[Dictionary] = [
 	{
-		"anim": &"swing1", "speed": 44.0, "active": Vector2i(8, 10), "damage": 1, "lunge": 70.0,
+		"anim": &"swing1", "speed": 34.0, "active": Vector2i(8, 10), "damage": 1, "lunge": 70.0,
 		"hit_size": Vector2(44, 34), "hit_x": 20.0, "hit_y": -21.0,
-		"dur": [1, 1, 1, 0.5, 0.5, 0.5, 0.5, 1, 2.6, 2.0, 1, 1],
+		"dur": [1, 1, 1, 0.5, 0.5, 0.5, 0.5, 1, 3.5, 2.0, 1, 1],
 	},
 	{
-		"anim": &"swing2", "speed": 44.0, "active": Vector2i(4, 5), "damage": 1, "lunge": 80.0,
+		"anim": &"swing2", "speed": 34.0, "active": Vector2i(4, 5), "damage": 1, "lunge": 80.0,
 		"hit_size": Vector2(48, 34), "hit_x": 22.0, "hit_y": -21.0,
-		"dur": [0.6, 0.6, 1, 1, 2.6, 2.2, 1, 1, 1, 1, 1, 1],
+		"dur": [0.6, 0.6, 1, 1, 3.5, 2.2, 1, 1, 1, 1, 1, 1],
 	},
 	{
-		"anim": &"swing3", "speed": 38.0, "active": Vector2i(5, 8), "damage": 2, "lunge": 120.0,
+		"anim": &"swing3", "speed": 30.0, "active": Vector2i(5, 8), "damage": 2, "lunge": 120.0,
 		"hit_size": Vector2(54, 48), "hit_x": 26.0, "hit_y": -24.0,
-		"dur": [1, 1.2, 1.2, 1.2, 1, 2.2, 2.6, 2.0, 1.6, 1, 1, 1],
+		"dur": [1, 1.2, 1.2, 1.2, 1, 2.2, 3.5, 2.0, 1.6, 1, 1, 1],
 	},
 ]
 

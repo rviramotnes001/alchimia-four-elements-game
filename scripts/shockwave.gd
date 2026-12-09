@@ -8,7 +8,6 @@ var speed := 130.0
 var damage := 2
 var lifetime := 2.2
 var _t := 0.0
-const ART := "res://art/Enemies/Forest/Water Boss/packed/"
 const WAVE_ART := "res://art/Enemies/Forest/Water Golem/fx/wave_low/wave_low_00.png"
 
 
@@ -34,22 +33,6 @@ func _ready() -> void:
 		var wspr := GolemFx.sprite("wave_low", 4, 10.0, true, Vector2(24, 17))
 		wspr.flip_h = direction < 0  # el dibujo viaja hacia la derecha
 		add_child(wspr)
-	elif ResourceLoader.exists(ART + "shockwave-00.png"):
-		var sf := SpriteFrames.new()
-		sf.add_animation("go")
-		sf.set_animation_speed("go", 12.0)
-		sf.set_animation_loop("go", true)
-		for i in 4:
-			sf.add_frame("go", load(ART + "shockwave-%02d.png" % i))
-		var spr := AnimatedSprite2D.new()
-		spr.sprite_frames = sf
-		spr.centered = false
-		var t0: Texture2D = sf.get_frame_texture("go", 0)
-		spr.offset = Vector2(-t0.get_width() / 2.0, -t0.get_height())
-		spr.flip_h = direction < 0  # el dibujo rompe hacia la derecha
-		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		add_child(spr)
-		spr.play("go")
 	else:
 		var dust := Polygon2D.new()
 		dust.color = Color(0.55, 0.85, 1.0, 0.85)

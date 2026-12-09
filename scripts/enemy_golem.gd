@@ -1,7 +1,7 @@
 @tool
 class_name EnemyGolem
 extends Enemy
-## Gólem de Agua (jefe del Capítulo 1). Arte: art/Enemies/Forest/Water Boss (ice-golem).
+## Gólem de Agua (jefe del Capítulo 1). Arte: art/Enemies/Forest/Water Golem.
 ## Tres fases según el % de vida (cada una con su repertorio, sin repetir el mismo ataque dos veces seguidas):
 ## Fase 1 (>66%): camina hacia ti, golpe cuerpo a cuerpo, onda de choque al suelo (se salta) y a veces un SALTO sobre ti.
 ## El SALTO lo lleva al otro lado del jugador y al caer lanza dos ondas pequeñas.

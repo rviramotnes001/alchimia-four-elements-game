@@ -116,7 +116,8 @@ func _build_body() -> void:
 		_sprite.centered = false
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var tex := frames.get_frame_texture(frames.get_animation_names()[0], 0)
-		_sprite.position = Vector2(-_sprite_anchor().x, -_sprite_anchor().y) if tex else Vector2.ZERO
+		_sprite.scale = Vector2.ONE * _sprite_scale()
+		_sprite.position = Vector2(-_sprite_anchor().x, -_sprite_anchor().y) * _sprite_scale() if tex else Vector2.ZERO
 		var holder := Node2D.new()
 		holder.add_child(_sprite)
 		visual = holder
@@ -137,7 +138,7 @@ func _build_body() -> void:
 	if _sprite != null:
 		var t := _sprite.sprite_frames.get_frame_texture(_sprite.sprite_frames.get_animation_names()[0], 0)
 		if t != null:
-			top = maxf(top, float(t.get_height()) - _sprite_anchor().y)
+			top = maxf(top, (float(t.get_height()) - _sprite_anchor().y) * _sprite_scale())
 	bar.position = Vector2(0, -top - 13.0)
 	add_child(bar)
 	bar.setup(self)
@@ -184,6 +185,11 @@ func _make_frames() -> SpriteFrames:
 ## Punto del cuadro que va sobre los pies/centro del cuerpo: (x centro, y suelo).
 func _sprite_anchor() -> Vector2:
 	return Vector2(21, 22)
+
+
+## Escala del dibujo (1.0 = tamaño original del arte).
+func _sprite_scale() -> float:
+	return 1.0
 
 
 ## IA del tipo.

@@ -12,7 +12,7 @@ var _t := 0.0
 var _go := false
 var _hit := false
 var _arrow: AnimatedSprite2D
-var _wave: Node2D
+var _wave: AnimatedSprite2D
 
 
 ## `start` = donde nace la ola (fuera de pantalla); la flecha de aviso se dibuja `arrow_dx` px por delante de ella.
@@ -31,7 +31,7 @@ func _ready() -> void:
 	monitoring = false
 	var cs := CollisionShape2D.new()
 	cs.shape = RectangleShape2D.new()
-	(cs.shape as RectangleShape2D).size = Vector2(64, 32)
+	(cs.shape as RectangleShape2D).size = Vector2(52, 32)
 	cs.position = Vector2(0, -16)
 	add_child(cs)
 	_arrow = GolemFx.sprite("tide_warning", 4, 8.0, true, Vector2(8, 8))
@@ -47,7 +47,8 @@ func _physics_process(delta: float) -> void:
 		if _t >= warn_time:
 			_go = true
 			_arrow.queue_free()
-			_wave = _make_provisional_wave()
+			_wave = GolemFx.sprite("tide_wave", 6, 10.0, true, Vector2(48, 64))
+			_wave.flip_h = direction < 0  # el dibujo rompe hacia la derecha
 			add_child(_wave)
 			monitoring = true
 			AudioManager.play_sfx(&"golem_shockwave", -4.0)
@@ -63,21 +64,3 @@ func _physics_process(delta: float) -> void:
 	if _t * speed >= distance:
 		queue_free()
 
-
-## Ola PROVISIONAL dibujada con polígonos (hasta tener el sprite definitivo de Pixellab).
-func _make_provisional_wave() -> Node2D:
-	var root := Node2D.new()
-	var body := Polygon2D.new()
-	body.color = Color(0.2, 0.62, 0.8, 0.92)
-	body.polygon = PackedVector2Array([
-		Vector2(-40, 0), Vector2(-40, -18), Vector2(-28, -24), Vector2(-12, -30), Vector2(4, -38),
-		Vector2(20, -40), Vector2(32, -34), Vector2(38, -22), Vector2(40, 0)])
-	root.add_child(body)
-	var foam := Polygon2D.new()
-	foam.color = Color(0.9, 0.98, 1.0, 0.95)
-	foam.polygon = PackedVector2Array([
-		Vector2(4, -38), Vector2(20, -40), Vector2(32, -34), Vector2(38, -22), Vector2(30, -26),
-		Vector2(18, -32), Vector2(6, -30)])
-	root.add_child(foam)
-	root.scale.x = float(direction)  # el dibujo apunta a la derecha
-	return root

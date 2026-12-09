@@ -40,6 +40,8 @@ enum Weapon { SWORD, BOW }
 @export var attack_damage: int = 1
 ## Cuadros de la animación "attack" en los que la espada hace daño (inicio, fin).
 @export var attack_active_frames: Vector2i = Vector2i(4, 8)
+## Igual, para el segundo golpe del combo ("attack2").
+@export var attack2_active_frames: Vector2i = Vector2i(3, 5)
 ## Pausa breve al conectar un golpe (segundos). 0 la desactiva.
 @export var hitstop: float = 0.06
 
@@ -309,6 +311,9 @@ func _move(delta: float) -> void:
 		AudioManager.play_sfx(&"weapon_swap", -4.0)
 
 	# Ataque
+	if state == State.ATTACK and weapon == Weapon.SWORD and sprite.animation == "attack" \
+			and Input.is_action_just_pressed("attack"):
+		_combo_queued = true  # segundo golpe del combo al terminar el primero
 	if state == State.NORMAL and _attack_cd <= 0.0 and Input.is_action_just_pressed("attack"):
 		if weapon == Weapon.BOW and arrows <= 0:
 			_attack_cd = 0.3
@@ -401,7 +406,11 @@ func _detect_landing() -> void:
 
 # -------------------------------------------------------------------- Ataque
 
-func _start_attack() -> void:
+var _combo_queued := false
+
+
+func _start_attack(sword_anim: StringName = &"attack") -> void:
+	_combo_queued = false
 	state = State.ATTACK
 	_hit_targets.clear()
 	_arrow_fired = false
@@ -414,7 +423,7 @@ func _start_attack() -> void:
 		# Espada elemental: gasta un poco de energía si hay elemento activo.
 		_swing_element = elemental.try_weapon_element(elemental.weapon_cost_sword)
 		_tint_weapon(_swing_element)
-		sprite.play("attack")
+		sprite.play(sword_anim)
 		AudioManager.play_sfx(&"sword_swing", 0.0, 0.06)
 	attack_started.emit()
 
@@ -436,8 +445,11 @@ func _tint_weapon(element: int) -> void:
 
 
 func _on_animation_finished() -> void:
-	if state == State.ATTACK and sprite.animation in ["attack", "bow_attack", "bow_attack_air"]:
-		_end_attack()
+	if state == State.ATTACK and sprite.animation in ["attack", "attack2", "bow_attack", "bow_attack_air"]:
+		if sprite.animation == "attack" and _combo_queued and sprite.sprite_frames.has_animation(&"attack2"):
+			_start_attack(&"attack2")
+		else:
+			_end_attack()
 
 
 func _fire_arrow() -> void:
@@ -479,9 +491,10 @@ func _on_frame_changed() -> void:
 		if (sprite.animation == "bow_attack" and sprite.frame >= bow_release_frame) \
 				or (sprite.animation == "bow_attack_air" and sprite.frame >= bow_release_frame_air):
 			_fire_arrow()
-	if sprite.animation != "attack" or state != State.ATTACK:
+	if not sprite.animation in ["attack", "attack2"] or state != State.ATTACK:
 		return
-	var active := sprite.frame >= attack_active_frames.x and sprite.frame <= attack_active_frames.y
+	var frames := attack_active_frames if sprite.animation == "attack" else attack2_active_frames
+	var active := sprite.frame >= frames.x and sprite.frame <= frames.y
 	sword_hitbox.set_deferred("monitoring", active)
 
 

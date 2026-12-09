@@ -1,6 +1,6 @@
 class_name TestAttack2
 extends RefCounted
-## PRUEBA TEMPORAL (rama test-attack2): sustituye la animación "attack" por attack2 de Pixellab.
+## PRUEBA TEMPORAL (rama test-attack2): agrega la animación "attack2" (segundo golpe del combo) de Pixellab.
 ## Para quitarla: volver a main y borrar la rama.
 
 const DIR := "res://art/Player/_pixellab/attack2/attack2_%02d.png"
@@ -14,15 +14,14 @@ static func apply(player: Node) -> void:
 	if sprite == null:
 		return
 	var sf: SpriteFrames = sprite.sprite_frames.duplicate(true)
-	sf.clear(&"attack")
-	sf.set_animation_speed(&"attack", 24.0)
-	sf.set_animation_loop(&"attack", false)
+	sf.add_animation(&"attack2")
+	sf.set_animation_speed(&"attack2", 16.0)
+	sf.set_animation_loop(&"attack2", false)
 	for i in FRAMES:
-		sf.add_frame(&"attack", load(DIR % i))
+		sf.add_frame(&"attack2", load(DIR % i))
 	sprite.sprite_frames = sf
-	player.set("attack_active_frames", Vector2i(3, 5))
 	var fix := func() -> void:
-		if sprite.animation == &"attack":
+		if sprite.animation == &"attack2":
 			sprite.position = ATTACK_POS
 		elif sprite.animation != &"swim":
 			sprite.position = BASE_POS

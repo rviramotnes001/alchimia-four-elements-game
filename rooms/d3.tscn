@@ -29,6 +29,7 @@
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="PackedScene" uid="uid://di8xavhbkadj0" path="res://scenes/hazard.tscn" id="hz"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_satyr.tscn" id="x85772_Pa"]
+[ext_resource type="Script" path="res://scripts/rune_mural.gd" id="rm_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ejgog"]
 size = Vector2(32, 1408)
@@ -826,3 +827,7 @@ position = Vector2(1672, 552)
 script = ExtResource("hint_s")
 text_key = "HINT_D3"
 size = Vector2(160, 110)
+
+[node name="MuralRunas" type="Node2D" parent="Puzzle"]
+script = ExtResource("rm_s")
+position = Vector2(440, 576)

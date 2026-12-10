@@ -6,6 +6,8 @@ extends Node2D
 @export var order: Array[NodePath] = []
 @export var targets: Array[NodePath] = []
 @export var inverse_targets: Array[NodePath] = []
+## true = el panel no revela los colores: la pista está en un mural de otra sala (solo se ilumina lo ya acertado).
+@export var hide_hint: bool = false
 
 var solved := false
 var _idx := 0
@@ -97,7 +99,7 @@ func _draw() -> void:
 			var center := Vector2(-PLATE_SIZE.x / 2.0 + HOLE_X[i], -PLATE_SIZE.y + HOLE_Y)
 			var c := _rune_color(i)
 			if not solved and i >= _idx:
-				c = c.darkened(0.45)
+				c = Color(0.14, 0.15, 0.2) if hide_hint else c.darkened(0.45)
 			draw_circle(center, 3.4, c)
 			if i < _idx or solved:
 				draw_circle(center + Vector2(-1, -1), 1.1, Color(1, 1, 1, 0.8))
@@ -108,7 +110,7 @@ func _draw() -> void:
 	for i in n:
 		var c := _rune_color(i)
 		if not solved and i >= _idx:
-			c = c.darkened(0.2)
+			c = Color(0.14, 0.15, 0.2) if hide_hint else c.darkened(0.2)
 		draw_rect(Rect2(x0 + i * w + 1, -w - 1, w - 2, w - 2), c, true)
 		if i < _idx or solved:
 			draw_rect(Rect2(x0 + i * w + 1, -w - 1, w - 2, 3), Color(1, 1, 1, 0.6), true)

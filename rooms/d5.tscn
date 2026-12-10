@@ -25,6 +25,8 @@
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="26_k347i"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_guardian.tscn" id="guardian_s"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_mandrake.tscn" id="x9000_Pa"]
+[ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="gate_pl"]
+[ext_resource type="Script" path="res://scripts/pillar_puzzle.gd" id="pil_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a64ew"]
 size = Vector2(32, 1280)
@@ -291,7 +293,7 @@ position = Vector2(264, 514)
 script = ExtResource("8_6tpmq")
 
 [node name="Farol2" type="Node2D" parent="Puzzle" unique_id=432649862]
-position = Vector2(808, 562)
+position = Vector2(690, 562)
 script = ExtResource("8_6tpmq")
 style = "hang"
 
@@ -706,3 +708,14 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("26_k347i")
 centered = false
+
+[node name="PuertaPilares" parent="Puzzle" instance=ExtResource("gate_pl")]
+position = Vector2(1000, 512)
+height_tiles = 8
+open_height = 132.0
+closed_y = 512.0
+
+[node name="Pilares" type="Node2D" parent="Puzzle"]
+script = ExtResource("pil_s")
+position = Vector2(800, 560)
+targets = Array[NodePath]([NodePath("../PuertaPilares")])

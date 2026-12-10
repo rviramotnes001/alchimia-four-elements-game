@@ -28,6 +28,7 @@
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="29_l5x2k"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_slime.tscn" id="x72563_Pa"]
+[ext_resource type="Script" path="res://scripts/number_mural.gd" id="nm_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bb4j4"]
 size = Vector2(32, 1280)
@@ -597,3 +598,9 @@ position = Vector2(792, 392)
 script = ExtResource("hint_s")
 text_key = "HINT_B4"
 size = Vector2(420, 120)
+
+[node name="MuralOfrenda" type="Node2D" parent="Puzzle"]
+script = ExtResource("nm_s")
+position = Vector2(524, 415)
+symbol = 2
+count = 3

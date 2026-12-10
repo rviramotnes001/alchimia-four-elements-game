@@ -25,6 +25,7 @@
 [ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="28_hdog4"]
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="29_8gvbe"]
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="30_35rqo"]
+[ext_resource type="Script" path="res://scripts/number_mural.gd" id="nm_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_30edt"]
 size = Vector2(32, 1920)
@@ -644,3 +645,9 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("30_35rqo")
 centered = false
+
+[node name="MuralOfrenda" type="Node2D" parent="Puzzle"]
+script = ExtResource("nm_s")
+position = Vector2(480, 576)
+symbol = 3
+count = 1

@@ -30,6 +30,7 @@
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="Script" uid="uid://cjbjhipun2jk5" path="res://scripts/secret_door.gd" id="sd_door"]
 [ext_resource type="Script" uid="uid://dwupskyefcb0" path="res://scripts/waterfall_anim.gd" id="wfanim_1"]
+[ext_resource type="Script" path="res://scripts/number_mural.gd" id="nm_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3djan"]
 size = Vector2(32, 1408)
@@ -675,3 +676,9 @@ script = ExtResource("sd_door")
 target_room = &"s1"
 style = "falls"
 requires = "breathing"
+
+[node name="MuralOfrenda" type="Node2D" parent="Puzzle"]
+script = ExtResource("nm_s")
+position = Vector2(790, 512)
+symbol = 0
+count = 2

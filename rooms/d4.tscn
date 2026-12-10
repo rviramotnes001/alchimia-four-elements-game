@@ -31,6 +31,8 @@
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_u7taw"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_mandrake.tscn" id="x9000_Pa"]
+[ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="gate_lp"]
+[ext_resource type="Script" path="res://scripts/lamp_puzzle.gd" id="lamp_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gthbs"]
 size = Vector2(32, 1600)
@@ -384,6 +386,7 @@ rune_color = Color(0.95, 0.8, 0.25, 1)
 position = Vector2(436, 624)
 order = Array[NodePath]([NodePath("../Runa2"), NodePath("../Runa1"), NodePath("../Runa3")])
 targets = Array[NodePath]([NodePath("../Reja")])
+hide_hint = true
 
 [node name="Reja" parent="Puzzle" unique_id=1169261760 instance=ExtResource("14_uwytv")]
 position = Vector2(1128, 624)
@@ -894,3 +897,14 @@ position = Vector2(470, 566)
 script = ExtResource("hint_s")
 text_key = "HINT_D4"
 size = Vector2(170, 110)
+
+[node name="PuertaLamparas" parent="Puzzle" instance=ExtResource("gate_lp")]
+position = Vector2(1440, 592)
+height_tiles = 8
+open_height = 132.0
+closed_y = 592.0
+
+[node name="Lamparas" type="Node2D" parent="Puzzle"]
+script = ExtResource("lamp_s")
+position = Vector2(1280, 624)
+targets = Array[NodePath]([NodePath("../PuertaLamparas")])

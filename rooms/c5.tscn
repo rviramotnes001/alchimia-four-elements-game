@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="30_sa0i2"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_slime.tscn" id="x72563_Pa"]
+[ext_resource type="Script" path="res://scripts/dam_puzzle.gd" id="dam_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hawt4"]
 size = Vector2(32, 1536)
@@ -788,3 +789,7 @@ position = Vector2(440, 566)
 script = ExtResource("hint_s")
 text_key = "HINT_C5"
 size = Vector2(170, 110)
+
+[node name="Presa" type="Node2D" parent="Puzzle"]
+script = ExtResource("dam_s")
+position = Vector2(1712, 560)

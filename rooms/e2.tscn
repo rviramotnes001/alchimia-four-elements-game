@@ -25,6 +25,7 @@
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="26_o06tn"]
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="27_ar3lb"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
+[ext_resource type="Script" path="res://scripts/offering_stone.gd" id="off_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kfpy0"]
 size = Vector2(32, 1408)
@@ -264,23 +265,26 @@ closed_y = 544
 
 [node name="Roca1" type="Node2D" parent="Puzzle" unique_id=1943989710]
 z_index = -2
-position = Vector2(488, 496)
-script = ExtResource("10_0qeuy")
-required = 3
+position = Vector2(466, 496)
+script = ExtResource("off_s")
+symbol = 3
+required = 1
 targets = Array[NodePath]([NodePath("../PuertaRocas")])
 
 [node name="Roca2" type="Node2D" parent="Puzzle" unique_id=1424847896]
 z_index = -2
-position = Vector2(616, 496)
-script = ExtResource("10_0qeuy")
+position = Vector2(540, 496)
+script = ExtResource("off_s")
+symbol = 2
 required = 3
 targets = Array[NodePath]([NodePath("../PuertaRocas")])
 
 [node name="Roca3" type="Node2D" parent="Puzzle" unique_id=1065420366]
 z_index = -2
 position = Vector2(840, 544)
-script = ExtResource("10_0qeuy")
-required = 3
+script = ExtResource("off_s")
+symbol = 0
+required = 2
 targets = Array[NodePath]([NodePath("../PuertaRocas")])
 
 [node name="PuertaRocas" parent="Puzzle" unique_id=201188624 instance=ExtResource("8_v6icb")]

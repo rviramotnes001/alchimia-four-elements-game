@@ -132,6 +132,7 @@ func _ready() -> void:
 	sprite.animation_finished.connect(_on_animation_finished)
 	PlayerSwim.apply(self)
 	PlayerCombo.apply(self)
+	_add_dash_animation()
 	sprite.frame_changed.connect(_on_frame_changed)
 	sword_hitbox.area_entered.connect(_on_sword_hit)
 	elemental.power_used.connect(_on_power_used)
@@ -363,6 +364,18 @@ func _dash_tick(delta: float, on_floor: bool, swimming: bool) -> bool:
 	if _dash_t <= 0.0:
 		velocity.x = _dash_dir * run_speed  # sale del dash a velocidad de carrera
 	return true
+
+
+## Animación "dash" (Pixellab, opción C, 6 cuadros): se reproduce una vez durante el impulso.
+func _add_dash_animation() -> void:
+	var sf: SpriteFrames = sprite.sprite_frames
+	if sf.has_animation(&"dash"):
+		return
+	sf.add_animation(&"dash")
+	sf.set_animation_speed(&"dash", 32.0)
+	sf.set_animation_loop(&"dash", false)
+	for i in 6:
+		sf.add_frame(&"dash", load("res://art/Player/dash/dash_%02d.png" % i))
 
 
 func _spawn_afterimage() -> void:
@@ -855,7 +868,7 @@ func _update_animation() -> void:
 	if is_swimming() and sprite.sprite_frames.has_animation(&"swim"):
 		anim = "swim"
 	if _dash_t > 0.0:
-		anim = "run"
+		anim = "dash" if sprite.sprite_frames.has_animation(&"dash") else "run"
 	# Tras un golpe, "transition" guarda la espada y vuelve a la pose idle (se corta si el jugador se mueve).
 	if String(sprite.animation).begins_with("transition") and sprite.is_playing() and anim == "idle":
 		return

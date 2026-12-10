@@ -283,7 +283,7 @@ drop_weight_food = 1.0
 drop_weight_essence = 4.0
 
 [node name="Rat1" parent="Enemies" unique_id=78586927 instance=ExtResource("x72563_Pa")]
-position = Vector2(1704, 558)
+position = Vector2(1330, 490)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0

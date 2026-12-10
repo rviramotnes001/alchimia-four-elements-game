@@ -38,6 +38,7 @@ enum Weapon { SWORD, BOW }
 @export var dash_speed: float = 330.0   # velocidad inicial; baja suave hasta la de carrera
 @export var dash_time: float = 0.28
 @export var dash_cooldown: float = 0.5
+@export var dash_afterimage: bool = true
 
 @export_group("Ataque")
 @export var attack_move_factor: float = 0.35
@@ -372,13 +373,16 @@ func _add_dash_animation() -> void:
 	if sf.has_animation(&"dash"):
 		return
 	sf.add_animation(&"dash")
-	sf.set_animation_speed(&"dash", 21.0)
+	sf.set_animation_speed(&"dash", 14.0)
 	sf.set_animation_loop(&"dash", false)
-	for i in 6:
+	# Se saltan los cuadros 2 y 3 (la pose más agachada) para que no se agache tanto.
+	for i in [0, 1, 4, 5]:
 		sf.add_frame(&"dash", load("res://art/Player/dash/dash_%02d.png" % i))
 
 
 func _spawn_afterimage() -> void:
+	if not dash_afterimage:
+		return
 	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
 	if tex == null or get_parent() == null:
 		return

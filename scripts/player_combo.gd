@@ -83,7 +83,7 @@ static func apply(player: Node) -> void:
 		if TRANSITION_Y.has(sprite.animation):
 			var ys: Array = TRANSITION_Y[sprite.animation]
 			sprite.position = SWING_POS + Vector2(0, ys[mini(sprite.frame, ys.size() - 1)])
-		elif sprite.animation in anims():
+		elif sprite.animation in anims() or sprite.animation == &"dash":  # el dash también es lienzo 64x64
 			sprite.position = SWING_POS
 		elif sprite.animation != &"swim":
 			sprite.position = BASE_POS

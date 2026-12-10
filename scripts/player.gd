@@ -34,6 +34,11 @@ enum Weapon { SWORD, BOW }
 @export var coyote_time: float = 0.09
 @export var jump_buffer_time: float = 0.1
 
+@export_group("Dash")
+@export var dash_speed: float = 280.0
+@export var dash_time: float = 0.17
+@export var dash_cooldown: float = 0.5
+
 @export_group("Ataque")
 @export var attack_move_factor: float = 0.35
 @export var attack_cooldown: float = 0.08
@@ -84,6 +89,11 @@ var auto_respawn := true
 @export var invulnerable_time: float = 1.0
 
 var state: State = State.NORMAL
+var _dash_t := 0.0       # >0 mientras dura el dash (con invulnerabilidad)
+var _dash_cd := 0.0
+var _dash_dir := 1
+var _dash_ghost := 0.0
+var _air_dash_used := false
 var weapon: Weapon = Weapon.SWORD
 var facing: int = 1
 var _arrow_fired := false
@@ -145,6 +155,7 @@ func _physics_process(delta: float) -> void:
 	floor_snap_length = 18.0
 	floor_constant_speed = true
 	_attack_cd = maxf(_attack_cd - delta, 0.0)
+	_dash_cd = maxf(_dash_cd - delta, 0.0)
 	_land_timer = maxf(_land_timer - delta, 0.0)
 	_update_invulnerability(delta)
 	_update_oxygen(delta)
@@ -249,6 +260,10 @@ func _move(delta: float) -> void:
 	if is_on_floor():
 		last_safe_position = global_position
 	var swimming := is_swimming()
+	if on_floor:
+		_air_dash_used = false
+	if _dash_tick(delta, on_floor, swimming):
+		return
 	_apply_gravity(delta)
 
 	# En el agua pero con el cuerpo fuera de la superficie se puede saltar para salir.
@@ -318,6 +333,56 @@ func _move(delta: float) -> void:
 			arrows_empty.emit()
 		else:
 			_start_attack()
+
+
+## Dash (L / botón RB): impulso horizontal corto con invulnerabilidad. En el aire solo uno hasta tocar suelo.
+## Devuelve true mientras dura (el resto del movimiento se salta).
+func _dash_tick(delta: float, on_floor: bool, swimming: bool) -> bool:
+	if _dash_t <= 0.0:
+		if state == State.NORMAL and not swimming and _dash_cd <= 0.0 and Input.is_action_just_pressed("dash") \
+				and (on_floor or not _air_dash_used):
+			var d := Input.get_axis("move_left", "move_right")
+			_dash_dir = int(signf(d)) if d != 0.0 else facing
+			facing = _dash_dir
+			_dash_t = dash_time
+			_dash_cd = dash_cooldown
+			_dash_ghost = 0.0
+			if not on_floor:
+				_air_dash_used = true
+			AudioManager.play_sfx(&"jump", -3.0, 0.15)
+		else:
+			return false
+	_dash_t -= delta
+	velocity.x = _dash_dir * dash_speed
+	if not on_floor:
+		velocity.y = 0.0
+	_dash_ghost -= delta
+	if _dash_ghost <= 0.0:
+		_dash_ghost = 0.035
+		_spawn_afterimage()
+	if _dash_t <= 0.0:
+		velocity.x = _dash_dir * run_speed  # sale del dash a velocidad de carrera
+	return true
+
+
+func _spawn_afterimage() -> void:
+	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if tex == null or get_parent() == null:
+		return
+	var g := Sprite2D.new()
+	g.texture = tex
+	g.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	g.centered = sprite.centered
+	g.offset = sprite.offset
+	g.flip_h = sprite.flip_h
+	g.scale = sprite.global_scale
+	g.global_position = sprite.global_position
+	g.modulate = Color(0.55, 0.85, 1.0, 0.55)
+	g.z_index = z_index - 1
+	get_parent().add_child(g)
+	var tw := g.create_tween()
+	tw.tween_property(g, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(g.queue_free)
 
 
 ## Nadar: brazada con el botón de salto, bajar con abajo (S / flecha abajo).
@@ -576,7 +641,7 @@ func _hit_stop() -> void:
 ## damage va en MEDIOS corazones: 1 = medio corazón (enemigos y trampas fáciles),
 ## 2 = un corazón (los difíciles).
 func take_hit(from_x: float, damage: int = 1, with_knockback: bool = true) -> void:
-	if state == State.DEAD or _invulnerable > 0.0:
+	if state == State.DEAD or _invulnerable > 0.0 or _dash_t > 0.0:
 		return
 	health = maxi(health - damage, 0)
 	health_changed.emit(health, max_health)
@@ -789,6 +854,8 @@ func _update_animation() -> void:
 
 	if is_swimming() and sprite.sprite_frames.has_animation(&"swim"):
 		anim = "swim"
+	if _dash_t > 0.0:
+		anim = "run"
 	# Tras un golpe, "transition" guarda la espada y vuelve a la pose idle (se corta si el jugador se mueve).
 	if String(sprite.animation).begins_with("transition") and sprite.is_playing() and anim == "idle":
 		return

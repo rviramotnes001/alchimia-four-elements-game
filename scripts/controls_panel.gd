@@ -28,6 +28,7 @@ const TEXTS := {
 	"jump": ["Jump", "Saltar"],
 	"attack": ["Attack", "Atacar"],
 	"power": ["Power", "Poder"],
+	"dash": ["Dash", "Esquivar (dash)"],
 	"interact": ["Interact", "Interactuar"],
 	"use_item": ["Use item", "Usar objeto"],
 	"inventory": ["Inventory", "Inventario"],

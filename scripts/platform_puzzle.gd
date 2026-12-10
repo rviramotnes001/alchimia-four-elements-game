@@ -8,13 +8,13 @@ extends Node2D
 ##   cada plataforma al golpearla, en el MISMO orden que `platforms` (p. ej. [0, -1, -1] = B baja, C baja).
 ##   El nivel se queda entre 0 y max_level. Las repisas fijas son dam_shelf.tscn.
 ## Reto: llegar a la cornisa alta; solo se alcanza desde una plataforma al nivel 3. Hay que combinar las
-## válvulas en el orden correcto (la solución más corta usa 12 golpes). Comprobado: no se puede quedar atascado.
+## válvulas en el orden correcto (la solución más corta usa 11 golpes). Comprobado: no se puede quedar atascado.
 
 signal levels_changed
 
 @export var platforms: Array[NodePath] = []
 @export var start_levels: Array[int] = [0, 0, 0]
-@export var step: float = 40.0
+@export var step: float = 48.0
 @export_range(1, 6) var max_level: int = 3
 @export var move_time: float = 0.6
 

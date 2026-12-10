@@ -392,8 +392,7 @@ func _spawn_afterimage() -> void:
 	g.centered = sprite.centered
 	g.offset = sprite.offset
 	g.flip_h = sprite.flip_h
-	g.scale = sprite.global_scale
-	g.global_position = sprite.global_position
+	g.global_transform = sprite.global_transform  # copia exacta (con scale/global_scale la mitad izquierda salía volteada)
 	g.modulate = Color(0.55, 0.85, 1.0, 0.55)
 	g.z_index = z_index - 1
 	get_parent().add_child(g)

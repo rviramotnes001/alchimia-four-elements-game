@@ -23,6 +23,8 @@ signal toggled(active: bool)
 @export var inverse_targets: Array[NodePath] = []
 ## Segundos hasta apagarse sola (0 = no se apaga).
 @export var auto_reset_time: float = 0.0
+## Palanca "diana": solo responde a FLECHAS (la espada rebota). Se marca con una diana encima.
+@export var arrow_only: bool = false
 
 @onready var lamp: Polygon2D = $Lamp
 var _timer: SceneTreeTimer
@@ -48,10 +50,32 @@ func on_element_hit(element: int, _source: Node) -> void:
 
 
 ## Golpe normal (sin elemento). Solo cuenta si esto es una palanca.
-func on_plain_hit(_source: Node) -> void:
+func on_plain_hit(source: Node) -> void:
 	if needs_water:
 		return
+	if arrow_only and not (source is Arrow):
+		_reject()
+		return
 	_toggle()
+
+
+## Golpe de espada a una palanca diana: rebota (tiembla un poco y suena metálico).
+func _reject() -> void:
+	AudioManager.play_sfx(&"sword_hit", -10.0, 0.1)
+	var tw := create_tween()
+	for i in 4:
+		tw.tween_property(self, "position:x", position.x + (1.0 if i % 2 == 0 else -1.0), 0.03)
+	tw.tween_property(self, "position:x", position.x, 0.03)
+
+
+func _draw() -> void:
+	if not arrow_only:
+		return
+	# Diana: dos anillos rojo/blanco sobre la palanca, el mismo símbolo en todo el juego.
+	var c := Vector2(0, -44)
+	draw_circle(c, 5.0, Color(0.85, 0.22, 0.2))
+	draw_circle(c, 3.4, Color(0.95, 0.92, 0.85))
+	draw_circle(c, 1.8, Color(0.85, 0.22, 0.2))
 
 
 func _toggle() -> void:

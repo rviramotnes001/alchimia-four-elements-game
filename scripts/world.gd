@@ -579,13 +579,13 @@ func _build_toast() -> void:
 
 
 ## Texto breve arriba de la pantalla (checkpoint guardado, monedas recuperadas...).
-func show_toast(text: String) -> void:
+func show_toast(text: String, hold: float = 1.6) -> void:
 	if _toast_tween:
 		_toast_tween.kill()
 	_toast.text = text
 	_toast_tween = create_tween()
 	_toast_tween.tween_property(_toast, "modulate:a", 1.0, 0.15)
-	_toast_tween.tween_interval(1.6)
+	_toast_tween.tween_interval(hold)
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.5)
 
 

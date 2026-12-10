@@ -23,10 +23,20 @@ var _nodes: Array[Node2D] = []
 var _tweens: Array = []
 
 
+## Lectura del puzzle: cada válvula lleva un cartel con una flecha por plataforma (izquierda→derecha =
+## A, B, C, en el color de esa plataforma) y cada plataforma lleva su marca de color. Así se razona, no se adivina.
+const COLORS := [Color(0.98, 0.72, 0.25), Color(0.45, 0.92, 0.5), Color(0.72, 0.55, 1.0)]
+var _markers: Node2D
+
+
 func _ready() -> void:
 	_nodes.clear()
 	for p in platforms:
 		_nodes.append(get_node_or_null(p) as Node2D)
+	_markers = Node2D.new()  # sin owner: no se guarda en la escena (también se ve en el editor)
+	_markers.z_index = -2
+	_markers.draw.connect(_draw_markers)
+	add_child(_markers)
 	if Engine.is_editor_hint():
 		return
 	PuzzleSpace.clear_decor(self, 150.0)  # oculta adornos pequeños que tapan las válvulas
@@ -70,6 +80,34 @@ func _set_height(level_f: float, i: int) -> void:
 	if n == null:
 		return
 	n.position.y = -step * level_f
+	if _markers:
+		_markers.queue_redraw()
 	var pole := n.get_node_or_null("Pole") as Line2D
 	if pole:
 		pole.points = PackedVector2Array([Vector2(0, 6), Vector2(0, step * level_f)])
+
+
+func _draw_markers() -> void:
+	for i in _nodes.size():
+		var n := _nodes[i]
+		if n:
+			_markers.draw_rect(Rect2(n.position + Vector2(-6, 3), Vector2(12, 4)), COLORS[i % 3], true)
+			_markers.draw_rect(Rect2(n.position + Vector2(-6, 3), Vector2(12, 1)), Color(1, 1, 1, 0.5), true)
+	for v in get_children():
+		if not (v is Valve) or (v as Valve).effects.is_empty():
+			continue
+		var eff: Array[int] = (v as Valve).effects
+		var cnt := eff.size()
+		var w := 10.0 * cnt + 4.0
+		var o := (v as Node2D).position + Vector2(-w / 2.0, -50)
+		_markers.draw_rect(Rect2(o, Vector2(w, 13)), Color(0.12, 0.11, 0.15, 0.95), true)
+		_markers.draw_rect(Rect2(o, Vector2(w, 13)), Color(0.55, 0.42, 0.26), false, 1.0)
+		for i in cnt:
+			var c := o + Vector2(7.0 + 10.0 * i, 6.5)
+			var col: Color = COLORS[i % 3]
+			if eff[i] > 0:
+				_markers.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4), c + Vector2(4, 2), c + Vector2(-4, 2)]), col)
+			elif eff[i] < 0:
+				_markers.draw_colored_polygon(PackedVector2Array([c + Vector2(0, 4), c + Vector2(4, -2), c + Vector2(-4, -2)]), col)
+			else:
+				_markers.draw_rect(Rect2(c + Vector2(-2, -0.5), Vector2(4, 1)), col.darkened(0.5), true)

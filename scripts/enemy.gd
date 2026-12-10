@@ -17,7 +17,10 @@ signal died
 
 @export var max_health: int = 3
 ## Daño por contacto en MEDIOS corazones (1 = medio corazón, 2 = un corazón).
+## Daño que hace al tocarte, pero SOLO mientras `touch_hurts` (lo prende cada enemigo durante su ataque: embestida, picada...).
+## Pasar junto a un enemigo que no está atacando no quita vida.
 @export var contact_damage: int = 1
+var touch_hurts := false
 @export var gravity: float = 900.0
 @export var body_size := Vector2(14, 12)
 @export var color := Color(0.5, 0.8, 0.4)
@@ -61,6 +64,13 @@ var drop_scale := 1.0
 @export var sprite_faces: int = -1
 
 var health: int = 0
+## La vida y el daño se manejan en puntos: un golpe de espada normal quita DMG_UNIT (10) y las vidas van de 40 a 300.
+const DMG_UNIT := 10
+## Vida base (la que pone cada enemigo en _setup, en "golpes viejos") -> puntos de vida.
+const HP_TABLE := {1: 40, 2: 50, 3: 70, 4: 100, 14: 180, 24: 300}
+## Un pisotón cuenta como 2 golpes de espada.
+const STOMP_HITS := 2
+var _stomp_cd := 0.0
 var facing: int = 1
 var dead := false
 var _melee_was_active := false
@@ -93,6 +103,8 @@ func _ready() -> void:
 	_setup()
 	if not _uses_gravity():
 		floor_snap_length = 0.0  # voladores: nada de imán al suelo
+	if not Engine.is_editor_hint():
+		max_health = HP_TABLE.get(max_health, max_health * 25)
 	health = max_health
 	_build_body()
 	if Engine.is_editor_hint():
@@ -218,6 +230,7 @@ func _pick_anim() -> String:
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
+	_stomp_cd = maxf(_stomp_cd - delta, 0.0)
 	if dead:
 		# El cuerpo caído cae al suelo y ya no hace nada más.
 		velocity.x = move_toward(velocity.x, 0.0, 400.0 * delta)
@@ -286,10 +299,11 @@ func _check_contact() -> void:
 	for body in contact.get_overlapping_bodies():
 		if not body.has_method("take_hit"):
 			continue
-		if stompable and _is_stomp(body):
+		if stompable and _stomp_cd <= 0.0 and _is_stomp(body):
 			_stomp(body)
 			return
-		body.take_hit(global_position.x, contact_damage)
+		if touch_hurts:
+			body.take_hit(global_position.x, contact_damage)
 
 
 ## Pisotón = el jugador no sube y en los últimos cuadros tuvo los pies por encima de
@@ -304,16 +318,17 @@ func _is_stomp(body: Node2D) -> bool:
 func _stomp(body: Node2D) -> void:
 	if body.has_method("bounce"):
 		body.bounce(stomp_bounce, stomp_bounce_held)
-	health = 0
-	_update_label()
-	_die()
+	_stomp_cd = 0.4
+	take_damage(STOMP_HITS, global_position.x)
 
 
 ## Lo llaman la espada y las flechas. from_x = posición X de quien golpea.
 func take_damage(amount: int, from_x: float) -> void:
 	if dead:
 		return
-	health -= amount
+	var pts := amount * DMG_UNIT
+	health -= pts
+	EnemyHealthBar.popup(get_parent(), global_position + Vector2(0, -body_size.y), pts)
 	_flash = 0.12
 	_stun = 0.3
 	var dir := 1.0 if global_position.x >= from_x else -1.0

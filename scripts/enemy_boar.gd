@@ -109,6 +109,7 @@ func _player_close() -> bool:
 
 func _think(delta: float) -> void:
 	_atk_cd = maxf(_atk_cd - delta, 0.0)
+	touch_hurts = state == State.CHARGE  # solo daña al tocarte durante la embestida
 	match state:
 		State.PATROL:
 			if patrol_paused(delta):

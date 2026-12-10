@@ -75,6 +75,7 @@ func _uses_gravity() -> bool:
 
 func _think(delta: float) -> void:
 	_cool = maxf(_cool - delta, 0.0)
+	touch_hurts = state == State.SWOOP  # solo daña al tocarte durante la picada
 	match state:
 		State.HOVER:
 			# Patrulla de lado a lado con un leve vaivén vertical.

@@ -36,7 +36,7 @@ func _ready() -> void:
 			sf.add_frame("f", load("res://art/Enemies/Forest/Mini Element/packed/water_shot-%02d.png" % i))
 		var spr := AnimatedSprite2D.new()
 		spr.sprite_frames = sf
-		spr.scale = Vector2(0.7 * direction, 0.7)  # el dibujo apunta a la derecha
+		spr.scale = Vector2(-0.7 * direction, 0.7)  # el dibujo original apunta a la izquierda (cola a la derecha)
 		spr.position = Vector2(0, 1)
 		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(spr)

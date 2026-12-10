@@ -20,10 +20,10 @@ const FOOD_TEXTURES := {
 }
 ## Esencia por color (el orden coincide con Elements.Type: agua, tierra, fuego, aire).
 const ESSENCE_TEXTURES := [
-	"res://art/Collectibles/Essence/Blue Essence.png",
-	"res://art/Collectibles/Essence/Green Essences.png",
-	"res://art/Collectibles/Essence/Red Essence.png",
-	"res://art/Collectibles/Essence/Yellow Essence.png",
+	"res://art/UI/hud/essence_agua.png",
+	"res://art/UI/hud/essence_tierra.png",
+	"res://art/UI/hud/essence_fuego.png",
+	"res://art/UI/hud/essence_aire.png",
 ]
 
 ## Carcaj con flechas (26x32 px): se ve claro a qué objeto es.
@@ -103,6 +103,8 @@ func _ready() -> void:
 	_sprite.texture = load(_texture_path())
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var sc := 0.75 if kind == Kind.ARROW else (0.8 if kind == Kind.KEY or kind == Kind.POTION else WORLD_SCALE)
+	if kind == Kind.ESSENCE:
+		sc = 1.0  # el arte nuevo de esencias es de 12x12: tamaño original, sin escalar
 	_sprite.scale = Vector2.ONE * sc
 	if kind == Kind.KEY:
 		_sprite.modulate = KeyDB.color(key_id).lerp(Color.WHITE, 0.45)

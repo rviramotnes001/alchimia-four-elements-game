@@ -10,8 +10,8 @@ const OUTLINE := Color(0.06, 0.04, 0.03, 0.95)
 const ESSENCE_NAMES_ES := ["Esencia de agua", "Esencia de tierra", "Esencia de fuego", "Esencia de aire"]
 const ESSENCE_NAMES_EN := ["Water essence", "Earth essence", "Fire essence", "Air essence"]
 const ESSENCE_ICONS := [
-	"res://art/Collectibles/Essence/Blue Essence.png", "res://art/Collectibles/Essence/Green Essences.png",
-	"res://art/Collectibles/Essence/Red Essence.png", "res://art/Collectibles/Essence/Yellow Essence.png",
+	"res://art/UI/hud/essence_agua.png", "res://art/UI/hud/essence_tierra.png",
+	"res://art/UI/hud/essence_fuego.png", "res://art/UI/hud/essence_aire.png",
 ]
 
 var _root: Control

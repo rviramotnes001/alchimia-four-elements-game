@@ -6,6 +6,24 @@ extends RefCounted
 
 const DIR := "art/Player/swing%d/swing%d_%02d.png"
 const BASE_POS := Vector2(5, -18)
+
+## Erek nuevo (Pixellab HD, ver docs/PIXELLAB_EREK.md): lienzos de 64 (cuerpo) y 128 (espada) que se dibujan a
+## escala 0.5 exacta. Cada animación HD que exista en art/Player/hd/ sustituye a la vieja; las que aún no
+## existen siguen con el dibujo viejo. HD = false vuelve todo al Erek viejo.
+const HD := true
+const HD_DIR := "res://art/Player/hd/%s/%s_%02d.png"
+const HD_SCALE := 0.5
+const HD_POS := Vector2(1, -16)        # lienzo 64 a escala 0.5: pies abajo, cuerpo centrado
+const HD_SWING_POS := Vector2(1, -32)  # lienzo 128 a escala 0.5
+## Cuerpo (64): nombre -> [velocidad, loop]
+const HD_BODY := {&"idle": [6.0, true], &"run": [12.0, true], &"jump": [8.0, false], &"apex": [8.0, false],
+	&"fall": [8.0, true], &"land": [16.0, false], &"hurt": [10.0, false], &"dead": [8.0, false], &"swim": [10.0, true]}
+## Golpes HD: cuadros con daño y duración relativa de cada cuadro (el tajo del dibujo nuevo está en el cuadro 5).
+const HD_SWINGS := {
+	&"swing1": {"active": Vector2i(5, 6), "dur": [1, 0.8, 0.8, 0.8, 0.6, 3.0, 2.0, 1, 1, 1, 1, 1]},
+}
+static var hd_anims: Array[StringName] = []
+static var hd_swing_anims: Array[StringName] = []
 const SWING_POS := Vector2(5, -32)  # lienzo 64x64: pies abajo, cuerpo centrado en el jugador
 
 ## "dur" = duración relativa de cada cuadro (más corto = más rápido). Cortos en la preparación, largos en el impacto.
@@ -71,6 +89,8 @@ static func apply(player: Node) -> void:
 		sf.set_animation_loop(tname, false)
 		for f in range(1, 6):
 			sf.add_frame(tname, load("res://art/Player/transition_after%d/transition_after%d_%02d.png" % [n, n, f]))
+	if HD:
+		_apply_hd(sf)
 	sprite.sprite_frames = sf
 	# El proyecto usa interpolación de física: al cambiar la posición del sprite entre animaciones (64x64 contra
 	# 48x36) el motor la deslizaba durante un tick y Erek "subía y bajaba" un instante. Se desactiva para el sprite.
@@ -80,6 +100,15 @@ static func apply(player: Node) -> void:
 	var fix := func() -> void:
 		if not is_instance_valid(sprite):
 			return
+		if sprite.animation in hd_swing_anims:
+			sprite.scale = Vector2.ONE * HD_SCALE
+			sprite.position = HD_SWING_POS
+			return
+		if sprite.animation in hd_anims:
+			sprite.scale = Vector2.ONE * HD_SCALE
+			sprite.position = HD_POS
+			return
+		sprite.scale = Vector2.ONE
 		if TRANSITION_Y.has(sprite.animation):
 			var ys: Array = TRANSITION_Y[sprite.animation]
 			sprite.position = SWING_POS + Vector2(0, ys[mini(sprite.frame, ys.size() - 1)])
@@ -91,3 +120,52 @@ static func apply(player: Node) -> void:
 	sprite.frame_changed.connect(fix)
 	RenderingServer.frame_pre_draw.connect(fix)
 	sprite.tree_exiting.connect(func() -> void: RenderingServer.frame_pre_draw.disconnect(fix))
+
+
+
+## Sustituye por el dibujo HD cada animación que ya exista en art/Player/hd/.
+static func _apply_hd(sf: SpriteFrames) -> void:
+	hd_anims.clear()
+	hd_swing_anims.clear()
+	for name in HD_BODY:
+		var frames := _hd_frames(name)
+		if frames.is_empty():
+			continue
+		if sf.has_animation(name):
+			sf.remove_animation(name)
+		sf.add_animation(name)
+		sf.set_animation_speed(name, HD_BODY[name][0])
+		sf.set_animation_loop(name, HD_BODY[name][1])
+		for t in frames:
+			sf.add_frame(name, t)
+		hd_anims.append(name)
+	for name in HD_SWINGS:
+		var frames := _hd_frames(name)
+		if frames.is_empty():
+			continue
+		var durs: Array = HD_SWINGS[name]["dur"]
+		sf.clear(name)
+		for f in frames.size():
+			sf.add_frame(name, frames[f], durs[mini(f, durs.size() - 1)])
+		hd_swing_anims.append(name)
+		# Su transición vieja (Erek viejo guardando la espada) ya no encaja: se quita, vuelve directo al idle.
+		var tname := StringName("transition%d" % (int(String(name).right(1))))
+		if sf.has_animation(tname):
+			sf.remove_animation(tname)
+
+
+static func _hd_frames(name: StringName) -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	var i := 0
+	while ResourceLoader.exists(HD_DIR % [name, name, i]):
+		out.append(load(HD_DIR % [name, name, i]))
+		i += 1
+	return out
+
+
+## Cuadros con daño del golpe (HD si existe).
+static func active_frames(step: int) -> Vector2i:
+	var sw: Dictionary = SWINGS[step]
+	if HD and sw["anim"] in hd_swing_anims:
+		return HD_SWINGS[sw["anim"]]["active"]
+	return sw["active"]

@@ -601,7 +601,7 @@ func _on_frame_changed() -> void:
 	if not sprite.animation in PlayerCombo.anims() or state != State.ATTACK:
 		return
 	var sw: Dictionary = PlayerCombo.SWINGS[_combo_step]
-	var frames: Vector2i = sw["active"]
+	var frames: Vector2i = PlayerCombo.active_frames(_combo_step)
 	# Si ya se pidió el siguiente golpe, se corta la recuperación y se encadena de inmediato.
 	if _combo_queued and sprite.frame > frames.y and _combo_step < PlayerCombo.SWINGS.size() - 1:
 		_start_attack(_combo_step + 1)

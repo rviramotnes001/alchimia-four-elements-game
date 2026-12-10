@@ -27,17 +27,12 @@
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="30_sa0i2"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_slime.tscn" id="x72563_Pa"]
-[ext_resource type="Script" path="res://scripts/dam_puzzle.gd" id="dam_s"]
+[ext_resource type="Script" path="res://scripts/platform_puzzle.gd" id="dam_s"]
 [ext_resource type="PackedScene" path="res://scenes/valve.tscn" id="valve_sc"]
 [ext_resource type="PackedScene" path="res://scenes/dam_shelf.tscn" id="shelf_sc"]
-[ext_resource type="PackedScene" path="res://scenes/dam_float.tscn" id="float_sc"]
-[ext_resource type="PackedScene" path="res://scenes/water_zone.tscn" id="wz_sc"]
+[ext_resource type="PackedScene" path="res://scenes/lift_platform.tscn" id="float_sc"]
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="gate_dm"]
 [ext_resource type="PackedScene" path="res://scenes/water_switch.tscn" id="ws_dm"]
-[ext_resource type="Texture2D" path="res://art/Puzzle/water_gauge.png" id="gauge_tx"]
-
-[sub_resource type="RectangleShape2D" id="dam_water_shape"]
-size = Vector2(192, 120)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hawt4"]
 size = Vector2(32, 1536)
@@ -354,7 +349,7 @@ position = Vector2(248, 594)
 script = ExtResource("14_1ynya")
 
 [node name="Farol2" type="Node2D" parent="Puzzle" unique_id=1851572338]
-position = Vector2(1608, 530)
+position = Vector2(1566, 498)
 script = ExtResource("14_1ynya")
 
 [node name="Manzano" type="Node2D" parent="Puzzle" unique_id=1921032445]
@@ -803,61 +798,58 @@ size = Vector2(170, 110)
 [node name="Presa" type="Node2D" parent="Puzzle"]
 script = ExtResource("dam_s")
 position = Vector2(1712, 560)
+platforms = Array[NodePath]([NodePath("PlataformaA"), NodePath("PlataformaB"), NodePath("PlataformaC")])
 
-[node name="Agua" parent="Puzzle/Presa" instance=ExtResource("wz_sc")]
-collision_mask = 0
+[node name="PlataformaA" parent="Puzzle/Presa" instance=ExtResource("float_sc")]
+position = Vector2(-64, 0)
 
-[node name="CollisionShape2D" parent="Puzzle/Presa/Agua" index="0"]
-position = Vector2(0, -60)
-shape = SubResource("dam_water_shape")
+[node name="PlataformaB" parent="Puzzle/Presa" instance=ExtResource("float_sc")]
 
-[node name="Flotante" parent="Puzzle/Presa" instance=ExtResource("float_sc")]
+[node name="PlataformaC" parent="Puzzle/Presa" instance=ExtResource("float_sc")]
+position = Vector2(64, 0)
 
-[node name="RepisaIzq" parent="Puzzle/Presa" instance=ExtResource("shelf_sc")]
-position = Vector2(-72, -40)
+[node name="RepisaAltaIzq" parent="Puzzle/Presa" instance=ExtResource("shelf_sc")]
+position = Vector2(-112, -96)
 
-[node name="RepisaDerBaja" parent="Puzzle/Presa" instance=ExtResource("shelf_sc")]
-position = Vector2(72, -40)
-
-[node name="RepisaDerAlta" parent="Puzzle/Presa" instance=ExtResource("shelf_sc")]
-position = Vector2(72, -80)
+[node name="RepisaAltaDer" parent="Puzzle/Presa" instance=ExtResource("shelf_sc")]
+position = Vector2(100, -96)
 
 [node name="Cornisa" parent="Puzzle/Presa" instance=ExtResource("shelf_sc")]
-position = Vector2(-48, -150)
+position = Vector2(-48, -160)
 
-[node name="V1_Orilla" parent="Puzzle/Presa" instance=ExtResource("valve_sc")]
-position = Vector2(-124, -32)
+[node name="V_OrillaIzq" parent="Puzzle/Presa" instance=ExtResource("valve_sc")]
+position = Vector2(-112, -32)
+effects = Array[int]([0, -1, -1])
 tint = Color(0.75, 1, 1, 1)
 
-[node name="V2_RepisaIzq" parent="Puzzle/Presa" instance=ExtResource("valve_sc")]
-position = Vector2(-72, -40)
-tint = Color(0.75, 1, 1, 1)
-
-[node name="V3_RepisaAlta" parent="Puzzle/Presa" instance=ExtResource("valve_sc")]
-position = Vector2(72, -80)
-tint = Color(0.75, 1, 1, 1)
-
-[node name="V_Trampa" parent="Puzzle/Presa" instance=ExtResource("valve_sc")]
-position = Vector2(72, -40)
-level_change = -2
-tint = Color(1, 0.55, 0.5, 1)
-
-[node name="Medidor" type="Sprite2D" parent="Puzzle/Presa"]
-z_index = -3
-texture_filter = 1
+[node name="V_OrillaDer" parent="Puzzle/Presa" instance=ExtResource("valve_sc")]
 position = Vector2(112, -32)
-texture = ExtResource("gauge_tx")
-centered = false
-offset = Vector2(-8, -48)
+effects = Array[int]([-1, 0, 0])
+tint = Color(0.75, 1, 1, 1)
+
+[node name="V_Foso" parent="Puzzle/Presa" instance=ExtResource("valve_sc")]
+position = Vector2(-32, 0)
+effects = Array[int]([1, -1, 0])
+tint = Color(0.75, 1, 1, 1)
+
+[node name="V_AltaIzq" parent="Puzzle/Presa" instance=ExtResource("valve_sc")]
+position = Vector2(-112, -96)
+effects = Array[int]([-1, 1, 1])
+tint = Color(0.75, 1, 1, 1)
+
+[node name="V_AltaDer" parent="Puzzle/Presa" instance=ExtResource("valve_sc")]
+position = Vector2(100, -96)
+effects = Array[int]([0, 0, -1])
+tint = Color(0.75, 1, 1, 1)
 
 [node name="Muro" parent="Puzzle/Presa" instance=ExtResource("gate_dm")]
-position = Vector2(124, -32)
+position = Vector2(134, -64)
 height_tiles = 10
 open_height = 172.0
-closed_y = -32.0
+closed_y = -64.0
 
 [node name="PalancaCornisa" parent="Puzzle/Presa" instance=ExtResource("ws_dm")]
-position = Vector2(-48, -150)
+position = Vector2(-48, -160)
 needs_water = false
 one_shot = true
 targets = Array[NodePath]([NodePath("../Muro")])

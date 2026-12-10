@@ -8,6 +8,8 @@ extends Node2D
 signal pulled
 
 @export var level_change: int = 1
+## Para PlatformPuzzle: cuánto sube/baja cada plataforma (en el orden de su lista `platforms`), p. ej. [0, -1, -1].
+@export var effects: Array[int] = []
 @export var tint: Color = Color.WHITE:
 	set(v):
 		tint = v

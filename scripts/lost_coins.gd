@@ -24,8 +24,8 @@ func _ready() -> void:
 	shape.position = Vector2(0, -10)
 	add_child(shape)
 	_sprite = Sprite2D.new()
-	_sprite.texture = load("res://art/Collectibles/Gold Coin.png")
-	_sprite.scale = Vector2.ONE * Pickup.WORLD_SCALE * 1.3
+	_sprite.texture = load("res://art/UI/hud/coin.png")
+	_sprite.scale = Vector2.ONE * 1.5  # moneda nueva 12x12
 	_sprite.position = Vector2(0, -10)
 	add_child(_sprite)
 	var label := Label.new()

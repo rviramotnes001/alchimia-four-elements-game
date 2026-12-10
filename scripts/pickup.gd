@@ -10,9 +10,9 @@ const CHAPTER_ESSENCE := 0
 enum Kind { COIN, HEART, ESSENCE, ARROW, KEY, POTION }
 
 const COIN_TEXTURES := {
-	1: "res://art/Collectibles/Bronze Coin.png",
-	5: "res://art/Collectibles/Silver Coin.png",
-	10: "res://art/Collectibles/Gold Coin.png",
+	1: "res://art/UI/hud/coin.png",   # moneda nueva (12x12); bronce y plata se distinguen por tinte
+	5: "res://art/UI/hud/coin.png",
+	10: "res://art/UI/hud/coin.png",
 }
 const FOOD_TEXTURES := {
 	2: "res://art/Collectibles/Apple.png",    # valor = medios corazones que cura
@@ -25,6 +25,12 @@ const ESSENCE_TEXTURES := [
 	"res://art/UI/hud/essence_fuego.png",
 	"res://art/UI/hud/essence_aire.png",
 ]
+
+## Brillo de cada esencia (agua, tierra, fuego, aire): suave y del color del elemento.
+const ESSENCE_GLOW := [Color(0.35, 0.7, 1.0), Color(0.45, 0.9, 0.35), Color(1.0, 0.5, 0.2), Color(0.75, 0.6, 1.0)]
+
+## Brillo de las monedas según su valor (bronce, plata, oro): más sutil que el de las esencias.
+const COIN_GLOW := {1: Color(1.0, 0.65, 0.35), 5: Color(0.8, 0.9, 1.0), 10: Color(1.0, 0.85, 0.4)}
 
 ## Carcaj con flechas (26x32 px): se ve claro a qué objeto es.
 const ARROW_TEXTURE := "res://art/Collectibles/Quiver.png"
@@ -103,9 +109,11 @@ func _ready() -> void:
 	_sprite.texture = load(_texture_path())
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var sc := 0.75 if kind == Kind.ARROW else (0.8 if kind == Kind.KEY or kind == Kind.POTION else WORLD_SCALE)
-	if kind == Kind.ESSENCE:
+	if kind == Kind.ESSENCE or kind == Kind.COIN:
 		sc = 1.0  # el arte nuevo de esencias es de 12x12: tamaño original, sin escalar
 	_sprite.scale = Vector2.ONE * sc
+	if kind == Kind.COIN:
+		_sprite.modulate = {1: Color(1.0, 0.72, 0.55), 5: Color(0.82, 0.92, 1.0)}.get(value, Color.WHITE)
 	if kind == Kind.KEY:
 		_sprite.modulate = KeyDB.color(key_id).lerp(Color.WHITE, 0.45)
 	var h := _sprite.texture.get_height() * sc
@@ -115,6 +123,10 @@ func _ready() -> void:
 
 	if kind == Kind.ARROW or kind == Kind.KEY or kind == Kind.POTION:
 		_make_glow()
+	elif kind == Kind.ESSENCE:
+		_make_glow(ESSENCE_GLOW[clampi(value, 0, 3)], 1.15, 0.6)
+	elif kind == Kind.COIN:
+		_make_glow(COIN_GLOW.get(value, COIN_GLOW[1]), 1.0, 0.5)
 	if persistent:
 		_snap_to_ground()
 	_grab = Area2D.new()
@@ -207,10 +219,10 @@ func _quiver_full(player: Node) -> bool:
 
 ## Las colocadas a mano buscan el suelo bajo ellas (por si el diseño de la sala cambió).
 ## Brillo suave dorado detrás del carcaj, para que se note que es un objeto recogible.
-func _make_glow() -> void:
+func _make_glow(color := Color(1.0, 0.85, 0.45), glow_scale := 1.6, strength := 0.9) -> void:
 	var gradient := Gradient.new()
-	gradient.set_color(0, Color(1.0, 0.85, 0.45, 0.9))
-	gradient.set_color(1, Color(1.0, 0.85, 0.45, 0.0))
+	gradient.set_color(0, Color(color.r, color.g, color.b, strength))
+	gradient.set_color(1, Color(color.r, color.g, color.b, 0.0))
 	var tex := GradientTexture2D.new()
 	tex.gradient = gradient
 	tex.fill = GradientTexture2D.FILL_RADIAL
@@ -220,7 +232,7 @@ func _make_glow() -> void:
 	tex.height = 32
 	_glow = Sprite2D.new()
 	_glow.texture = tex
-	_glow.scale = Vector2.ONE * 1.6
+	_glow.scale = Vector2.ONE * glow_scale
 	_glow.z_index = 2
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD

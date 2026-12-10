@@ -149,7 +149,7 @@ func _collect() -> void:
 						"tint": Color.WHITE, "count": player.essence_counts[i],
 						"desc": _t("Deposítala en una piedra elemental de su color.", "Place it in a matching elemental stone.")})
 		_items.append({"section": _t("Cartera", "Wallet"), "name": _t("Monedas", "Coins"),
-				"icon": "res://art/Collectibles/Gold Coin.png", "tint": Color.WHITE, "count": player.coins,
+				"icon": "res://art/UI/hud/coin.png", "tint": Color.WHITE, "count": player.coins,
 				"desc": _t("Para comprar en tiendas.", "To buy in shops.")})
 
 

@@ -87,10 +87,12 @@ const EARTH_REGION := Rect2(80, 144, 64, 64)   # piedra de fondo de cueva (sin b
 const EARTH_INTERIOR := [Vector2i(2, 4), Vector2i(3, 4), Vector2i(2, 5), Vector2i(3, 5),
 	Vector2i(6, 3), Vector2i(13, 3), Vector2i(8, 5), Vector2i(11, 5)]
 const EARTH_ALPHA_TOP := 1.0
-const EARTH_ALPHA_DEEP := 0.4
+const EARTH_ALPHA_DEEP := 0.6
 const EARTH_FADE_CELLS := 7.0
 const EARTH_BRIGHT_TOP := 1.6   # la piedra de cueva es muy oscura: se aclara cerca de la superficie
 const EARTH_BRIGHT_DEEP := 1.15
+## Tono cálido (café-rojizo) de la tierra: contrasta con el fondo frío (azul-verde) y separa lo jugable.
+const EARTH_WARM := Color(1.3, 0.92, 0.78)
 
 
 func _add_earth_texture() -> void:
@@ -143,7 +145,7 @@ func _add_earth_texture() -> void:
 			var src := Rect2(EARTH_REGION.position + off, Vector2(TILE, TILE))
 			var b := lerpf(EARTH_BRIGHT_TOP, EARTH_BRIGHT_DEEP, k)
 			a *= [0.35, 0.7, 1.0][item[2]]
-			node.draw_texture_rect_region(EARTH_TEX, Rect2(p, Vector2(TILE, TILE)), src, Color(b, b * 0.97, b * 1.05, a))
+			node.draw_texture_rect_region(EARTH_TEX, Rect2(p, Vector2(TILE, TILE)), src, Color(b * EARTH_WARM.r, b * EARTH_WARM.g, b * EARTH_WARM.b, a))
 		for r in deep:
 			var rr := Rect2(r.position - node.position, Vector2(r.size.x, minf(r.size.y, 160.0)))
 			var y := rr.position.y
@@ -153,7 +155,7 @@ func _add_earth_texture() -> void:
 					var cell := Rect2(Vector2(x, y), tex_sz).intersection(rr)
 					if cell.has_area():
 						var src2 := Rect2(EARTH_REGION.position + (cell.position - Vector2(x, y)), cell.size)
-						node.draw_texture_rect_region(EARTH_TEX, cell, src2, Color(EARTH_BRIGHT_DEEP, EARTH_BRIGHT_DEEP, EARTH_BRIGHT_DEEP, EARTH_ALPHA_DEEP))
+						node.draw_texture_rect_region(EARTH_TEX, cell, src2, Color(EARTH_BRIGHT_DEEP * EARTH_WARM.r, EARTH_BRIGHT_DEEP * EARTH_WARM.g, EARTH_BRIGHT_DEEP * EARTH_WARM.b, EARTH_ALPHA_DEEP))
 					x += tex_sz.x
 				y += tex_sz.y)
 	add_child(node)

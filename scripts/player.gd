@@ -35,8 +35,8 @@ enum Weapon { SWORD, BOW }
 @export var jump_buffer_time: float = 0.1
 
 @export_group("Dash")
-@export var dash_speed: float = 280.0
-@export var dash_time: float = 0.17
+@export var dash_speed: float = 330.0   # velocidad inicial; baja suave hasta la de carrera
+@export var dash_time: float = 0.28
 @export var dash_cooldown: float = 0.5
 
 @export_group("Ataque")
@@ -354,25 +354,25 @@ func _dash_tick(delta: float, on_floor: bool, swimming: bool) -> bool:
 		else:
 			return false
 	_dash_t -= delta
-	velocity.x = _dash_dir * dash_speed
+	# Arranca fuerte y se frena suave (ease-out) hasta la velocidad de carrera, sin tirón al terminar.
+	var k := clampf(_dash_t / dash_time, 0.0, 1.0)
+	velocity.x = _dash_dir * lerpf(run_speed, dash_speed, k * k)
 	if not on_floor:
 		velocity.y = 0.0
 	_dash_ghost -= delta
 	if _dash_ghost <= 0.0:
 		_dash_ghost = 0.035
 		_spawn_afterimage()
-	if _dash_t <= 0.0:
-		velocity.x = _dash_dir * run_speed  # sale del dash a velocidad de carrera
 	return true
 
 
-## Animación "dash" (Pixellab, opción C, 6 cuadros): se reproduce una vez durante el impulso.
+## Animación "dash" (Pixellab, opción B, 6 cuadros): se reproduce una vez durante el impulso.
 func _add_dash_animation() -> void:
 	var sf: SpriteFrames = sprite.sprite_frames
 	if sf.has_animation(&"dash"):
 		return
 	sf.add_animation(&"dash")
-	sf.set_animation_speed(&"dash", 32.0)
+	sf.set_animation_speed(&"dash", 21.0)
 	sf.set_animation_loop(&"dash", false)
 	for i in 6:
 		sf.add_frame(&"dash", load("res://art/Player/dash/dash_%02d.png" % i))

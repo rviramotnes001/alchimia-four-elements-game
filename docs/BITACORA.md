@@ -715,3 +715,9 @@ Se recrean los enemigos del bosque con el estilo de Erek (arte en `art/Enemies/_
 - **Pies/pasto:** los enemigos usan `z_index = -1` como Erek para que el pasto procedural les cubra los pies; el dibujo se hunde `GROUND_SINK` (2 px) en `enemy.gd`.
 - **Sala de prueba:** `scenes/test_enemigos.tscn` (F6) muestra todas las animaciones por enemigo (pausa, frame a frame, velocidad, línea de suelo).
 - Ojo: los frames editados a mano de mandrágora (walk/attack/hurt/die) tienen los pies 2-4 px más arriba que el reposo.
+
+## Gólem de Agua rebuild, cámara y limpieza (9 dic)
+- Pelea del Gólem de Agua rehecha con arte de Pixellab: patrón fijo de ataques por fase (ola, salto, géiseres, escupitajo, carga, marea), choque con el muro = aturdimiento, convoca gotas de agua (no ratas), contraataca si lo spamean y no persigue a quien está acorralado.
+- Arena fija: `Room.arena_rect` + `Room.set_arena()`; la cámara se fija y salen muros a los lados cuando empieza el diálogo del jefe.
+- Cámara: `follow_offset` -65 (el jugador queda más abajo en pantalla); barra del diálogo 112 px.
+- Limpieza: arte original sin referencias, salas/backups viejos, scripts sin uso (SparkAltar, WaterfallProc, ForestGround). `art/**/_pixellab/` sigue sin versionar.

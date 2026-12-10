@@ -178,8 +178,11 @@ func _add_earth_details() -> void:
 	for n in get_children():
 		if n is TileMapLayer and String(n.name).begins_with("ForegroundTile"):
 			for c in (n as TileMapLayer).get_used_cells():
-				if (n as TileMapLayer).get_cell_source_id(c) != 2:  # sin pilares
-					terrain[c] = true
+				var sid := (n as TileMapLayer).get_cell_source_id(c)
+				if sid != 2:  # sin pilares
+					# true = tierra "maciza" (Main Grass); las islas (Small Grass, Most Cave) cuentan como terreno
+					# pero no llevan detalles: su dibujo ya tiene fondo de roca y el pasto quedaba flotando debajo.
+					terrain[c] = terrain.get(c, false) or sid == 0
 			last = n
 	if last == null:
 		return
@@ -211,9 +214,9 @@ func _add_earth_details() -> void:
 	# 1) Pasto colgante y raíces bajo cada saliente (celda de tierra con aire debajo), en tramos de 2 celdas.
 	var used_under := {}
 	for c: Vector2i in cells:
-		if c.y >= rows - 2 or terrain.has(c + Vector2i.DOWN) or used_under.has(c):
+		if c.y >= rows - 2 or terrain.has(c + Vector2i.DOWN) or used_under.has(c) or not terrain[c]:
 			continue
-		if terrain.has(c + Vector2i.RIGHT) and not terrain.has(c + Vector2i(1, 1)):
+		if terrain.get(c + Vector2i.RIGHT, false) and not terrain.has(c + Vector2i(1, 1)):
 			used_under[c] = true
 			used_under[c + Vector2i.RIGHT] = true
 			var base := Vector2(c.x * TILE, (c.y + 1) * TILE - 2)
@@ -235,7 +238,7 @@ func _add_earth_details() -> void:
 		if c.y != row_y:
 			row_y = c.y
 			next_x = -9999
-		if terrain.has(c + Vector2i.UP) or c.x < next_x:
+		if terrain.has(c + Vector2i.UP) or c.x < next_x or not terrain[c]:
 			continue
 		var flat := terrain.has(c + Vector2i.LEFT) and terrain.has(c + Vector2i.RIGHT) \
 			and not terrain.has(c + Vector2i(-1, -1)) and not terrain.has(c + Vector2i(1, -1))

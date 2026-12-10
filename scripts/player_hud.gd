@@ -15,7 +15,7 @@ const LOW_RATIO := 0.25
 const POS_MEDAL := Vector2(4, 4)
 const POS_HEALTH := Vector2(60, 8)       # marco 88x12
 const POS_ENERGY := Vector2(60, 24)      # marco 72x8
-const POS_ESSENCE := Vector2(60, 34)
+const POS_ESSENCE := Vector2(60, 38)
 const POS_SLOT := Vector2(4, 48)
 const POS_ARROWS := Vector2(36, 54)
 
@@ -269,7 +269,7 @@ func _draw() -> void:
 			var c := pos + Vector2(6, 6)
 			# Glow suave del color del elemento + anillo alrededor de la esencia activa.
 			draw_texture_rect(_glow_tex(), Rect2(c - Vector2(14, 14), Vector2(28, 28)), false, Color(col.r, col.g, col.b, 0.55 + 0.35 * pulse))
-			draw_arc(c, 8.5, 0.0, TAU, 28, Color(col.r, col.g, col.b, 0.6 + 0.4 * pulse), 1.0, false)
+			draw_arc(c, 7.5, 0.0, TAU, 28, Color(col.r, col.g, col.b, 0.6 + 0.4 * pulse), 1.0, false)
 			draw_texture(_t[keys[i]], pos)
 			_essence_labels[i].modulate = Color.WHITE
 		else:

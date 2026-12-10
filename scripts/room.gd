@@ -29,6 +29,7 @@ func _ready() -> void:
 	_build_walls()
 	_cover_below()
 	_add_earth_texture()
+	_add_earth_details()
 	_tint_background()
 	_add_river()
 	_add_grass()
@@ -160,6 +161,95 @@ func _add_earth_texture() -> void:
 				y += tex_sz.y)
 	add_child(node)
 	move_child(node, layers[-1].get_index() + 1)
+
+
+## Detalles de la tierra (art/Decorations/earth/ajustado/: piezas de Pixellab pasadas a la paleta del tileset):
+## pasto colgante bajo cada saliente, raíces colgando de algunos techos y rocas medio enterradas sobre el pasto.
+## Se colocan solos (misma semilla = mismo resultado). De momento solo en las salas de EARTH_DETAIL_ROOMS (prueba).
+const EARTH_DETAIL_ROOMS: Array[StringName] = [&"a3"]
+const EARTH_DIR := "res://art/Decorations/earth/ajustado/"
+
+
+func _add_earth_details() -> void:
+	if not (room_id in EARTH_DETAIL_ROOMS) or not ResourceLoader.exists(EARTH_DIR + "hanging_grass_00.png"):
+		return
+	var terrain := {}
+	var last: Node = null
+	for n in get_children():
+		if n is TileMapLayer and String(n.name).begins_with("ForegroundTile"):
+			for c in (n as TileMapLayer).get_used_cells():
+				if (n as TileMapLayer).get_cell_source_id(c) != 2:  # sin pilares
+					terrain[c] = true
+			last = n
+	if last == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(room_id)) + 77
+	# Zonas a respetar: puzzles, salidas, spawns, checkpoints (nada de rocas encima).
+	var keep_out: Array[Vector2] = []
+	for g in ["Puzzle", "Spawns", "Exits", "Enemies"]:
+		var gn := get_node_or_null(g)
+		if gn:
+			for ch in gn.get_children():
+				if ch is Node2D:
+					keep_out.append((ch as Node2D).position)
+	var node := Node2D.new()
+	node.name = "EarthDetails"
+	node.z_index = -2
+	add_child(node)
+	move_child(node, last.get_index() + 1)
+	var tex := func(n: String) -> Texture2D: return load(EARTH_DIR + n + ".png")
+	var put := func(t: Texture2D, pos: Vector2) -> void:
+		var s := Sprite2D.new()
+		s.texture = t
+		s.centered = false
+		s.position = pos
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		node.add_child(s)
+	var cells: Array = terrain.keys()
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+	# 1) Pasto colgante y raíces bajo cada saliente (celda de tierra con aire debajo), en tramos de 2 celdas.
+	var used_under := {}
+	for c: Vector2i in cells:
+		if c.y >= rows - 2 or terrain.has(c + Vector2i.DOWN) or used_under.has(c):
+			continue
+		if terrain.has(c + Vector2i.RIGHT) and not terrain.has(c + Vector2i(1, 1)):
+			used_under[c] = true
+			used_under[c + Vector2i.RIGHT] = true
+			var base := Vector2(c.x * TILE, (c.y + 1) * TILE - 2)
+			put.call(tex.call("hanging_grass_%02d" % rng.randi_range(0, 2)), base)
+			if rng.randf() < 0.3:
+				put.call(tex.call("roots_%02d" % rng.randi_range(0, 2)), base + Vector2(rng.randi_range(4, 12), 4))
+	# 1b) Raíces colgando bajo las islas fijas (plataformas que no se mueven).
+	for isl in find_children("*", "MovingPlatform", true, false):
+		var mp := isl as MovingPlatform
+		if mp.travel != Vector2.ZERO or mp.crumble or rng.randf() > 0.6:
+			continue
+		var sz: Vector2 = mp._piece().size
+		var at := mp.global_position - global_position + Vector2(sz.x * 0.5 - 8 + rng.randi_range(-6, 6), sz.y - 6)
+		put.call(tex.call("roots_%02d" % rng.randi_range(0, 2)), at)
+	# 2) Rocas medio enterradas sobre suelo plano (3 celdas planas seguidas), espaciadas.
+	var next_x := -9999
+	var row_y := -9999
+	for c: Vector2i in cells:
+		if c.y != row_y:
+			row_y = c.y
+			next_x = -9999
+		if terrain.has(c + Vector2i.UP) or c.x < next_x:
+			continue
+		var flat := terrain.has(c + Vector2i.LEFT) and terrain.has(c + Vector2i.RIGHT) \
+			and not terrain.has(c + Vector2i(-1, -1)) and not terrain.has(c + Vector2i(1, -1))
+		if not flat or rng.randf() > 0.12:
+			continue
+		var pos := Vector2(c.x * TILE - 8, c.y * TILE - 24 + 9)  # 9 px hundida en el pasto
+		var near := false
+		for k in keep_out:
+			if k.distance_to(pos + Vector2(16, 12)) < 56.0:
+				near = true
+		if near:
+			continue
+		put.call(tex.call("big_rock_%02d" % rng.randi_range(0, 2)), pos)
+		next_x = c.x + 8
 
 
 ## El fondo (parallax) un poco más oscuro y azul que lo jugable, para que Erek, enemigos y piezas destaquen.

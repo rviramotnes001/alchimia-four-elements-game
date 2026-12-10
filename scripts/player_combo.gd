@@ -24,6 +24,9 @@ const HD_SWINGS := {
 	&"swing2": {"active": Vector2i(5, 7), "dur": [0.8, 0.8, 0.8, 0.8, 0.6, 2.5, 2.0, 1.5, 1, 1, 1, 1]},
 	&"swing3": {"active": Vector2i(4, 5), "dur": [1, 1, 1.2, 1.2, 3.5, 2.0, 1.2, 1, 1, 1, 1, 1]},
 }
+## Arco HD (lienzo 128): nombre -> [velocidad, loop]. La flecha sale en el mismo cuadro que antes
+## (bow_release_frame 5 de pie, 4 en el aire), que coincide con el dibujo nuevo.
+const HD_WIDE := {&"bow_attack": [18.0, false], &"bow_attack_air": [12.0, false]}
 ## Dash HD (lienzo 128): cuadros que se usan (los últimos son la recuperación, se saltan) y su velocidad.
 const HD_DASH_FRAMES := [0, 1, 2, 3]
 const HD_DASH_FPS := 14.0
@@ -169,6 +172,18 @@ static func _apply_hd(sf: SpriteFrames) -> void:
 		for f in range(1, tr.size()):
 			sf.add_frame(tname, tr[f])
 		hd_swing_anims.append(tname)
+	for name in HD_WIDE:
+		var frames := _hd_frames(name)
+		if frames.is_empty():
+			continue
+		if sf.has_animation(name):
+			sf.remove_animation(name)
+		sf.add_animation(name)
+		sf.set_animation_speed(name, HD_WIDE[name][0])
+		sf.set_animation_loop(name, HD_WIDE[name][1])
+		for t in frames:
+			sf.add_frame(name, t)
+		hd_swing_anims.append(name)
 	# Dash HD.
 	var dash := _hd_frames(&"dash")
 	if not dash.is_empty():

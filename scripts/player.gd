@@ -849,7 +849,7 @@ func _update_animation() -> void:
 			slope_sink = clampf(hit.position.y - global_position.y, 0.0, SLOPE_SINK)
 	visual.position.y = move_toward(visual.position.y, roundf(slope_sink), 1.0)
 	# La animación de muerte es más alta (50 px) y necesita subirse 7 px.
-	sprite.offset.y = -7.0 if sprite.animation == "dead" else 0.0
+	sprite.offset.y = -7.0 if sprite.animation == "dead" and not (&"dead" in PlayerCombo.hd_anims) else 0.0
 
 	if state != State.NORMAL:
 		return

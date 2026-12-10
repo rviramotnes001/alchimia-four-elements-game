@@ -65,7 +65,7 @@ func _lit_name() -> String:
 
 
 func _apply_hue(name: String) -> void:
-	if name == "rune_off" or name == "rune_fail":
+	if name == "rune_off" or name.begins_with("rune_fail"):
 		_rune_spr.material = null
 		return
 	if _hue_shader == null:
@@ -89,13 +89,20 @@ func set_lit(value: bool) -> void:
 
 
 func flash_wrong() -> void:
+	var tw := create_tween()
 	if _rune_spr:
-		_show("rune_fail")
 		_apply_hue("rune_fail")
+		if ResourceLoader.exists(ART + "rune_fail_03.png"):
+			# Animación de fallo: 4 cuadros (el brillo rojo pulsa) en 0.25 s.
+			for i in 4:
+				tw.tween_callback(_show.bind("rune_fail_%02d" % i))
+				tw.tween_interval(0.0625)
+		else:
+			_show("rune_fail")
+			tw.tween_interval(0.25)
 	else:
 		_gem.color = Color(1, 1, 1)
-	var tw := create_tween()
-	tw.tween_interval(0.25)
+		tw.tween_interval(0.25)
 	tw.tween_callback(func(): set_lit(false))
 
 

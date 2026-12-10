@@ -14,7 +14,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _ready() -> void:
-	var art := "res://art/Puzzle/spikes_small.png"
+	var art := "res://art/Puzzle/spikes.png"
 	if not ResourceLoader.exists(art):
 		return
 	var vis := get_node_or_null("Visual")
@@ -24,7 +24,6 @@ func _ready() -> void:
 	var t: Texture2D = load(art)
 	spr.texture = t
 	spr.centered = false
-	spr.scale = Vector2(0.72, 0.72)
-	spr.position = Vector2(-t.get_width() * 0.36, -t.get_height() * 0.72)
+	spr.position = Vector2(-t.get_width() / 2.0, -t.get_height())  # base abajo al centro, tamaño original
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(spr)

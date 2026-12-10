@@ -601,6 +601,6 @@ size = Vector2(420, 120)
 
 [node name="MuralOfrenda" type="Node2D" parent="Puzzle"]
 script = ExtResource("nm_s")
-position = Vector2(524, 415)
+position = Vector2(440, 352)
 symbol = 2
 count = 3

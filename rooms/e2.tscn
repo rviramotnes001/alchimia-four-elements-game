@@ -245,24 +245,6 @@ shape = SubResource("RectangleShape2D_ip6jt")
 
 [node name="Puzzle" type="Node2D" parent="." unique_id=780278374]
 
-[node name="Placa" parent="Puzzle" unique_id=538156727 instance=ExtResource("4_7tkhw")]
-position = Vector2(392, 496)
-collision_layer = 0
-collision_mask = 2
-targets = Array[NodePath]([NodePath("../Reja")])
-latch_time = 8.0
-
-[node name="Palanca" parent="Puzzle" unique_id=212472686 instance=ExtResource("6_7et2c")]
-position = Vector2(1096, 480)
-needs_water = false
-targets = Array[NodePath]([NodePath("../Reja")])
-
-[node name="Reja" parent="Puzzle" unique_id=1576766157 instance=ExtResource("8_v6icb")]
-position = Vector2(1288, 544)
-height_tiles = 8
-open_height = 132.0
-closed_y = 544
-
 [node name="Roca1" type="Node2D" parent="Puzzle" unique_id=1943989710]
 z_index = -2
 position = Vector2(466, 496)

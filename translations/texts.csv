@@ -55,7 +55,7 @@ HINT_E4,"Rest, traveler. Beyond, the stone giant waits.","Descansa, viajero. Má
 ROOM_GOLEM,Golem Arena,Arena del Gólem
 HINT_C5,"The river guardian does not hear the sword. Speak to it from afar.","El guardián del río no escucha la espada. Háblale desde lejos."
 HINT_D4,"The panel forgot the order. The mandrake garden still remembers it.","El panel olvidó el orden. El jardín de las mandrágoras aún lo recuerda."
-HINT_E2,"Three stones, three elements. Feed them and the great gate yields.","Tres piedras, tres elementos. Aliméntalas y la gran puerta cederá."
+HINT_E2,"The lake accepts only what is just: not one drop more, not one less. The valleys remember each measure.","El lago acepta solo lo justo: ni una gota más, ni una menos. Los valles recuerdan cada medida."
 DLG_NAME_EREK,Erek,Erek
 DLG_NAME_GOLEM,Water Golem,Gólem del Agua
 DLG_GOLEM_01,Someone crosses the dam... again. Men come to steal what the water keeps.,Alguien cruza la presa... otra vez. Los hombres vienen a robar lo que el agua guarda.
@@ -65,3 +65,4 @@ DLG_GOLEM_04,Then tell me what I must do.,Entonces dime qué debo hacer.
 DLG_GOLEM_05,"Prove your heart can hold the current. Fight, young one.","Demuestra que tu corazón puede contener la corriente. Pelea, joven."
 DLG_GOLEM_06,If that's what it takes... I'm ready.,Si es lo que hace falta... estoy listo.
 LORE_C5_DAM,"Three arms raise the dam. Each wheel moves them all at once: read its marks.","Tres brazos alzan la presa. Cada rueda los mueve a todos a la vez: lee sus marcas."
+LORE_E5_EYES,"Three eyes guard the giant's door. Open them all before they close.","Tres ojos guardan la puerta del gigante. Ábrelos todos antes de que se cierren."

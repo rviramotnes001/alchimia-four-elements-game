@@ -23,6 +23,9 @@
 [ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="24_l6s45"]
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="25_k022k"]
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="26_qlbw4"]
+[ext_resource type="Script" path="res://scripts/lever_group.gd" id="lg_s"]
+[ext_resource type="Script" path="res://scripts/lore_plaque.gd" id="plaque_s"]
+[ext_resource type="PackedScene" path="res://scenes/dam_shelf.tscn" id="shelf_e5"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pqtsn"]
 size = Vector2(32, 1152)
@@ -234,12 +237,6 @@ shape = SubResource("RectangleShape2D_pqtsn")
 [node name="Checkpoint" parent="Puzzle" unique_id=560614360 instance=ExtResource("4_6cm8k")]
 position = Vector2(136, 448)
 checkpoint_id = &"antesala"
-
-[node name="Palanca" parent="Puzzle" unique_id=1210492005 instance=ExtResource("6_4sqm5")]
-position = Vector2(808, 416)
-one_shot = true
-needs_water = false
-targets = Array[NodePath]([NodePath("../PuertaGolem")])
 
 [node name="PuertaGolem" parent="Puzzle" unique_id=156242607 instance=ExtResource("8_11m73")]
 position = Vector2(1064, 416)
@@ -640,3 +637,34 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("26_qlbw4")
 centered = false
+
+[node name="OjoIzq" parent="Puzzle" instance=ExtResource("6_4sqm5")]
+position = Vector2(300, 416)
+needs_water = false
+arrow_only = true
+auto_reset_time = 5.0
+
+[node name="OjoAlto" parent="Puzzle" instance=ExtResource("6_4sqm5")]
+position = Vector2(640, 352)
+needs_water = false
+arrow_only = true
+auto_reset_time = 5.0
+
+[node name="OjoDer" parent="Puzzle" instance=ExtResource("6_4sqm5")]
+position = Vector2(980, 416)
+needs_water = false
+arrow_only = true
+auto_reset_time = 5.0
+
+[node name="RepisaOjo" parent="Puzzle" instance=ExtResource("shelf_e5")]
+position = Vector2(640, 352)
+
+[node name="Ojos" type="Node2D" parent="Puzzle"]
+script = ExtResource("lg_s")
+levers = Array[NodePath]([NodePath("../OjoIzq"), NodePath("../OjoAlto"), NodePath("../OjoDer")])
+targets = Array[NodePath]([NodePath("../PuertaGolem")])
+
+[node name="EstelaOjos" type="Node2D" parent="Puzzle"]
+script = ExtResource("plaque_s")
+position = Vector2(560, 416)
+text = "LORE_E5_EYES"

@@ -45,6 +45,8 @@ var _jump_t := 0.0
 var _jump_vx := 0.0
 var _jump_air := false
 var _wall: Node2D
+var _press := 0  # golpes recibidos en poco tiempo (si lo spamean de cerca, contraataca)
+var _press_t := 0.0
 var _minions: Array = []
 var _minion_t := 6.0
 var _dlg := 0  # 0 sin empezar, 1 en curso, 2 terminado
@@ -132,6 +134,8 @@ func take_damage(amount: int, from_x: float) -> void:
 	super.take_damage(amount, from_x)
 	_stun = 0.0  # un jefe no se queda aturdido
 	_hurt_t = 0.22
+	_press += 1
+	_press_t = 3.0
 	var np := 1 + int(health <= max_health * PHASE2_AT) + int(health <= max_health * PHASE3_AT)
 	if np != phase:
 		phase = np
@@ -150,6 +154,9 @@ func _think(delta: float) -> void:
 	if g != G.INTRO:
 		_minion_tick(delta)
 	_hurt_t = maxf(_hurt_t - delta, 0.0)
+	_press_t -= delta
+	if _press_t <= 0.0:
+		_press = 0
 	_atk_cd = maxf(_atk_cd - delta, 0.0)
 	_special_cd = maxf(_special_cd - delta, 0.0)
 	var speed := chase_speed * (1.0 + 0.35 * (phase - 1))
@@ -168,10 +175,17 @@ func _think(delta: float) -> void:
 				g = G.WALK
 		G.WALK:
 			facing = 1 if dx_to_player() >= 0.0 else -1
+			var close := absf(dx_to_player()) < attack_range and absf(dy_to_player()) < 40.0
 			if _special_cd <= 0.0:
 				_start_special()
-			elif _atk_cd <= 0.0 and absf(dx_to_player()) < attack_range and absf(dy_to_player()) < 40.0:
+			elif close and (_atk_cd <= 0.0 or _press >= 3):
+				# Ataque de defensa: el jugador está pegado o lo está golpeando mucho.
+				_press = 0
 				_start_wind(false)
+			elif absf(dx_to_player()) < 170.0 and (dy_to_player() < -36.0 or _player_cornered()):
+				# No persigue a quien está en una plataforma o acorralado contra el muro: se queda y lo ataca de lejos.
+				velocity.x = 0.0
+				_special_cd = minf(_special_cd, 0.8)
 			elif absf(dx_to_player()) > 24.0 and is_on_floor():
 				velocity.x = facing * speed
 			else:
@@ -289,6 +303,16 @@ func _think(delta: float) -> void:
 			velocity.x = 0.0
 			if not _sprite.is_playing():
 				_to_recover(0.4)
+
+
+## ¿El jugador está pegado a uno de los muros de la arena? (el jefe no lo persigue ahí).
+func _player_cornered() -> bool:
+	var room := get_parent().get_parent() if get_parent() != null else null
+	if not (room is Room) or (room as Room).arena_rect.size == Vector2.ZERO:
+		return false
+	var r: Rect2 = (room as Room).arena_rect
+	var px: float = player.global_position.x - (room as Room).global_position.x
+	return px < r.position.x + 56.0 or px > r.end.x - 56.0
 
 
 ## Elige el siguiente ataque especial según la fase, evitando repetir el anterior.

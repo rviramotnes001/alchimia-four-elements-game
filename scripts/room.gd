@@ -17,6 +17,9 @@ const TILE := 16
 @export_range(0.0, 1.0) var darkness: float = 0.0
 
 
+## Arena de jefe: si no está vacío, mientras esté activa (set_arena) la cámara queda fija en este rectángulo.
+@export var arena_rect := Rect2()
+var _arena_on := false
 var _cam_ref: Camera2D
 var _bg_orig := {}  # posición original de cada hijo de las capas del fondo
 
@@ -102,12 +105,29 @@ func apply_camera_limits(cam: Camera2D) -> void:
 	var pl := cam.get_parent()
 	if pl != null and pl.has_method("set_lantern"):
 		pl.set_lantern(darkness)
+	if _arena_on and arena_rect.size != Vector2.ZERO:
+		# Rectángulo del tamaño de la pantalla: la cámara no se puede mover (queda pegada arriba-izquierda).
+		cam.limit_left = int(global_position.x + arena_rect.position.x)
+		cam.limit_top = int(global_position.y + arena_rect.position.y)
+		cam.limit_right = int(global_position.x + arena_rect.end.x)
+		cam.limit_bottom = int(global_position.y + arena_rect.end.y)
+		return
 	var size := pixel_size()
 	cam.limit_left = int(global_position.x)
 	cam.limit_top = int(global_position.y)
 	cam.limit_right = int(global_position.x + size.x)
 	# Si la ventana es más alta que la sala, el espacio sobrante queda ABAJO (cubierto por tierra), nunca arriba.
 	cam.limit_bottom = int(global_position.y + maxf(size.y, get_viewport_rect().size.y))
+
+
+## Activa/desactiva la cámara fija de la arena (el jefe la llama al empezar y al morir).
+func set_arena(on: bool) -> void:
+	_arena_on = on
+	if _cam_ref != null and is_instance_valid(_cam_ref):
+		apply_camera_limits(_cam_ref)
+		if _cam_ref is PixelCamera:
+			(_cam_ref as PixelCamera).snap_now()
+		_cam_ref.reset_smoothing()
 
 
 ## Lados con salida (RoomExit.ExitSide) de esta sala.

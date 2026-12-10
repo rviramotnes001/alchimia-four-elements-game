@@ -1,7 +1,7 @@
 @tool
 class_name EnemyGolem
 extends Enemy
-## Gólem de Agua (jefe del Capítulo 1). Arte: art/Enemies/Forest/Water Boss (ice-golem).
+## Gólem de Agua (jefe del Capítulo 1). Arte: art/Enemies/Forest/Water Golem.
 ## Tres fases según el % de vida (cada una con su repertorio, sin repetir el mismo ataque dos veces seguidas):
 ## Fase 1 (>66%): camina hacia ti, golpe cuerpo a cuerpo, onda de choque al suelo (se salta) y a veces un SALTO sobre ti.
 ## El SALTO lo lleva al otro lado del jugador y al caer lanza dos ondas pequeñas.
@@ -44,7 +44,7 @@ var _stun_len := 2.4
 var _jump_t := 0.0
 var _jump_vx := 0.0
 var _jump_air := false
-var _wall: StaticBody2D
+var _wall: Node2D
 var _minions: Array = []
 var _minion_t := 6.0
 var _dlg := 0  # 0 sin empezar, 1 en curso, 2 terminado
@@ -493,17 +493,27 @@ func _lock_room(on: bool) -> void:
 	var w := get_tree().get_first_node_in_group("world") if is_inside_tree() else null
 	if w != null:
 		w.boss_locked = on
+	var room := get_parent().get_parent() as Room if get_parent() != null and get_parent().get_parent() is Room else null
+	if room != null:
+		room.set_arena.call_deferred(on)
 	if on:
-		if _wall == null and get_parent() != null and get_parent().get_parent() != null:
-			_wall = StaticBody2D.new()
-			_wall.collision_layer = 1
-			_wall.collision_mask = 0
-			var cs := CollisionShape2D.new()
-			cs.shape = RectangleShape2D.new()
-			(cs.shape as RectangleShape2D).size = Vector2(24, 800)
-			_wall.add_child(cs)
-			_wall.position = Vector2(-4, 300)
-			get_parent().get_parent().add_child.call_deferred(_wall)  # la sala aún está montando sus hijos
+		if _wall == null and room != null:
+			# Muros invisibles a ambos lados de la arena (si la sala no define arena: uno a la izquierda).
+			var r := room.arena_rect
+			var xs: Array = [r.position.x - 12.0, r.end.x + 12.0] if r.size != Vector2.ZERO else [-4.0]
+			_wall = Node2D.new()
+			_wall.name = "ArenaWalls"
+			for x in xs:
+				var body := StaticBody2D.new()
+				body.collision_layer = 1
+				body.collision_mask = 0
+				var cs := CollisionShape2D.new()
+				cs.shape = RectangleShape2D.new()
+				(cs.shape as RectangleShape2D).size = Vector2(24, 800)
+				body.add_child(cs)
+				body.position = Vector2(x, 300)
+				_wall.add_child(body)
+			room.add_child.call_deferred(_wall)  # la sala aún está montando sus hijos
 	elif _wall != null and is_instance_valid(_wall):
 		_wall.queue_free.call_deferred()
 		_wall = null

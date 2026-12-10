@@ -97,6 +97,16 @@ func _build() -> void:
 		lamp.z_index = -2
 		add_child(lamp)
 		_lamps.append(lamp)
+	# Lectura de la regla: una flecha tallada entre cada pilar y el de su derecha (giran juntos).
+	var links := Node2D.new()
+	links.z_index = -2
+	links.draw.connect(func():
+		for i in n - 1:
+			var a := Vector2(spacing * (i - (n - 1) * 0.5) + 10, -8)
+			var b := a + Vector2(spacing - 20, 0)
+			links.draw_line(a, b, Color(0.85, 0.7, 0.4), 2.0)
+			links.draw_colored_polygon(PackedVector2Array([b + Vector2(3, 0), b + Vector2(-3, -4), b + Vector2(-3, 4)]), Color(0.85, 0.7, 0.4)))
+	add_child(links)
 
 
 func hit(i: int) -> void:
@@ -142,3 +152,4 @@ func _refresh() -> void:
 		spr.offset = Vector2(-t.get_width() / 2.0, -t.get_height())
 		var ok: bool = state[i] == target[i]
 		_lamps[i].texture = _tex("lamp_on" if ok else "lamp_off")
+		_lamps[i].modulate = Color(1.5, 1.5, 1.4) if ok else Color(0.55, 0.58, 0.65)

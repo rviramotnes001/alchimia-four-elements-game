@@ -1,7 +1,8 @@
 class_name LorePlaque
 extends Node2D
 ## Estela de piedra con una frase de lore (pista dentro del mundo, nunca la solución).
-## Cerca: aparece "Leer"; con interactuar se muestra el texto unos segundos.
+## Cerca: aparece "Leer"; con interactuar se muestra el texto unos segundos. `text` es una clave de
+## translations/texts.csv (o texto directo si no existe la clave).
 
 @export_multiline var text: String = ""
 @export var hold: float = 4.0
@@ -48,4 +49,4 @@ func _process(_delta: float) -> void:
 func interact(_p: Player) -> void:
 	var w := TreeArt.world_of(self)
 	if w != null and w.has_method("show_toast"):
-		w.show_toast(text, hold)
+		w.show_toast(tr(text), hold)

@@ -60,6 +60,16 @@ func _draw() -> void:
 	var w := spacing * COUNT
 	draw_rect(Rect2(-w * 0.5, -102, w, 32), Color(0.1, 0.11, 0.15, 0.92), true)
 	draw_rect(Rect2(-w * 0.5, -102, w, 32), Color(0.45, 0.35, 0.22), false, 2.0)
+	# Cartel de cada válvula (mismo estilo que la presa): 5 puntos = las 5 lámparas; los encendidos son
+	# las que cambia esa válvula (ella y sus vecinas; la 1.ª y la 5.ª son vecinas).
+	for i in COUNT:
+		var o := Vector2(_x(i) - 16, -50)
+		draw_rect(Rect2(o, Vector2(32, 9)), Color(0.12, 0.11, 0.15, 0.95), true)
+		draw_rect(Rect2(o, Vector2(32, 9)), Color(0.55, 0.42, 0.26), false, 1.0)
+		for j in COUNT:
+			var d := posmod(j - i, COUNT)
+			var on := d == 0 or d == 1 or d == COUNT - 1
+			draw_circle(o + Vector2(4.0 + 6.0 * j, 4.5), 1.8, Color(0.4, 0.95, 1.0) if on else Color(0.25, 0.27, 0.33))
 
 
 func press(i: int) -> void:
@@ -89,3 +99,4 @@ func _open(v: bool) -> void:
 func _refresh() -> void:
 	for i in COUNT:
 		_lamp_spr[i].texture = load(ART + ("lamp_on.png" if lamps[i] == 1 else "lamp_off.png"))
+		_lamp_spr[i].modulate = Color(1.5, 1.5, 1.4) if lamps[i] == 1 else Color(0.55, 0.58, 0.65)

@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemy_mandrake.tscn" id="x9000_Pa"]
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="gate_lp"]
 [ext_resource type="Script" path="res://scripts/lamp_puzzle.gd" id="lamp_s"]
+[ext_resource type="PackedScene" path="res://scenes/dam_shelf.tscn" id="shelf_d4"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gthbs"]
 size = Vector2(32, 1600)
@@ -359,7 +360,7 @@ speed = 36.0
 
 [node name="Runa2" type="Node2D" parent="Puzzle" unique_id=890942569]
 z_index = -2
-position = Vector2(600, 531)
+position = Vector2(320, 500)
 script = ExtResource("9_g4w6q")
 tree_kind = "pine_s"
 tree_col = 2
@@ -908,3 +909,6 @@ closed_y = 592.0
 script = ExtResource("lamp_s")
 position = Vector2(1280, 624)
 targets = Array[NodePath]([NodePath("../PuertaLamparas")])
+
+[node name="RepisaRuna" parent="Puzzle" instance=ExtResource("shelf_d4")]
+position = Vector2(320, 500)

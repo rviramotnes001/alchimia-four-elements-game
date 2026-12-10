@@ -29,6 +29,7 @@
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="33_hki87"]
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_edl17"]
 [ext_resource type="PackedScene" path="res://scenes/elemental_torch.tscn" id="tc"]
+[ext_resource type="PackedScene" path="res://scenes/dam_shelf.tscn" id="shelf_d1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3othh"]
 size = Vector2(32, 1408)
@@ -291,10 +292,11 @@ position = Vector2(136, 576)
 checkpoint_id = &"raices"
 
 [node name="Palanca" parent="Puzzle" unique_id=1547445036 instance=ExtResource("10_a0rw4")]
-position = Vector2(936, 432)
+position = Vector2(1150, 320)
 one_shot = true
 needs_water = false
 targets = Array[NodePath]([NodePath("../Reja")])
+arrow_only = true
 
 [node name="Reja" parent="Puzzle" unique_id=715695113 instance=ExtResource("12_1445c")]
 position = Vector2(1352, 480)
@@ -764,3 +766,6 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("34_edl17")
 centered = false
+
+[node name="RepisaDiana" parent="Puzzle" instance=ExtResource("shelf_d1")]
+position = Vector2(1150, 320)

@@ -6,7 +6,7 @@ signal finished
 
 const ADVANCE_ACTIONS: Array[String] = ["jump", "attack", "interact", "ui_accept"]
 const BAR_TOP := 32.0
-const BAR_BOTTOM := 130.0
+const BAR_BOTTOM := 112.0
 const BAR_TIME := 0.7
 const CHARS_PER_SECOND := 28.0
 const FONT_SIZE := 16

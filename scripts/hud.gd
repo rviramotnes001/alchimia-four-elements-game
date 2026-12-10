@@ -16,6 +16,9 @@ const ICON_BOW := preload("res://art/Player/Weapons/bow.png")
 @onready var element_wheel: ElementWheel = $ElementWheel
 @onready var weapon_icon: TextureRect = $LeftHud/WeaponIcon
 var arrows_label: Label
+## HUD nuevo (arte de art/UI/hud). El viejo (corazones, medallón antiguo, barrita de energía) sigue en la escena, solo oculto.
+const USE_NEW_HUD := true
+var _new: PlayerHud
 var _arrows_flash: Tween
 @onready var coins_label: Label = $RightHud/Rows/CoinRow/CoinLabel
 @onready var essences_label: Label = $RightHud/Rows/CrystalRow/CrystalLabel
@@ -24,9 +27,30 @@ var _arrows_flash: Tween
 func _ready() -> void:
 	add_child(InventoryPanel.new())
 	_build_consumable_slot()
+	if USE_NEW_HUD:
+		_build_new_hud()
 	set_coins(0)
 	set_essences(0)
 	_bind_player.call_deferred()
+
+
+func _build_new_hud() -> void:
+	for n in ["WeaponDisplay", "WeaponIcon", "LivesLabel", "Hearts", "ElementEnergy"]:
+		var old := $LeftHud.get_node_or_null(n) as CanvasItem
+		if old != null:
+			old.visible = false
+	_cons_box.visible = false
+	_new = PlayerHud.new()
+	_new.name = "PlayerHud"
+	add_child(_new)
+	# Monedas y cristales con el arte nuevo.
+	var coin := $RightHud/Rows/CoinRow/CoinIcon as TextureRect
+	var crystal := $RightHud/Rows/CrystalRow/CrystalIcon as TextureRect
+	coin.texture = load("res://art/UI/hud/coin.png")
+	crystal.texture = load("res://art/UI/hud/crystal.png")
+	for t in [coin, crystal]:
+		t.custom_minimum_size = Vector2(14, 14)
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _bind_player() -> void:
@@ -58,6 +82,14 @@ func _bind_player() -> void:
 	_on_health_changed(player.health, player.max_health)
 	set_arrows(player.arrows, player.max_arrows)
 	_on_weapon_changed(player.weapon)
+	if _new != null:
+		power.energy_changed.connect(_new.set_energy)
+		power.element_changed.connect(_new.set_element)
+		power.power_failed.connect(_new.flash_energy_empty)
+		player.essences_changed.connect(func(_t: int) -> void: _new.set_essences(player.essence_counts))
+		_new.set_energy(power.energy, power.max_energy)
+		_new.set_element(power.current)
+		_new.set_essences(player.essence_counts)
 
 
 func set_coins(amount: int) -> void:
@@ -70,10 +102,14 @@ func set_essences(amount: int) -> void:
 
 ## Cambia el icono del arma activa (espada, arco...).
 func set_weapon_icon(texture: Texture2D) -> void:
+	if _new != null:
+		_new.set_weapon_icon(texture)
 	weapon_icon.texture = texture
 
 
 func set_arrows(current: int, maximum: int) -> void:
+	if _new != null:
+		_new.set_arrows(current, maximum)
 	if arrows_label == null:
 		arrows_label = Label.new()
 		arrows_label.add_theme_font_size_override("font_size", 10)
@@ -86,6 +122,8 @@ func set_arrows(current: int, maximum: int) -> void:
 
 
 func _flash_arrows() -> void:
+	if _new != null:
+		_new.flash_arrows()
 	if arrows_label == null:
 		return
 	if _arrows_flash:
@@ -96,12 +134,17 @@ func _flash_arrows() -> void:
 
 
 func _on_weapon_changed(weapon: int) -> void:
+	if _new != null:
+		_new.set_bow_mode(weapon == Player.Weapon.BOW)
 	if arrows_label:
 		arrows_label.visible = weapon == Player.Weapon.BOW
 	set_weapon_icon(ICON_BOW if weapon == Player.Weapon.BOW else ICON_SWORD)
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
+	if _new != null:
+		_new.set_health(current, maximum)
+		return
 	var count := ceili(maximum / 2.0)
 	while hearts.get_child_count() < count:
 		var heart := TextureRect.new()
@@ -166,7 +209,11 @@ func _refresh_consumable(player: Player) -> void:
 	var id := player.equipped_consumable
 	if id == "" or int(player.consumables.get(id, 0)) <= 0:
 		_cons_box.visible = false
+		if _new != null:
+			_new.set_consumable(null, 0)
 		return
 	_cons_icon.texture = load(String(ConsumableDB.info(id)["icon"]))
 	_cons_count.text = "x%d" % int(player.consumables[id])
-	_cons_box.visible = true
+	_cons_box.visible = _new == null
+	if _new != null:
+		_new.set_consumable(_cons_icon.texture, int(player.consumables[id]))

@@ -6,7 +6,7 @@ extends RefCounted
 
 const ITEMS := {
 	"potion": {"name": "Poción de vida", "name_en": "Health potion", "icon": "res://art/Collectibles/Health Poision.png",
-			"heal": 6, "desc": "Cura 3 corazones.", "desc_en": "Heals 3 hearts."},
+			"heal": 6, "desc": "Cura 60 de vida.", "desc_en": "Heals 60 health."},
 }
 
 

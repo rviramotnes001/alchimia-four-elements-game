@@ -79,7 +79,9 @@ enum Weapon { SWORD, BOW }
 
 @export_group("Vida")
 ## En MEDIOS corazones: 6 = 3 corazones.
-@export var max_health: int = 6
+## Vida en puntos (100). Los daños y curas del resto del juego siguen en "medios corazones" y se multiplican por HP_UNIT.
+const HP_UNIT := 10
+@export var max_health: int = 100
 @export var respawn_delay: float = 1.5
 ## Si es true el jugador reaparece solo al morir (escenas de prueba). World lo pone en false y se encarga él.
 var auto_respawn := true
@@ -659,7 +661,7 @@ func _hit_stop() -> void:
 func take_hit(from_x: float, damage: int = 1, with_knockback: bool = true) -> void:
 	if state == State.DEAD or _invulnerable > 0.0 or _dash_t > 0.0:
 		return
-	health = maxi(health - damage, 0)
+	health = maxi(health - damage * HP_UNIT, 0)
 	health_changed.emit(health, max_health)
 	AudioManager.play_sfx(&"player_hurt", -2.0, 0.05) if health > 0 else AudioManager.play_sfx(&"player_die", 6.0)
 	if health <= 0:
@@ -768,7 +770,7 @@ func use_consumable(id: String) -> bool:
 func heal(half_hearts: int) -> void:
 	if state == State.DEAD:
 		return
-	health = mini(health + half_hearts, max_health)
+	health = mini(health + half_hearts * HP_UNIT, max_health)
 	health_changed.emit(health, max_health)
 	AudioManager.play_sfx(&"heal", -2.0)
 

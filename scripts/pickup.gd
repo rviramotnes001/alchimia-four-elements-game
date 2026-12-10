@@ -284,7 +284,7 @@ func _try_collect(player: Node) -> bool:
 					w.show_toast(KeyDB.key_name(key_id))
 		Kind.POTION:
 			if value == 1:
-				player.max_health += 2
+				player.max_health += 2 * Player.HP_UNIT
 				player.health = player.max_health
 				player.health_changed.emit(player.health, player.max_health)
 			else:

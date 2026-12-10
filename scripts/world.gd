@@ -472,7 +472,10 @@ func _apply_save(data: Dictionary) -> void:
 	var essences: Array = data.get("essences", [])
 	for i in mini(essences.size(), 4):
 		player.essence_counts[i] = int(essences[i])
-	player.max_health = int(data.get("max_health", player.max_health))
+	var saved_hp := int(data.get("max_health", player.max_health))
+	if saved_hp < 50:  # partida vieja en medios corazones (6 = 100 puntos, +2 por contenedor = +20)
+		saved_hp = 100 + (saved_hp - 6) * Player.HP_UNIT
+	player.max_health = saved_hp
 	player.health = player.max_health
 	player.max_arrows = int(data.get("max_arrows", player.max_arrows))
 	player.arrows = clampi(int(data.get("arrows", player.arrows)), 0, player.max_arrows)

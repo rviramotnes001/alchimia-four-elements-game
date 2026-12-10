@@ -19,6 +19,8 @@ const POS_ESSENCE := Vector2(60, 34)
 const POS_SLOT := Vector2(4, 48)
 const POS_ARROWS := Vector2(36, 54)
 
+const ESSENCE_COLORS := [Color(0.35, 0.7, 1.0), Color(0.45, 0.9, 0.35), Color(1.0, 0.5, 0.2), Color(0.75, 0.6, 1.0)]
+
 var _t := {}
 var _weapon_icon: Texture2D
 var _consumable_icon: Texture2D
@@ -38,6 +40,7 @@ var _flash := 0.0
 var _shake := 0.0
 var _blink := 0.0
 
+var _unlocked: Array[bool] = [false, false, false, false]
 var _element := Elements.NONE
 var _energy := 1.0
 var _energy_flash := 0.0
@@ -57,6 +60,7 @@ func _ready() -> void:
 		l.position = POS_ESSENCE + Vector2(i * 28 + 13, 2)
 		add_child(l)
 		l.text = "0"
+		l.visible = false
 		_essence_labels.append(l)
 	_count_label = _make_label(8)
 	_count_label.position = POS_SLOT + Vector2(14, 15)
@@ -131,6 +135,22 @@ func set_energy(current: float, maximum: float) -> void:
 func set_element(value: int) -> void:
 	_element = value
 	queue_redraw()
+
+
+## Qué elementos ya se tienen: solo esos muestran esencia, y la barra de energía aparece con el primero.
+func set_unlocked(flags: Array[bool]) -> void:
+	_unlocked = flags.duplicate()
+	var slot := 0
+	for i in 4:
+		_essence_labels[i].visible = _unlocked[i]
+		if _unlocked[i]:
+			_essence_labels[i].position = POS_ESSENCE + Vector2(slot * 28 + 13, 2)
+			slot += 1
+	queue_redraw()
+
+
+func _any_unlocked() -> bool:
+	return true in _unlocked
 
 
 func flash_energy_empty() -> void:
@@ -208,17 +228,33 @@ func _draw() -> void:
 	draw_texture(_t["health_frame"], hp)
 	draw_texture(_t["health_gem"], hp + Vector2(-8, -1))
 
-	# Energía del elemento activo.
-	draw_texture(_t["energy_back"], POS_ENERGY + Vector2(2, 2))
-	_bar(_energy_fill(), POS_ENERGY + Vector2(2, 2), _energy)
-	if _energy_flash > 0.0 and int(_energy_flash * 20.0) % 2 == 0:
-		draw_rect(Rect2(POS_ENERGY + Vector2(2, 2), Vector2(68, 4)), Color(0.88, 0.22, 0.17, 0.8))
-	draw_texture(_t["energy_frame"], POS_ENERGY)
+	# Energía del elemento activo (solo cuando ya se tiene algún elemento).
+	if _any_unlocked():
+		draw_texture(_t["energy_back"], POS_ENERGY + Vector2(2, 2))
+		_bar(_energy_fill(), POS_ENERGY + Vector2(2, 2), _energy)
+		if _energy_flash > 0.0 and int(_energy_flash * 20.0) % 2 == 0:
+			draw_rect(Rect2(POS_ENERGY + Vector2(2, 2), Vector2(68, 4)), Color(0.88, 0.22, 0.17, 0.8))
+		draw_texture(_t["energy_frame"], POS_ENERGY)
 
-	# Esencias por elemento (agua, tierra, fuego, aire).
+	# Esencias de los elementos que ya se tienen (agua, tierra, fuego, aire). El activo va brillante,
+	# con un subrayado de su color y una flechita que late; los demás se ven apagados.
 	var keys := ["essence_agua", "essence_tierra", "essence_fuego", "essence_aire"]
+	var n := 0
 	for i in 4:
-		draw_texture(_t[keys[i]], POS_ESSENCE + Vector2(i * 28, 0))
+		if not _unlocked[i]:
+			continue
+		var pos := POS_ESSENCE + Vector2(n * 28, 0)
+		n += 1
+		if i == _element:
+			var col: Color = ESSENCE_COLORS[i]
+			var pulse := 0.65 + 0.35 * sin(_blink * 6.0)
+			draw_rect(Rect2(pos + Vector2(-1, 13), Vector2(14, 2)), Color(col.r, col.g, col.b, 0.5 + 0.5 * pulse))
+			draw_colored_polygon(PackedVector2Array([pos + Vector2(3, 17), pos + Vector2(9, 17), pos + Vector2(6, 14)]), Color(col.r, col.g, col.b, pulse))
+			draw_texture(_t[keys[i]], pos)
+			_essence_labels[i].modulate = Color.WHITE
+		else:
+			draw_texture(_t[keys[i]], pos, Color(1, 1, 1, 0.55))
+			_essence_labels[i].modulate = Color(1, 1, 1, 0.6)
 
 	# Ranura del objeto equipado.
 	var slot: Texture2D = _t["item_slot_selected"] if _consumable_icon != null else _t["item_slot"]

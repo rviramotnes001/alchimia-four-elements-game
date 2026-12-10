@@ -90,6 +90,13 @@ func _bind_player() -> void:
 		_new.set_energy(power.energy, power.max_energy)
 		_new.set_element(power.current)
 		_new.set_essences(player.essence_counts)
+		var sync_unlocked := func() -> void:
+			var flags: Array[bool] = []
+			for i in 4:
+				flags.append(power.is_unlocked(i))
+			_new.set_unlocked(flags)
+		power.unlocked_changed.connect(sync_unlocked)
+		sync_unlocked.call()
 
 
 func set_coins(amount: int) -> void:

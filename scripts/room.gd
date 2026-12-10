@@ -81,7 +81,7 @@ func _apply_darkness() -> void:
 ## Interior de la tierra con textura: sobre los tiles de relleno oscuro (y la tierra profunda de abajo) se dibuja
 ## la piedra "Cave back" del tileset, más visible cerca de la superficie y apagándose hacia lo hondo.
 ## Así el suelo deja de ser un bloque negro plano. Sin arte nuevo; `earth_texture = false` lo quita.
-@export var earth_texture := true
+@export var earth_texture := false  # textura de piedra en la tierra: apagada (al creador le gusta mas el oscuro liso)
 const EARTH_TEX := preload("res://art/Tiles/Forest/Most Cave.png")
 const EARTH_REGION := Rect2(80, 144, 64, 64)   # piedra de fondo de cueva (sin bordes)
 const EARTH_INTERIOR := [Vector2i(2, 4), Vector2i(3, 4), Vector2i(2, 5), Vector2i(3, 5),

@@ -1,11 +1,18 @@
+@tool
 class_name Valve
 extends Node2D
 ## Válvula golpeable (espada o flecha) para puzzles de agua. Emite `pulled` y gira un momento.
-## `tint` permite distinguir válvulas (p. ej. azul = sube el agua, rojo = baja).
+## `level_change` = cuánto cambia el nivel de agua de la presa (DamPuzzle) al golpearla (+1 sube, -2 baja dos).
+## `tint` la distingue (azul = sube, rojo = baja). Se usa desde scenes/valve.tscn.
 
 signal pulled
 
-@export var tint: Color = Color.WHITE
+@export var level_change: int = 1
+@export var tint: Color = Color.WHITE:
+	set(v):
+		tint = v
+		if _spr:
+			_spr.modulate = v
 @export var cooldown: float = 0.9
 
 var _spr: Sprite2D
@@ -15,22 +22,29 @@ const ART := "res://art/Puzzle/"
 
 func _ready() -> void:
 	z_index = -2
-	_spr = Sprite2D.new()
-	_spr.centered = false
-	_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_spr = get_node_or_null("Spr") as Sprite2D
+	if _spr == null:
+		_spr = Sprite2D.new()
+		_spr.name = "Spr"
+		_spr.centered = false
+		_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(_spr)
 	_spr.modulate = tint
-	add_child(_spr)
 	_show(false)
-	var hb := Area2D.new()
-	hb.collision_layer = 16
-	hb.collision_mask = 0
-	var cs := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(22, 30)
-	cs.shape = rect
-	cs.position = Vector2(0, -16)
-	hb.add_child(cs)
-	add_child(hb)
+	if Engine.is_editor_hint():
+		return
+	if get_node_or_null("Hurtbox") == null:
+		var hb := Area2D.new()
+		hb.name = "Hurtbox"
+		hb.collision_layer = 16
+		hb.collision_mask = 0
+		var cs := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(22, 30)
+		cs.shape = rect
+		cs.position = Vector2(0, -16)
+		hb.add_child(cs)
+		add_child(hb)
 
 
 func _show(on: bool) -> void:

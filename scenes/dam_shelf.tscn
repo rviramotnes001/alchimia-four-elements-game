@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/Puzzle/float_platform.png" id="1_t"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s"]
+size = Vector2(48, 6)
+
+[node name="DamShelf" type="StaticBody2D"]
+z_index = -2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 3)
+shape = SubResource("RectangleShape2D_s")
+one_way_collision = true
+
+[node name="Spr" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("1_t")
+centered = false
+offset = Vector2(-24, -2)

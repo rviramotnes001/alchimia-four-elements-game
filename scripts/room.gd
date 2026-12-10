@@ -28,6 +28,8 @@ func _ready() -> void:
 	_apply_darkness()
 	_build_walls()
 	_cover_below()
+	_add_earth_texture()
+	_tint_background()
 	_add_river()
 	_add_grass()
 	_fit_background()
@@ -76,6 +78,103 @@ func _apply_darkness() -> void:
 
 
 ## El cielo (CanvasLayer "Sky" del mundo) vira a azul-violeta noche según la oscuridad de la sala.
+## Interior de la tierra con textura: sobre los tiles de relleno oscuro (y la tierra profunda de abajo) se dibuja
+## la piedra "Cave back" del tileset, más visible cerca de la superficie y apagándose hacia lo hondo.
+## Así el suelo deja de ser un bloque negro plano. Sin arte nuevo; `earth_texture = false` lo quita.
+@export var earth_texture := true
+const EARTH_TEX := preload("res://art/Tiles/Forest/Most Cave.png")
+const EARTH_REGION := Rect2(80, 144, 64, 64)   # piedra de fondo de cueva (sin bordes)
+const EARTH_INTERIOR := [Vector2i(2, 4), Vector2i(3, 4), Vector2i(2, 5), Vector2i(3, 5),
+	Vector2i(6, 3), Vector2i(13, 3), Vector2i(8, 5), Vector2i(11, 5)]
+const EARTH_ALPHA_TOP := 1.0
+const EARTH_ALPHA_DEEP := 0.4
+const EARTH_FADE_CELLS := 7.0
+const EARTH_BRIGHT_TOP := 1.6   # la piedra de cueva es muy oscura: se aclara cerca de la superficie
+const EARTH_BRIGHT_DEEP := 1.15
+
+
+func _add_earth_texture() -> void:
+	if not earth_texture:
+		return
+	var fg := get_node_or_null("ForegroundTile") as TileMapLayer
+	if fg == null:
+		return
+	# Todas las capas de terreno ("ForegroundTile", "ForegroundTile2"...): la textura va encima de la última.
+	var layers: Array[TileMapLayer] = []
+	for n in get_children():
+		if n is TileMapLayer and String(n.name).begins_with("ForegroundTile"):
+			layers.append(n)
+	var interior := {}
+	for layer in layers:
+		for c in layer.get_used_cells():
+			if layer.get_cell_source_id(c) == 0 and layer.get_cell_atlas_coords(c) in EARTH_INTERIOR:
+				interior[c] = true
+	var cells: Array = []  # [celda, profundidad]
+	for c in interior:
+		var d := 0
+		while d < 12 and interior.has(c + Vector2i(0, -d - 1)):
+			d += 1
+		# Distancia al borde en cualquier dirección (0 = toca una celda que no es interior): suaviza la textura
+		# junto a pendientes y paredes, así no se ve una "escalera" de piedra pegada al borde.
+		var edge := 2
+		for r in [1, 2]:
+			for dy in range(-r, r + 1):
+				for dx in range(-r, r + 1):
+					if not interior.has(c + Vector2i(dx, dy)):
+						edge = mini(edge, r - 1)
+		cells.append([c, d, edge])
+	var deep: Array[Rect2] = []
+	for n in get_children():
+		if n is ColorRect and n.name.begins_with("DeepEarth"):
+			deep.append(Rect2(n.position, n.size))
+	var node := Node2D.new()
+	node.name = "EarthTexture"
+	node.position = fg.position
+	node.draw.connect(func() -> void:
+		var tex_sz := EARTH_REGION.size
+		for item in cells:
+			var c: Vector2i = item[0]
+			var p := Vector2(c) * TILE
+			var k := clampf(float(item[1]) / EARTH_FADE_CELLS, 0.0, 1.0)
+			var a := lerpf(EARTH_ALPHA_TOP, EARTH_ALPHA_DEEP, k)
+			# Región que toca a esta celda dentro de la textura (repetida por coordenadas del mundo, sin costuras
+			# entre celdas vecinas).
+			var off := Vector2(fposmod(p.x, tex_sz.x), fposmod(p.y, tex_sz.y))
+			var src := Rect2(EARTH_REGION.position + off, Vector2(TILE, TILE))
+			var b := lerpf(EARTH_BRIGHT_TOP, EARTH_BRIGHT_DEEP, k)
+			a *= [0.35, 0.7, 1.0][item[2]]
+			node.draw_texture_rect_region(EARTH_TEX, Rect2(p, Vector2(TILE, TILE)), src, Color(b, b * 0.97, b * 1.05, a))
+		for r in deep:
+			var rr := Rect2(r.position - node.position, Vector2(r.size.x, minf(r.size.y, 160.0)))
+			var y := rr.position.y
+			while y < rr.end.y:
+				var x := floorf(rr.position.x / tex_sz.x) * tex_sz.x
+				while x < rr.end.x:
+					var cell := Rect2(Vector2(x, y), tex_sz).intersection(rr)
+					if cell.has_area():
+						var src2 := Rect2(EARTH_REGION.position + (cell.position - Vector2(x, y)), cell.size)
+						node.draw_texture_rect_region(EARTH_TEX, cell, src2, Color(EARTH_BRIGHT_DEEP, EARTH_BRIGHT_DEEP, EARTH_BRIGHT_DEEP, EARTH_ALPHA_DEEP))
+					x += tex_sz.x
+				y += tex_sz.y)
+	add_child(node)
+	move_child(node, layers[-1].get_index() + 1)
+
+
+## El fondo (parallax) un poco más oscuro y azul que lo jugable, para que Erek, enemigos y piezas destaquen.
+@export var background_tint := Color(0.8, 0.84, 0.95)
+
+
+func _tint_background() -> void:
+	for bg in find_children("*", "ParallaxBackground", false, false):
+		for layer in bg.get_children():
+			if layer is ParallaxLayer:
+				(layer as CanvasItem).modulate = (layer as CanvasItem).modulate * background_tint
+	# Árboles grandes de atrás (dentro de la sala, detrás de lo jugable): a medio camino.
+	var back := get_node_or_null("Props_b") as CanvasItem
+	if back:
+		back.modulate = back.modulate * Color(1, 1, 1).lerp(background_tint, 0.6)
+
+
 func _tint_sky() -> void:
 	var sky := get_tree().root.find_child("Gradient", true, false) as CanvasItem
 	if sky != null and sky.get_parent() != null and sky.get_parent().name == "Sky":

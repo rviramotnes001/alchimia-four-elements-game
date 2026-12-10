@@ -53,6 +53,7 @@ var _dlg := 0  # 0 sin empezar, 1 en curso, 2 terminado
 
 
 func _setup() -> void:
+	respawns = false  # los jefes no reaparecen
 	max_health = 24
 	body_size = Vector2(44, 78)
 	contact_damage = 1

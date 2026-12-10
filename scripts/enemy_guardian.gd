@@ -12,6 +12,7 @@ const ANCHOR := Vector2(47, 92)  # pies (lienzo 96x96, escala 0.7); el dibujo de
 
 func _setup() -> void:
 	super._setup()
+	respawns = false  # los jefes no reaparecen
 	max_health = 14
 	sprite_faces = 1
 	body_size = Vector2(32, 62)

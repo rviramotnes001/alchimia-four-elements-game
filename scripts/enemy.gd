@@ -48,6 +48,10 @@ signal died
 const ARROW_DROP_CHANCE := 0.12
 ## Secuaz de jefe: siempre suelta flechas o un corazón (para seguir peleando).
 var boss_loot := false
+## Los enemigos que ya se vencieron reaparecen pasado un rato (ver World._track_enemies); los jefes no.
+@export var respawns := true
+## Multiplicador del botín: baja cada vez que el enemigo reaparece (lo pone World).
+var drop_scale := 1.0
 ## Pesos para repartir entre monedas, comida (recupera vida) y esencias.
 @export var drop_weight_coin: float = 6.0
 @export var drop_weight_food: float = 2.0
@@ -440,9 +444,9 @@ func _spawn_loot(parent: Node, pos: Vector2) -> void:
 			Pickup.spawn(parent, pos, Pickup.Kind.HEART, 1)
 		return
 	# Un solo objeto por enemigo: moneda o esencia (sin corazones); las flechas solo si no cayó nada más.
-	var dropped := Pickup.roll_loot(parent, pos, drop_chance, drop_weight_coin, 0.0,
+	var dropped := Pickup.roll_loot(parent, pos, drop_chance * drop_scale, drop_weight_coin, 0.0,
 		drop_weight_essence, Vector2i(1, 1))
-	if not dropped and randf() < ARROW_DROP_CHANCE:
+	if not dropped and randf() < ARROW_DROP_CHANCE * drop_scale:
 		Pickup.spawn(parent, pos, Pickup.Kind.ARROW, 2)
 
 

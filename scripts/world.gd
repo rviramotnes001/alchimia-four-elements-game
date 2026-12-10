@@ -62,6 +62,12 @@ var current_room: Room
 var visited: Dictionary = {}
 ## Enemigos vencidos por sala (id de sala -> nombres de nodo): no reaparecen al volver (vida única).
 var defeated: Dictionary = {}
+## Por sala y enemigo: cuándo se venció por última vez (segundos Unix) y cuántas veces. Sirve para reaparecerlo.
+var defeat_info: Dictionary = {}
+## Segundos que tienen que pasar para que un enemigo vencido reaparezca al volver a la sala.
+const RESPAWN_SECS := 150.0
+## Cada vez que reaparece, su botín se multiplica por esto (1.ª vez 0.4, 2.ª 0.16...).
+const RESPAWN_LOOT := 0.4
 ## Último checkpoint activado. Sin checkpoint (id vacío) se reaparece en la entrada de `start_room`.
 var checkpoint_room: StringName = &""
 var checkpoint_id: StringName = &""
@@ -225,10 +231,19 @@ func _track_enemies(room_id: StringName) -> void:
 	if enemies == null:
 		return
 	var gone: Array = defeated.get(room_id, [])
+	var infos: Dictionary = defeat_info.get(room_id, {})
+	var now := Time.get_unix_time_from_system()
 	for e in enemies.get_children():
+		var info: Dictionary = infos.get(String(e.name), {})
 		if e.name in gone:
-			e.queue_free()
-		elif e.has_signal("died"):
+			var can_respawn: bool = bool(e.get("respawns")) and now - float(info.get("t", now)) >= RESPAWN_SECS
+			if not can_respawn:
+				e.queue_free()
+				continue
+			gone.erase(e.name)  # vuelve a estar vivo
+		if info.has("n") and e.get("drop_scale") != null:
+			e.drop_scale = pow(RESPAWN_LOOT, int(info["n"]))  # ya lo vencieron antes: suelta menos
+		if e.has_signal("died"):
 			e.died.connect(_on_enemy_died.bind(room_id, e.name))
 
 
@@ -237,6 +252,10 @@ func _on_enemy_died(room_id: StringName, enemy_name: StringName) -> void:
 		defeated[room_id] = []
 	if enemy_name not in defeated[room_id]:
 		defeated[room_id].append(enemy_name)
+	if not defeat_info.has(room_id):
+		defeat_info[room_id] = {}
+	var prev: Dictionary = (defeat_info[room_id] as Dictionary).get(String(enemy_name), {})
+	defeat_info[room_id][String(enemy_name)] = {"t": Time.get_unix_time_from_system(), "n": int(prev.get("n", 0)) + 1}
 
 
 func _clear_projectiles() -> void:
@@ -409,6 +428,9 @@ func _build_save() -> Dictionary:
 	var defeated_out := {}
 	for room in defeated:
 		defeated_out[String(room)] = (defeated[room] as Array).map(func(n): return String(n))
+	var info_out := {}
+	for room in defeat_info:
+		info_out[String(room)] = defeat_info[room]
 	var visited_out: Array = []
 	for room in visited:
 		visited_out.append(String(room))
@@ -434,6 +456,7 @@ func _build_save() -> Dictionary:
 			"irrigation": player.elemental.irrigation,
 		},
 		"defeated": defeated_out,
+		"defeat_info": info_out,
 		"visited": visited_out,
 		"lost": lost,
 		"flags": flags,
@@ -470,6 +493,16 @@ func _apply_save(data: Dictionary) -> void:
 		for n in defeated_in[room_key]:
 			names.append(StringName(str(n)))
 		defeated[StringName(room_key)] = names
+	defeat_info = {}
+	var info_in: Dictionary = data.get("defeat_info", {})
+	var now := Time.get_unix_time_from_system()
+	for room_key in defeated:
+		var per: Dictionary = {}
+		var saved: Dictionary = info_in.get(String(room_key), {})
+		for n in defeated[room_key]:
+			# Partidas viejas sin fecha: cuentan como vencidos "ahora" (no reaparecen de golpe al cargar).
+			per[String(n)] = saved.get(String(n), {"t": now, "n": 1})
+		defeat_info[room_key] = per
 	visited = {}
 	for room_key in data.get("visited", []):
 		visited[StringName(str(room_key))] = true

@@ -57,7 +57,7 @@ func _ready() -> void:
 	# Contador de cada esencia (números pequeños con contorno).
 	for i in 4:
 		var l := _make_label(8)
-		l.position = POS_ESSENCE + Vector2(i * 28 + 13, 2)
+		l.position = POS_ESSENCE + Vector2(i * 28 + 16, 2)
 		add_child(l)
 		l.text = "0"
 		l.visible = false
@@ -144,7 +144,7 @@ func set_unlocked(flags: Array[bool]) -> void:
 	for i in 4:
 		_essence_labels[i].visible = _unlocked[i]
 		if _unlocked[i]:
-			_essence_labels[i].position = POS_ESSENCE + Vector2(slot * 28 + 13, 2)
+			_essence_labels[i].position = POS_ESSENCE + Vector2(slot * 28 + 16, 2)
 			slot += 1
 	queue_redraw()
 
@@ -197,6 +197,24 @@ func _energy_fill() -> Texture2D:
 	return _t["energy_fill_none"]
 
 
+var _glow: GradientTexture2D
+
+
+func _glow_tex() -> GradientTexture2D:
+	if _glow == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 0.9))
+		g.set_color(1, Color(1, 1, 1, 0.0))
+		_glow = GradientTexture2D.new()
+		_glow.gradient = g
+		_glow.fill = GradientTexture2D.FILL_RADIAL
+		_glow.fill_from = Vector2(0.5, 0.5)
+		_glow.fill_to = Vector2(1.0, 0.5)
+		_glow.width = 28
+		_glow.height = 28
+	return _glow
+
+
 func _bar(tex: Texture2D, pos: Vector2, ratio: float) -> void:
 	var w := roundi(tex.get_width() * ratio)
 	if w > 0:
@@ -247,9 +265,11 @@ func _draw() -> void:
 		n += 1
 		if i == _element:
 			var col: Color = ESSENCE_COLORS[i]
-			var pulse := 0.65 + 0.35 * sin(_blink * 6.0)
-			draw_rect(Rect2(pos + Vector2(-1, 13), Vector2(14, 2)), Color(col.r, col.g, col.b, 0.5 + 0.5 * pulse))
-			draw_colored_polygon(PackedVector2Array([pos + Vector2(3, 17), pos + Vector2(9, 17), pos + Vector2(6, 14)]), Color(col.r, col.g, col.b, pulse))
+			var pulse := 0.65 + 0.35 * sin(_blink * 5.0)
+			var c := pos + Vector2(6, 6)
+			# Glow suave del color del elemento + anillo alrededor de la esencia activa.
+			draw_texture_rect(_glow_tex(), Rect2(c - Vector2(14, 14), Vector2(28, 28)), false, Color(col.r, col.g, col.b, 0.55 + 0.35 * pulse))
+			draw_arc(c, 8.5, 0.0, TAU, 28, Color(col.r, col.g, col.b, 0.6 + 0.4 * pulse), 1.0, false)
 			draw_texture(_t[keys[i]], pos)
 			_essence_labels[i].modulate = Color.WHITE
 		else:

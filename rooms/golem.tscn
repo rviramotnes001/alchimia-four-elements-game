@@ -138,7 +138,7 @@ room_title = "ROOM_GOLEM"
 cols = 64
 rows = 36
 darkness = 0.7
-arena_rect = Rect2(192, 150, 640, 360)
+arena_rect = Rect2(192, 216, 640, 360)
 
 [node name="BackgroundTile" type="TileMapLayer" parent="." unique_id=1763226363]
 z_index = -3

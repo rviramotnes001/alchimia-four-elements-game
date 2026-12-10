@@ -122,7 +122,8 @@ func _advance_edge() -> bool:
 func _show_line(i: int) -> void:
 	var line: Dictionary = _lines[i]
 	var info: Dictionary = Dialogues.PORTRAITS.get(line["speaker"], {})
-	var tex: Texture2D = load(info["tex"]) if info.has("tex") else null
+	var tex_path: String = (info.get("poses", {}) as Dictionary).get(line.get("pose", ""), info.get("tex", ""))
+	var tex: Texture2D = load(tex_path) if tex_path != "" else null
 	_portrait.texture = tex
 	var pw := PORTRAIT_H * (float(tex.get_width()) / tex.get_height()) if tex != null else 0.0
 	_portrait.size = Vector2(pw, PORTRAIT_H)

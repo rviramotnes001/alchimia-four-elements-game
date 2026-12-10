@@ -211,8 +211,10 @@ position = Vector2(56, 709)
 position = Vector2(1992, 613)
 
 [node name="Agua0" type="Node2D" parent="." unique_id=1673964418]
+z_index = -4
 position = Vector2(864, 672)
 script = ExtResource("3_b5522")
+pool_art = "waterfall"
 
 [node name="Exits" type="Node2D" parent="." unique_id=225096154]
 
@@ -359,7 +361,7 @@ script = ExtResource("16_ppaxn")
 style = "hang"
 
 [node name="Puente" type="Node2D" parent="Puzzle" unique_id=1108383185]
-position = Vector2(826.14, 639.63)
+position = Vector2(826, 639)
 script = ExtResource("3_b5522")
 kind = "bridge"
 width_tiles = 11

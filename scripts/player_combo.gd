@@ -21,7 +21,12 @@ const HD_BODY := {&"idle": [6.0, true], &"run": [12.0, true], &"jump": [8.0, fal
 ## Golpes HD: cuadros con daño y duración relativa de cada cuadro (el tajo del dibujo nuevo está en el cuadro 5).
 const HD_SWINGS := {
 	&"swing1": {"active": Vector2i(5, 6), "dur": [1, 0.8, 0.8, 0.8, 0.6, 3.0, 2.0, 1, 1, 1, 1, 1]},
+	&"swing2": {"active": Vector2i(5, 7), "dur": [0.8, 0.8, 0.8, 0.8, 0.6, 2.5, 2.0, 1.5, 1, 1, 1, 1]},
+	&"swing3": {"active": Vector2i(4, 5), "dur": [1, 1, 1.2, 1.2, 3.5, 2.0, 1.2, 1, 1, 1, 1, 1]},
 }
+## Dash HD (lienzo 128): cuadros que se usan (los últimos son la recuperación, se saltan) y su velocidad.
+const HD_DASH_FRAMES := [0, 1, 2, 3]
+const HD_DASH_FPS := 14.0
 static var hd_anims: Array[StringName] = []
 static var hd_swing_anims: Array[StringName] = []
 const SWING_POS := Vector2(5, -32)  # lienzo 64x64: pies abajo, cuerpo centrado en el jugador
@@ -148,10 +153,34 @@ static func _apply_hd(sf: SpriteFrames) -> void:
 		for f in frames.size():
 			sf.add_frame(name, frames[f], durs[mini(f, durs.size() - 1)])
 		hd_swing_anims.append(name)
-		# Su transición vieja (Erek viejo guardando la espada) ya no encaja: se quita, vuelve directo al idle.
-		var tname := StringName("transition%d" % (int(String(name).right(1))))
+	# Guardar la espada: una sola animación HD sirve para los 3 golpes (se salta el cuadro 0, igual que antes).
+	var tr := _hd_frames(&"transition_after")
+	for n in range(1, SWINGS.size() + 1):
+		var tname := StringName("transition%d" % n)
+		if not (StringName("swing%d" % n) in hd_swing_anims):
+			continue
 		if sf.has_animation(tname):
 			sf.remove_animation(tname)
+		if tr.is_empty():
+			continue  # sin transición HD: del golpe se vuelve directo al idle
+		sf.add_animation(tname)
+		sf.set_animation_speed(tname, 30.0)
+		sf.set_animation_loop(tname, false)
+		for f in range(1, tr.size()):
+			sf.add_frame(tname, tr[f])
+		hd_swing_anims.append(tname)
+	# Dash HD.
+	var dash := _hd_frames(&"dash")
+	if not dash.is_empty():
+		if sf.has_animation(&"dash"):
+			sf.remove_animation(&"dash")
+		sf.add_animation(&"dash")
+		sf.set_animation_speed(&"dash", HD_DASH_FPS)
+		sf.set_animation_loop(&"dash", false)
+		for i in HD_DASH_FRAMES:
+			if i < dash.size():
+				sf.add_frame(&"dash", dash[i])
+		hd_swing_anims.append(&"dash")
 
 
 static func _hd_frames(name: StringName) -> Array[Texture2D]:

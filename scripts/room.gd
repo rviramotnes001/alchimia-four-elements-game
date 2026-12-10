@@ -124,10 +124,8 @@ func apply_camera_limits(cam: Camera2D) -> void:
 func set_arena(on: bool) -> void:
 	_arena_on = on
 	if _cam_ref != null and is_instance_valid(_cam_ref):
+		_cam_ref.limit_smoothed = true  # el encuadre se desliza hacia la arena en vez de saltar
 		apply_camera_limits(_cam_ref)
-		if _cam_ref is PixelCamera:
-			(_cam_ref as PixelCamera).snap_now()
-		_cam_ref.reset_smoothing()
 
 
 ## Lados con salida (RoomExit.ExitSide) de esta sala.

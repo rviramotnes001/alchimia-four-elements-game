@@ -35,7 +35,7 @@ var _hurt_t := 0.0
 var _pat_i := 0  # posición dentro del patrón de la fase
 var _tide_side := 1
 var _geyser_alt := 0
-var _rat_side := 1
+var _summon_ready := false
 var _combo := 0  # ondas extra pendientes (fase 3)
 var _charge_t := 0.0
 var _trail_t := 0.0
@@ -101,7 +101,6 @@ func _ready() -> void:
 		queue_free()
 		return
 	_t = 1.6  # presentación: quieto e invulnerable un instante
-	_lock_room(true)
 	tree_exiting.connect(_lock_room.bind(false))
 	if _sprite != null:
 		_sprite.play("idle")  # respira mientras espera / dialoga (sin esto el idle quedaba congelado)
@@ -167,6 +166,7 @@ func _think(delta: float) -> void:
 				if absf(dx_to_player()) > 270.0:
 					return  # espera a que Erek llegue
 				_dlg = 1
+				_lock_room(true)  # la cámara se fija y se cierran los muros al empezar el diálogo
 				_play_intro_dialogue()
 			if _dlg == 1:
 				return
@@ -175,6 +175,9 @@ func _think(delta: float) -> void:
 				g = G.WALK
 		G.WALK:
 			facing = 1 if dx_to_player() >= 0.0 else -1
+			if _summon_ready and is_on_floor():
+				_start_summon()
+				return
 			var close := absf(dx_to_player()) < attack_range and absf(dy_to_player()) < 40.0
 			if _special_cd <= 0.0:
 				_start_special()
@@ -325,17 +328,32 @@ func _minion_tick(delta: float) -> void:
 	_minion_t = [0.0, 8.0, 7.0, 6.0][phase]
 	if _minions.size() >= (2 if phase == 1 else 3):
 		return
-	var rat := load("res://scenes/enemy_slime.tscn").instantiate() as Enemy
-	rat.boss_loot = true
-	_rat_side = -_rat_side
-	var side := _rat_side
-	if player != null and absf(player.global_position.x - 110.0) < 90.0:
-		side = 1
-	elif player != null and absf(player.global_position.x - 950.0) < 90.0:
-		side = -1
-	rat.position = Vector2(110.0 if side == -1 else 950.0, global_position.y)
-	get_parent().add_child(rat)
-	_minions.append(rat)
+	_summon_ready = true
+
+
+## El Gólem convoca gotas de agua: ruge y brotan a su lado, hacia donde está el jugador.
+func _start_summon() -> void:
+	_summon_ready = false
+	g = G.ROAR
+	velocity.x = 0.0
+	facing = 1 if dx_to_player() >= 0.0 else -1
+	_sprite.play("roar")
+	AudioManager.play_sfx(&"golem_roar", -6.0)
+	var n := 1 if phase == 1 else 2
+	var lo := 220.0
+	var hi := 800.0
+	var room := get_parent().get_parent() if get_parent() != null else null
+	if room is Room and (room as Room).arena_rect.size != Vector2.ZERO:
+		lo = (room as Room).arena_rect.position.x + 28.0
+		hi = (room as Room).arena_rect.end.x - 28.0
+	for i in n:
+		var drop := load("res://scenes/enemy_water.tscn").instantiate() as Enemy
+		drop.boss_loot = true
+		var x := clampf(global_position.x + facing * (64.0 + 46.0 * i), lo, hi)
+		drop.position = Vector2(x, global_position.y)
+		get_parent().add_child(drop)
+		GolemFx.splash(get_parent(), Vector2(x, global_position.y))
+		_minions.append(drop)
 
 
 ## Patrón FIJO de ataques por fase (se repite en orden), para que el jugador aprenda la pelea.

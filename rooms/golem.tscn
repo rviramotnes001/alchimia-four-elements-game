@@ -19,7 +19,6 @@
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="25_k022k"]
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="26_qlbw4"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_golem.tscn" id="golem_s"]
-[ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="plat_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pqtsn"]
 size = Vector2(32, 1152)
@@ -158,10 +157,10 @@ navigation_enabled = false
 [node name="Spawns" type="Node2D" parent="." unique_id=1875181954]
 
 [node name="default" type="Marker2D" parent="Spawns" unique_id=881736893]
-position = Vector2(236, 421)
+position = Vector2(72, 421)
 
 [node name="left" type="Marker2D" parent="Spawns" unique_id=1146344727]
-position = Vector2(228, 421)
+position = Vector2(56, 421)
 
 [node name="right" type="Marker2D" parent="Spawns" unique_id=984210022]
 position = Vector2(984, 421)
@@ -476,28 +475,6 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("26_qlbw4")
 centered = false
-
-[node name="Platforms" type="Node2D" parent="."]
-
-[node name="PlatLL" parent="Platforms" instance=ExtResource("plat_s")]
-position = Vector2(232, 376)
-width_tiles = 3
-travel = Vector2(0, 0)
-
-[node name="PlatHL" parent="Platforms" instance=ExtResource("plat_s")]
-position = Vector2(304, 332)
-width_tiles = 3
-travel = Vector2(0, 0)
-
-[node name="PlatHR" parent="Platforms" instance=ExtResource("plat_s")]
-position = Vector2(520, 332)
-width_tiles = 3
-travel = Vector2(0, 0)
-
-[node name="PlatLR" parent="Platforms" instance=ExtResource("plat_s")]
-position = Vector2(592, 376)
-width_tiles = 3
-travel = Vector2(0, 0)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=318457544]
 

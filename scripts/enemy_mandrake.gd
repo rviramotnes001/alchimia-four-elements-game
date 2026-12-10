@@ -6,8 +6,8 @@ extends Enemy
 ## mucho vuelve a enterrarse. Mientras está enterrada no se le puede dañar.
 ## Se puede PISAR una vez fuera.
 
-const DIR := "res://art/Enemies/Forest/Mandrake/native/"  # re-pixelado (originales arriba, escala 0.75, ancla 32,43)
-const SPRITE_SCALE := 1.0
+const DIR := "res://art/Enemies/Forest/Mandrake/"
+const SPRITE_SCALE := 0.75
 
 enum State { HIDDEN, EMERGE, CHASE, ATTACK, RECOVER, BURROW, RETURN }
 
@@ -150,7 +150,7 @@ func _add_anim(sf: SpriteFrames, anim: String, folder: String, n: int, fps: floa
 
 
 func _sprite_anchor() -> Vector2:
-	return Vector2(24, 32)  # pies en la base del cuerpo (lienzo 64x48, escala 0.75)
+	return Vector2(32, 43)  # pies en la base del cuerpo (lienzo 64x48, escala 0.75)
 
 
 func _ground_sink() -> float:

@@ -6,8 +6,8 @@ extends Enemy
 ## (tu aviso para saltar o alejarte) y luego corta. No se puede pisar. Pierde el
 ## interés si te alejas mucho o cambias de nivel, y vuelve a patrullar.
 
-const DIR := "res://art/Enemies/Forest/Satyr/native/"  # re-pixelado (originales arriba, escala 0.6, ancla 32,60)
-const SPRITE_SCALE := 1.0
+const DIR := "res://art/Enemies/Forest/Satyr/"
+const SPRITE_SCALE := 0.6
 
 enum State { PATROL, CHASE, ATTACK, RECOVER }
 
@@ -59,7 +59,7 @@ func _add_anim(sf: SpriteFrames, anim: String, folder: String, n: int, fps: floa
 
 
 func _sprite_anchor() -> Vector2:
-	return Vector2(19, 36)  # pies en la base del cuerpo (lienzo 64x64, escala 0.6)
+	return Vector2(32, 60)  # pies en la base del cuerpo (lienzo 64x64, escala 0.6)
 
 
 func _ground_sink() -> float:

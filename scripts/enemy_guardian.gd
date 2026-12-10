@@ -4,9 +4,9 @@ extends EnemySatyr
 ## Guardián de las raíces (mini-jefe de D5). Sátiro anciano enorme con garrote; 14 de vida y golpe fuerte.
 ## Al caer entrega (una sola vez) la llave de la Cripta. Arte: art/Enemies/Forest/Guardian.
 
-const GDIR := "res://art/Enemies/Forest/Guardian/native/"  # re-pixelado a la densidad del mundo (originales en la carpeta de arriba, escala 0.7)
-const G_SCALE := 1.0
-const ANCHOR := Vector2(33, 64)  # pies (lienzo 96x96, escala 0.7); el dibujo de Pixellab mira a la DERECHA
+const GDIR := "res://art/Enemies/Forest/Guardian/"
+const G_SCALE := 0.7
+const ANCHOR := Vector2(47, 92)  # pies (lienzo 96x96, escala 0.7); el dibujo de Pixellab mira a la DERECHA
 @export var reward_key := "cripta"
 
 

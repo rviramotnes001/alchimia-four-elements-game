@@ -8,9 +8,9 @@ extends Enemy
 ## y luego golpea). NO se puede pisar (daña aunque caigas encima).
 
 ## Arte de Pixellab: lienzo 64x64, mira a la derecha. Se dibuja a la mitad de tamaño.
-const DIR := "res://art/Enemies/Forest/Wolf/native/"  # re-pixelado (originales arriba, escala 0.75, ancla 30,59)
-const SPRITE_SCALE := 1.0
-const ANCHOR := Vector2(22.5, 44)  # centro del cuerpo y planta de las patas en el lienzo
+const DIR := "res://art/Enemies/Forest/Wolf/"
+const SPRITE_SCALE := 0.75
+const ANCHOR := Vector2(30, 59)  # centro del cuerpo y planta de las patas en el lienzo
 
 enum State { PATROL, WINDUP, CHARGE, ATTACK, RECOVER }
 

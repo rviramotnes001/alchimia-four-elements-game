@@ -28,6 +28,17 @@ extends Camera2D
 @export var combat_pull := 0.3
 @export var combat_max_shift := 40.0
 
+## Mirar abajo al caer: con caída rápida la cámara baja antes para ver dónde vas a aterrizar.
+@export var fall_look := 72.0
+@export var fall_look_speed := 3.0
+## Asomarse: quieto en el suelo y manteniendo arriba (flecha / palanca) o abajo, la cámara se asoma.
+@export var peek_distance := 72.0
+@export var peek_delay := 0.35
+@export var peek_speed := 2.5
+## "Mostrar la puerta": tiempo que la cámara se queda mirando un punto (ida y vuelta aparte).
+@export var show_hold := 0.9
+@export var show_speed := 3.0
+
 ## El zoom-out de las CameraZone está apagado (se veía feo y con shake); las zonas con `has_focus` siguen
 ## encuadrando su punto. Poner en true para volver al zoom.
 const ZONE_ZOOM_ENABLED := true
@@ -52,6 +63,42 @@ var _pos := Vector2.ZERO        # centro suavizado de la cámara (antes de redon
 var _look := 0.0                # adelanto horizontal suavizado
 var _ref_y := 0.0               # nivel del suelo que sigue la cámara en vertical
 var _started := false
+var _fall := 0.0                # desplazamiento suavizado por caída
+var _peek := 0.0                # desplazamiento suavizado por asomarse
+var _peek_t := 0.0              # tiempo manteniendo arriba/abajo quieto
+var _show_point := Vector2.ZERO
+var _show_w := 0.0              # 0 = normal, 1 = mirando _show_point
+var _show_left := 0.0           # segundos que quedan mirando (mientras > 0 el peso sube)
+var _shake_t := 0.0
+var _shake_len := 0.0
+var _shake_amp := 0.0
+
+
+## Temblor breve de cámara (impactos fuertes). Se suma al encuadre en pixeles enteros.
+func shake(amplitude: float = 3.0, duration: float = 0.18) -> void:
+	if amplitude >= _shake_amp * (_shake_t / maxf(_shake_len, 0.001)):
+		_shake_amp = amplitude
+		_shake_t = duration
+		_shake_len = duration
+
+
+## La cámara va a mirar un punto (p. ej. una puerta que se acaba de abrir) y luego vuelve sola.
+func show_point(world_point: Vector2, hold: float = -1.0) -> void:
+	_show_point = world_point
+	_show_left = show_hold if hold < 0.0 else hold
+
+
+## ¿Este punto ya se ve en pantalla (con un margen)?
+func is_point_visible(world_point: Vector2, margin: float = 24.0) -> bool:
+	var half := get_viewport_rect().size * 0.5 / zoom
+	var r := Rect2(global_position - half, half * 2.0).grow(-margin)
+	return r.has_point(world_point)
+
+
+## Atajos para llamar desde cualquier script: la cámara activa del juego.
+static func current(node: Node) -> PixelCamera:
+	var c := node.get_viewport().get_camera_2d() if node.is_inside_tree() else null
+	return c as PixelCamera
 
 
 func _ready() -> void:
@@ -105,6 +152,11 @@ func reset_view() -> void:
 	_focus_weight = 0.0
 	_combat_shift = Vector2.ZERO
 	_started = false
+	_fall = 0.0
+	_peek = 0.0
+	_show_w = 0.0
+	_show_left = 0.0
+	_shake_t = 0.0
 	zoom = Vector2.ONE
 
 
@@ -165,7 +217,12 @@ func _goal(delta: float) -> Vector2:
 	if not _started or on_floor:
 		_ref_y = p.y if not _started else lerpf(_ref_y, p.y, 1.0 - exp(-8.0 * delta))
 	var y := clampf(p.y, _ref_y - up_slack, _ref_y + down_slack)
-	var goal := Vector2(p.x + _look, y) + follow_offset + _combat_shift
+	# Si cae más abajo del margen (caída larga), la cámara lo sigue sin límite.
+	if p.y > _ref_y + down_slack:
+		y = p.y
+	var goal := Vector2(p.x + _look, y + _fall + _peek) + follow_offset + _combat_shift
+	if _show_w > 0.001:
+		goal = goal.lerp(_show_point, _show_w)
 	if _zone != null and _zone.has_focus and _focus_weight > 0.0:
 		goal = goal.lerp(_zone.focus_world_point(), _focus_weight)
 	return _clamp_to_limits(goal)
@@ -187,6 +244,7 @@ func _follow(delta: float) -> void:
 	var moving: bool = absf(_target.velocity.x) > 20.0 if _target is CharacterBody2D else true
 	if moving:
 		_look = lerpf(_look, face * look_ahead, 1.0 - exp(-look_speed * delta))
+	_update_extras(delta)
 	var g := _goal(delta)
 	if not _started:
 		_pos = g
@@ -194,6 +252,35 @@ func _follow(delta: float) -> void:
 	else:
 		_pos.x = lerpf(_pos.x, g.x, 1.0 - exp(-follow_speed_x * delta))
 		_pos.y = lerpf(_pos.y, g.y, 1.0 - exp(-follow_speed_y * delta))
+
+
+func _update_extras(delta: float) -> void:
+	var body := _target as CharacterBody2D
+	var vy := body.velocity.y if body else 0.0
+	var on_floor := body != null and body.is_on_floor()
+	# Caída: a partir de 150 px/s empieza a mirar abajo, al máximo con la caída a tope (~380 px/s).
+	var fall_goal := 0.0 if on_floor else clampf((vy - 150.0) / 220.0, 0.0, 1.0) * fall_look
+	_fall = lerpf(_fall, fall_goal, 1.0 - exp(-fall_look_speed * delta))
+	# Asomarse.
+	var dir := 0.0
+	if on_floor and body and absf(body.velocity.x) < 5.0:
+		if InputMap.has_action(&"move_up") and Input.is_action_pressed(&"move_up"):
+			dir = -1.0
+		elif Input.is_action_pressed(&"move_down"):
+			dir = 1.0
+	_peek_t = _peek_t + delta if dir != 0.0 else 0.0
+	var peek_goal := dir * peek_distance if _peek_t >= peek_delay else 0.0
+	_peek = lerpf(_peek, peek_goal, 1.0 - exp(-peek_speed * delta))
+	# Mostrar un punto.
+	if _show_left > 0.0:
+		if _show_w > 0.9:
+			_show_left -= delta
+		_show_w = lerpf(_show_w, 1.0, 1.0 - exp(-show_speed * delta))
+	else:
+		_show_w = lerpf(_show_w, 0.0, 1.0 - exp(-show_speed * delta))
+		if _show_w < 0.002:
+			_show_w = 0.0
+	_shake_t = maxf(_shake_t - delta, 0.0)
 
 
 ## Coloca la cámara ya, sin transición (cambio de sala, reaparecer).
@@ -216,7 +303,11 @@ func _apply() -> void:
 		# Durante el zoom no se redondea al píxel (el redondeo con zoom fraccionario es lo que hacía "shake").
 		global_position = _pos
 	else:
+		var sh := Vector2.ZERO
+		if _shake_t > 0.0:
+			var a := _shake_amp * (_shake_t / maxf(_shake_len, 0.001))
+			sh = Vector2(roundf(randf_range(-a, a)), roundf(randf_range(-a, a)))
 		global_position = Vector2(
 			roundf(_pos.x) + (half.x - floorf(half.x)),
-			roundf(_pos.y) + (half.y - floorf(half.y)))
+			roundf(_pos.y) + (half.y - floorf(half.y))) + sh
 	force_update_scroll()

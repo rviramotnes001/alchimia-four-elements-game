@@ -17,6 +17,7 @@ var _timer: SceneTreeTimer
 
 func _ready() -> void:
 	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
+	_no_announce.call_deferred()
 	collision_layer = 0
 	collision_mask = 2
 	body_entered.connect(_on_enter)
@@ -111,3 +112,11 @@ func _set_pressed(value: bool) -> void:
 			(t as Gate).set_open(not value, not value)
 		elif t and t.has_method("set_open"):
 			t.set_open(not value)
+
+
+## Las puertas que abre algo con tiempo no mueven la cámara para mostrarse (gastaría el tiempo del jugador).
+func _no_announce() -> void:
+	for path in targets:
+		var t := get_node_or_null(path)
+		if t is Gate:
+			(t as Gate).announce_open = false

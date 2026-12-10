@@ -24,6 +24,7 @@ var _defaults := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_add_move_up()
 	_add_dpad_defaults()
 	_add_menu_pad_defaults()
 	for a in KEY_ACTIONS:
@@ -51,6 +52,23 @@ func _on_joy_connection_changed(device: int, connected: bool) -> void:
 		InputGlyphs.using_gamepad = false
 	if before != InputGlyphs.using_gamepad:
 		device_changed.emit(InputGlyphs.using_gamepad)
+
+
+## "move_up" (mirar arriba): flecha arriba y palanca hacia arriba (W ya es saltar). Se crea aquí si el proyecto no la trae.
+func _add_move_up() -> void:
+	if InputMap.has_action(&"move_up"):
+		return
+	InputMap.add_action(&"move_up", 0.5)
+	var k := InputEventKey.new()
+	k.keycode = KEY_UP
+	InputMap.action_add_event(&"move_up", k)
+	var m := InputEventJoypadMotion.new()
+	m.axis = JOY_AXIS_LEFT_Y
+	m.axis_value = -1.0
+	InputMap.action_add_event(&"move_up", m)
+	var b := InputEventJoypadButton.new()
+	b.button_index = JOY_BUTTON_DPAD_UP
+	InputMap.action_add_event(&"move_up", b)
 
 
 ## La cruceta también mueve al personaje (antes solo la palanca).

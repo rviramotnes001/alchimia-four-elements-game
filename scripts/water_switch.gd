@@ -34,6 +34,8 @@ const ART_DIR := "res://art/Puzzle/"
 
 func _ready() -> void:
 	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
+	if auto_reset_time > 0.0:
+		_no_announce.call_deferred()
 	_build_art()
 	# Las palancas normales recuerdan su estado entre visitas (las de cuenta atrás no).
 	var world := get_tree().get_first_node_in_group("world")
@@ -175,3 +177,11 @@ func _set_target(target: Node, value: bool, persist: bool) -> void:
 		(target as Gate).set_open(value, persist)
 	else:
 		target.set_open(value)
+
+
+## Las puertas que abre algo con tiempo no mueven la cámara para mostrarse (gastaría el tiempo del jugador).
+func _no_announce() -> void:
+	for path in targets:
+		var t := get_node_or_null(path)
+		if t is Gate:
+			(t as Gate).announce_open = false

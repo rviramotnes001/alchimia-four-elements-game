@@ -12,6 +12,9 @@ const WAVE_ART := "res://art/Enemies/Forest/Water Golem/fx/wave_low/wave_low_00.
 
 
 static func spawn(parent: Node, pos: Vector2, dir: int, dmg := 2, spd := 130.0) -> Shockwave:
+	var cam := PixelCamera.current(parent)
+	if cam:
+		cam.shake(4.0, 0.25)  # el golpe al suelo del Gólem se siente
 	var s := Shockwave.new()
 	s.direction = dir
 	s.damage = dmg

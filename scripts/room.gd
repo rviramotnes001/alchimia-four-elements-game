@@ -30,6 +30,7 @@ func _ready() -> void:
 	_cover_below()
 	_add_earth_texture()
 	_add_earth_details()
+	_add_earth_motes()
 	_tint_background()
 	_add_river()
 	_add_grass()
@@ -253,6 +254,31 @@ func _add_earth_details() -> void:
 			continue
 		put.call(tex.call("big_rock_%02d" % rng.randi_range(0, 2)), pos)
 		next_x = c.x + 8
+
+
+## Motas de luz (esporas) flotando sobre el interior oscuro de la tierra. `earth_motes = false` las quita.
+@export var earth_motes := true
+
+
+func _add_earth_motes() -> void:
+	if not earth_motes:
+		return
+	var last: Node = null
+	var interior := {}
+	for n in get_children():
+		if n is TileMapLayer and String(n.name).begins_with("ForegroundTile"):
+			last = n
+			for c in (n as TileMapLayer).get_used_cells():
+				if (n as TileMapLayer).get_cell_source_id(c) == 0 and (n as TileMapLayer).get_cell_atlas_coords(c) in EARTH_INTERIOR:
+					interior[c] = true
+	if last == null or interior.size() < 30:
+		return
+	var m := EarthMotes.new()
+	m.name = "EarthMotes"
+	m.z_index = -2
+	add_child(m)
+	move_child(m, last.get_index() + 1)
+	m.setup(interior.keys(), TILE, hash(String(room_id)) + 5)
 
 
 ## El fondo (parallax) un poco más oscuro y azul que lo jugable, para que Erek, enemigos y piezas destaquen.

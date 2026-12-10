@@ -9,6 +9,8 @@ const FOREST_TILESET := preload("res://tiles/forest_tileset.tres")
 @export var open_height: float = 44.0
 @export var open_time: float = 0.5
 @export var is_open: bool = false
+## Si se abre fuera de pantalla, la cámara va a mostrarla un momento (false para puertas sin importancia).
+@export var announce_open: bool = true
 
 @onready var shape: CollisionShape2D = $CollisionShape2D
 ## Altura (y) con la compuerta cerrada. Se calcula sola; se guarda en la escena para que una compuerta
@@ -72,6 +74,12 @@ func set_open(value: bool, persist: bool = true) -> void:
 	_stop_warn()
 	if persist and value != is_open:
 		AudioManager.play_sfx(&"gate_open" if value else &"door_close", -6.0)
+		# Anunciar el cambio: si la puerta se abre fuera de pantalla, la cámara va a mostrarla un momento.
+		if value and announce_open:
+			var cam := PixelCamera.current(self)
+			var mid := global_position + Vector2(0, -height_tiles * 8.0)
+			if cam and not cam.is_point_visible(mid):
+				cam.show_point(mid)
 	is_open = value
 	if persist:
 		var world := get_tree().get_first_node_in_group("world")

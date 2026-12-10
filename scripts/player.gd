@@ -624,6 +624,10 @@ func _on_sword_hit(area: Area2D) -> void:
 	if target.has_method("take_damage"):
 		target.take_damage(_swing_damage if weapon == Weapon.SWORD else attack_damage, global_position.x)
 		AudioManager.play_sfx(&"sword_hit", 0.0, 0.05)
+		if _combo_step == PlayerCombo.SWINGS.size() - 1:  # golpe final del combo: temblor corto
+			var cam := PixelCamera.current(self)
+			if cam:
+				cam.shake(2.0, 0.12)
 		elemental.on_hit_landed()
 		_hit_stop()
 	if reacts:
@@ -663,6 +667,9 @@ func take_hit(from_x: float, damage: int = 1, with_knockback: bool = true) -> vo
 		return
 	health = maxi(health - damage * HP_UNIT, 0)
 	health_changed.emit(health, max_health)
+	var cam := PixelCamera.current(self)
+	if cam:
+		cam.shake(3.0, 0.2)
 	AudioManager.play_sfx(&"player_hurt", -2.0, 0.05) if health > 0 else AudioManager.play_sfx(&"player_die", 6.0)
 	if health <= 0:
 		die()

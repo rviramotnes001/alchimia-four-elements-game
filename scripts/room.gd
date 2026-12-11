@@ -168,12 +168,18 @@ func _add_earth_texture() -> void:
 ## Detalles de la tierra (art/Decorations/earth/ajustado/: piezas de Pixellab pasadas a la paleta del tileset):
 ## pasto colgante bajo cada saliente, raíces colgando de algunos techos y rocas medio enterradas sobre el pasto.
 ## Se colocan solos (misma semilla = mismo resultado). De momento solo en las salas de EARTH_DETAIL_ROOMS (prueba).
-const EARTH_DETAIL_ROOMS: Array[StringName] = [&"a3"]
+## &"*" = todas las salas. Para quitarlos de una sala, añade su id a EARTH_DECOR_SKIP.
+const EARTH_DETAIL_ROOMS: Array[StringName] = [&"*"]
+const EARTH_DECOR_SKIP: Array[StringName] = []
 const EARTH_DIR := "res://art/Decorations/earth/ajustado/"
 
 
+func _decor_on(list: Array[StringName]) -> bool:
+	return room_id != &"" and not (room_id in EARTH_DECOR_SKIP) and (&"*" in list or room_id in list)
+
+
 func _add_earth_details() -> void:
-	if not (room_id in EARTH_DETAIL_ROOMS) or not ResourceLoader.exists(EARTH_DIR + "hanging_grass_00.png"):
+	if not _decor_on(EARTH_DETAIL_ROOMS) or not ResourceLoader.exists(EARTH_DIR + "hanging_grass_00.png"):
 		return
 	var terrain := {}
 	var last: Node = null
@@ -285,12 +291,12 @@ func _add_earth_motes() -> void:
 ## Hongos y cristales que brillan (y algún fósil raro) dentro de la tierra oscura, pegados a la orilla (1–2 celdas
 ## bajo el borde de piedra), pocos y separados. Hongos y cristales conservan su color (son la luz del subsuelo);
 ## los fósiles van pasados a la paleta del tileset. De momento solo en EARTH_GLOW_ROOMS (prueba).
-const EARTH_GLOW_ROOMS: Array[StringName] = [&"d2"]
+const EARTH_GLOW_ROOMS: Array[StringName] = [&"*"]
 const EARTH_GLOW_SPACING := 9  # celdas mínimas entre dos piezas
 
 
 func _add_earth_glow() -> void:
-	if not (room_id in EARTH_GLOW_ROOMS) or not ResourceLoader.exists(EARTH_DIR + "glow_crystal_00.png"):
+	if not _decor_on(EARTH_GLOW_ROOMS) or not ResourceLoader.exists(EARTH_DIR + "glow_crystal_00.png"):
 		return
 	var interior := {}
 	var last: Node = null

@@ -403,7 +403,68 @@ func _add_foreground() -> void:
 	f.room_width = pixel_size().x
 	f.seed_value = hash(String(room_id)) + 991
 	f.with_leaves = foreground_leaves
+	_foreground_anchors(f)
 	add_child(f)
+
+
+## Dónde va el primer plano: abajo, junto a vegetación real de la sala (arbustos, plantas, árboles) y con la altura
+## del suelo en ese punto; arriba, bajo los árboles grandes. Nunca delante de puzzles, cofres o checkpoints.
+func _foreground_anchors(f: ForegroundLayer) -> void:
+	var terrain := {}
+	for n in get_children():
+		if n is TileMapLayer and String(n.name).begins_with("ForegroundTile"):
+			for c in (n as TileMapLayer).get_used_cells():
+				terrain[c] = true
+	var ground_at := func(x: float, near_y: float) -> float:
+		# Superficie más cercana por encima/debajo de near_y en esa columna.
+		var col := int(floor(x / TILE))
+		var row := int(floor(near_y / TILE))
+		for dy in range(-3, 6):
+			var c := Vector2i(col, row + dy)
+			if terrain.has(c) and not terrain.has(c + Vector2i.UP):
+				return float(c.y * TILE)
+		return near_y
+	var avoid: Array[Vector2] = []
+	for g in ["Puzzle"]:
+		var gn := get_node_or_null(g)
+		if gn:
+			for ch in gn.get_children():
+				if ch is Node2D:
+					avoid.append((ch as Node2D).position)
+	var free := func(x: float) -> bool:
+		for a in avoid:
+			if absf(a.x - x) < 110.0:
+				return false
+		return true
+	var veg_words := ["bush", "Bush", "Plant", "plant", "Fern", "fern", "pine", "willow", "round", "Flower"]
+	var tree_words := ["pine_l", "willow_l", "round", "Tree", "tree"]
+	var bottoms: Array = []
+	var tops: Array = []
+	for g in ["Decor", "Props_m", "Props_b"]:
+		var gn := get_node_or_null(g)
+		if gn == null:
+			continue
+		for ch in gn.get_children():
+			if not (ch is Node2D):
+				continue
+			var nm := String(ch.name)
+			var pos := (ch as Node2D).position
+			if veg_words.any(func(w): return nm.contains(w)) and free.call(pos.x):
+				bottoms.append([pos.x, ground_at.call(pos.x, pos.y)])
+			if g != "Decor" and tree_words.any(func(w): return nm.contains(w)) and free.call(pos.x):
+				tops.append(pos.x)
+	bottoms.sort_custom(func(a, b): return a[0] < b[0])
+	tops.sort()
+	var last := -9999.0
+	for b in bottoms:
+		if b[0] - last >= 300.0:
+			f.bottom_anchors.append(b)
+			last = b[0]
+	last = -9999.0
+	for t in tops:
+		if t - last >= 420.0:
+			f.top_anchors.append(t)
+			last = t
 
 
 ## El fondo (parallax) un poco más oscuro y azul que lo jugable, para que Erek, enemigos y piezas destaquen.

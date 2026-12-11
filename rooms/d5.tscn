@@ -27,7 +27,6 @@
 [ext_resource type="PackedScene" path="res://scenes/enemy_mandrake.tscn" id="x9000_Pa"]
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="gate_pl"]
 [ext_resource type="Script" path="res://scripts/pillar_puzzle.gd" id="pil_s"]
-[ext_resource type="Script" path="res://scripts/foreground_zone.gd" id="fgz_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a64ew"]
 size = Vector2(32, 1280)
@@ -720,10 +719,3 @@ closed_y = 512.0
 script = ExtResource("pil_s")
 position = Vector2(800, 560)
 targets = Array[NodePath]([NodePath("../PuertaPilares")])
-
-[node name="PrimerPlano" type="Node2D" parent="."]
-script = ExtResource("fgz_s")
-position = Vector2(0, 0)
-size = Vector2(430, 1200)
-bottom_variant = 1
-top = false

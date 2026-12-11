@@ -30,7 +30,6 @@
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_edl17"]
 [ext_resource type="PackedScene" path="res://scenes/elemental_torch.tscn" id="tc"]
 [ext_resource type="PackedScene" path="res://scenes/dam_shelf.tscn" id="shelf_d1"]
-[ext_resource type="Script" path="res://scripts/foreground_zone.gd" id="fgz_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3othh"]
 size = Vector2(32, 1408)
@@ -770,10 +769,3 @@ centered = false
 
 [node name="RepisaDiana" parent="Puzzle" instance=ExtResource("shelf_d1")]
 position = Vector2(1150, 320)
-
-[node name="PrimerPlano" type="Node2D" parent="."]
-script = ExtResource("fgz_s")
-position = Vector2(0, 0)
-size = Vector2(520, 1200)
-bottom_variant = 0
-top = true

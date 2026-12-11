@@ -78,7 +78,10 @@ func _apply_darkness() -> void:
 		return
 	var cm := CanvasModulate.new()
 	cm.name = "Ambient"
-	cm.color = Color(1, 1, 1).lerp(Color(0.30, 0.30, 0.56), darkness)
+	var dark_col := Color(0.30, 0.30, 0.56)
+	if SectorLook.has_look(_sector()):
+		dark_col = SectorLook.get_look(_sector()).get("ambient_dark", dark_col)
+	cm.color = Color(1, 1, 1).lerp(dark_col, darkness)
 	add_child(cm)
 
 
@@ -383,7 +386,7 @@ func _add_atmosphere() -> void:
 		return
 	var a := Atmosphere.new()
 	a.name = "Atmosphere"
-	a.sector = "e" if room_id == &"golem" else String(room_id).left(1)
+	a.sector = _sector()
 	a.room_size = pixel_size()
 	a.darkness = darkness
 	add_child(a)
@@ -494,6 +497,10 @@ func _tint_background() -> void:
 		sl.name = "SectorLook"
 		sl.sector = _sector()
 		add_child(sl)
+		var gt: Color = L.get("ground_tint", Color.WHITE)
+		for n in get_children():
+			if n is TileMapLayer and String(n.name).begins_with("ForegroundTile"):
+				(n as CanvasItem).self_modulate = (n as CanvasItem).self_modulate * gt
 	for bg in find_children("*", "ParallaxBackground", false, false):
 		for layer in bg.get_children():
 			if layer is ParallaxLayer:

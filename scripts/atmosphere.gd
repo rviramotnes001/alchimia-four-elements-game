@@ -17,33 +17,47 @@ var _ray_list: Array = []  # [x, ancho, inclinación, fase]
 var _fog: CanvasLayer
 var _ray_col := Color(1.0, 0.95, 0.75)
 var _ray_str := 1.0
+var _ray_slant := 0.45  # inclinación de los rayos (0 = verticales)
 
 
 func _ready() -> void:
 	z_index = -1
 	match sector:
-		"a":  # amanecer dorado: rayos cálidos más presentes, polen dorado y semillas de diente de león
+		"a":  # amanecer dorado: rayos cálidos, polen dorado, semillas de diente de león
 			_ray_col = Color(1.0, 0.82, 0.5)
 			_ray_str = 1.5
 			_add_rays(6)
 			_add_leaves(6, Color(0.6, 0.78, 0.35))
 			_add_motes(30, Color(1.0, 0.82, 0.45), 0.65)
 			_add_seeds(10)
-		"b":
+		"b":  # ruinas del mediodía: rayos verticales claros, hojas verdes, esporas de musgo verdes
+			_ray_col = Color(0.85, 1.0, 0.85)
+			_ray_str = 1.2
+			_ray_slant = 0.12
 			_add_rays(5)
-			_add_leaves(10, Color(0.55, 0.75, 0.35))
-			_add_motes(22, Color(1.0, 0.95, 0.7), 0.5)
-		"c":
-			_add_leaves(8, Color(0.5, 0.7, 0.4))
-			_add_motes(26, Color(0.7, 0.9, 1.0), 0.6)
-		"d":
-			_add_motes(30, Color(1.0, 0.75, 0.45), 0.7)
-			_add_fireflies(6)
-		_:
-			_add_fireflies(14)
-			_add_motes(16, Color(0.7, 0.9, 1.0), 0.5)
+			_add_leaves(10, Color(0.5, 0.75, 0.35))
+			_add_motes(26, Color(0.7, 1.0, 0.7), 0.55)
+		"c":  # otoño al ocaso: muchas hojas rojas y naranjas, rayos bajos naranjas
+			_ray_col = Color(1.0, 0.6, 0.35)
+			_ray_str = 1.3
+			_ray_slant = 0.9
+			_add_rays(4)
+			_add_leaves(12, Color(0.9, 0.45, 0.2))
+			_add_leaves(8, Color(0.8, 0.25, 0.2))
+			_add_leaves(5, Color(0.95, 0.75, 0.3))
+			_add_motes(18, Color(1.0, 0.7, 0.55), 0.5)
+		"d":  # esporas bioluminiscentes turquesa y magenta que suben
+			_add_spores(34, Color(0.4, 1.6, 1.5))
+			_add_spores(18, Color(1.5, 0.5, 1.4))
+			_add_fireflies(4)
+		"golem":  # brasas que suben y neblina
+			_add_embers(24)
+			_add_motes(12, Color(1.0, 0.6, 0.4), 0.4)
 			_add_fog()
-
+		_:  # e: lago de la luna — luciérnagas, motas frías, neblina
+			_add_fireflies(16)
+			_add_motes(16, Color(0.7, 0.85, 1.0), 0.5)
+			_add_fog()
 
 func _exit_tree() -> void:
 	if _fog:
@@ -70,7 +84,7 @@ func _add_rays(count: int) -> void:
 	rng.seed = hash(sector) + int(room_size.x)
 	var step := room_size.x / float(count)
 	for i in count:
-		_ray_list.append([step * (i + rng.randf_range(0.2, 0.8)), rng.randf_range(18, 40), rng.randf_range(0.35, 0.55),
+		_ray_list.append([step * (i + rng.randf_range(0.2, 0.8)), rng.randf_range(18, 40), _ray_slant + rng.randf_range(-0.1, 0.1),
 			rng.randf() * TAU])
 	_rays.draw.connect(func() -> void:
 		var h := room_size.y + 60.0
@@ -164,6 +178,48 @@ func _add_seeds(amount: int) -> void:
 	p.tangential_accel_min = -3.0
 	p.tangential_accel_max = 3.0
 	p.color = Color(1, 1, 1, 0.9)
+	p.z_index = 1
+
+
+## Esporas que brillan (zona D): suben despacio, ondulando, con brillo aditivo.
+func _add_spores(amount: int, c: Color) -> void:
+	var p := _emitter(amount, 8.0)
+	p.texture = _dot(2, Color.WHITE)
+	p.material = TreeArt.additive()
+	p.direction = Vector2(0, -1)
+	p.spread = 30.0
+	p.gravity = Vector2(0, -3)
+	p.initial_velocity_min = 3.0
+	p.initial_velocity_max = 8.0
+	p.tangential_accel_min = -8.0
+	p.tangential_accel_max = 8.0
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(c.r, c.g, c.b, 0.0))
+	ramp.add_point(0.3, Color(c.r, c.g, c.b, 0.9))
+	ramp.add_point(0.7, Color(c.r, c.g, c.b, 0.5))
+	ramp.set_color(ramp.get_point_count() - 1, Color(c.r, c.g, c.b, 0.0))
+	p.color_ramp = ramp
+	p.z_index = 1
+
+
+## Brasas (Gólem): puntos naranjas que suben y se apagan.
+func _add_embers(amount: int) -> void:
+	var p := _emitter(amount, 5.0)
+	p.texture = _dot(1, Color.WHITE)
+	p.material = TreeArt.additive()
+	p.direction = Vector2(0.2, -1)
+	p.spread = 25.0
+	p.gravity = Vector2(0, -6)
+	p.initial_velocity_min = 8.0
+	p.initial_velocity_max = 20.0
+	p.tangential_accel_min = -10.0
+	p.tangential_accel_max = 10.0
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.8, 0.9, 0.3, 0.0))
+	ramp.add_point(0.15, Color(1.8, 0.9, 0.3, 1.0))
+	ramp.add_point(0.6, Color(1.4, 0.4, 0.15, 0.7))
+	ramp.set_color(ramp.get_point_count() - 1, Color(0.8, 0.2, 0.1, 0.0))
+	p.color_ramp = ramp
 	p.z_index = 1
 
 

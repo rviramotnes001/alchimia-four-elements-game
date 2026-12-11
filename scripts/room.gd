@@ -418,6 +418,11 @@ func get_spawn(spawn_name: StringName) -> Vector2:
 	return global_position + Vector2(32, 0)
 
 
+## La cámara puede bajar un poco más que el borde de la sala (la tierra de abajo ya está cubierta): así, con el
+## suelo pegado al fondo de la sala, no queda Erek siempre en el tercio de abajo con medio cielo encima.
+@export var camera_extra_bottom := 40.0
+
+
 func apply_camera_limits(cam: Camera2D) -> void:
 	_cam_ref = cam
 	var pl := cam.get_parent()
@@ -435,7 +440,7 @@ func apply_camera_limits(cam: Camera2D) -> void:
 	cam.limit_top = int(global_position.y)
 	cam.limit_right = int(global_position.x + size.x)
 	# Si la ventana es más alta que la sala, el espacio sobrante queda ABAJO (cubierto por tierra), nunca arriba.
-	cam.limit_bottom = int(global_position.y + maxf(size.y, get_viewport_rect().size.y))
+	cam.limit_bottom = int(global_position.y + maxf(size.y + camera_extra_bottom, get_viewport_rect().size.y))
 
 
 ## Activa/desactiva la cámara fija de la arena (el jefe la llama al empezar y al morir).

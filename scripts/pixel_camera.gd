@@ -11,12 +11,12 @@ extends Camera2D
 ##    al salir vuelve al encuadre normal. Se usan poco, solo donde importa informar al jugador.
 ##  - Enfoque de combate: con un enemigo cerca, el encuadre se desplaza un poco hacia él.
 
-@export var follow_offset := Vector2(0, -65)
+@export var follow_offset := Vector2(0, -52)  # antes -65: Erek más cerca del centro, se ve más de lo de abajo
 ## Suavizado del seguimiento (mayor = más pegada al jugador). Vertical más lento que horizontal.
 @export var follow_speed_x := 5.0
 @export var follow_speed_y := 3.5
 ## Adelanto horizontal hacia donde mira el jugador (px) y qué tan suave se mueve.
-@export var look_ahead := 36.0
+@export var look_ahead := 60.0  # antes 36: ves antes lo que viene
 @export var look_speed := 2.0
 ## Zona vertical muerta: la cámara ignora saltos pequeños y sigue el nivel del suelo.
 @export var up_slack := 56.0

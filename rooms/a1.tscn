@@ -13,12 +13,14 @@
 [ext_resource type="Texture2D" uid="uid://ctr174g1dk2am" path="res://art/Decorations/Horn Light.png" id="14_yelrn"]
 [ext_resource type="Texture2D" uid="uid://c2qu482wg6o3g" path="res://art/Decorations/Big Element Rock.png" id="15_wythm"]
 [ext_resource type="Texture2D" uid="uid://dcf3mw8nqd3ij" path="res://art/Decorations/Bigger Light.png" id="16_3uuho"]
+[ext_resource type="Texture2D" uid="uid://jecp3jttjxfm" path="res://art/Decorations/alchemy/alchemy_stele_01.png" id="19_6vgcu"]
 [ext_resource type="Texture2D" uid="uid://de1udxvbe2ypm" path="res://art/Decorations/Orange Flowers.png" id="19_rchwb"]
 [ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="21_4krsj"]
+[ext_resource type="Texture2D" uid="uid://dfes07qydfofu" path="res://art/Decorations/alchemy/alchemy_pedestal_00.png" id="21_e0b1b"]
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="22_fiww2"]
 [ext_resource type="Script" uid="uid://bx47eycgq3y1u" path="res://scripts/pickup.gd" id="98_pickup"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="99_hint"]
-[ext_resource type="Script" path="res://scripts/alchemy_prop.gd" id="alchemy_s"]
+[ext_resource type="Script" uid="uid://bu5273u670arf" path="res://scripts/alchemy_prop.gd" id="alchemy_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_e0b1b"]
 size = Vector2(32, 768)
@@ -134,30 +136,34 @@ shape = SubResource("RectangleShape2D_e0b1b")
 [node name="Enemies" type="Node2D" parent="." unique_id=1713088175]
 
 [node name="Rat1" parent="Enemies" unique_id=1678757508 instance=ExtResource("4_ewvu0")]
+z_index = -1
 position = Vector2(344, 254)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(16, 11)
+body_size = Vector2(18, 12)
 stompable = true
 drop_chance = 0.55
 drop_weight_coin = 8.0
 drop_weight_food = 1.0
 drop_weight_essence = 1.0
+sprite_faces = 1
 
 [node name="Rat2" parent="Enemies" unique_id=1900999750 instance=ExtResource("4_ewvu0")]
+z_index = -1
 position = Vector2(760, 318)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(16, 11)
+body_size = Vector2(18, 12)
 stompable = true
 drop_chance = 0.55
 drop_weight_coin = 8.0
 drop_weight_food = 1.0
 drop_weight_essence = 1.0
+sprite_faces = 1
 
 [node name="Props_b" type="Node2D" parent="." unique_id=510848121]
 z_index = -4
@@ -324,16 +330,26 @@ kind = 3
 value = 3
 persistent = true
 
-[node name="Alquimia" type="Node2D" parent="."]
+[node name="Alquimia" type="Node2D" parent="." unique_id=2030263768]
 
-[node name="EstelaRota" type="Sprite2D" parent="Alquimia"]
+[node name="EstelaRota" type="Sprite2D" parent="Alquimia" unique_id=376155601]
+z_index = -2
+z_as_relative = false
+texture_filter = 1
 position = Vector2(596, 273)
+texture = ExtResource("19_6vgcu")
+centered = false
 script = ExtResource("alchemy_s")
 piece = 1
+glow = true
 
-
-[node name="Pedestal" type="Sprite2D" parent="Alquimia"]
+[node name="Pedestal" type="Sprite2D" parent="Alquimia" unique_id=1285222297]
+z_index = -2
+z_as_relative = false
+texture_filter = 1
 position = Vector2(990, 225)
+texture = ExtResource("21_e0b1b")
+centered = false
 script = ExtResource("alchemy_s")
 piece = 2
-
+glow = true

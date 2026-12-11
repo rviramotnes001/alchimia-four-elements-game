@@ -27,11 +27,11 @@
 [ext_resource type="PackedScene" path="res://scenes/lift_platform.tscn" id="float_sc"]
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="gate_dm"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
+[ext_resource type="Script" uid="uid://okos1o0jwrv4" path="res://scripts/lore_plaque.gd" id="plaque_s"]
 [ext_resource type="PackedScene" path="res://scenes/dam_shelf.tscn" id="shelf_sc"]
 [ext_resource type="PackedScene" path="res://scenes/valve.tscn" id="valve_sc"]
 [ext_resource type="PackedScene" path="res://scenes/water_switch.tscn" id="ws_dm"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_slime.tscn" id="x72563_Pa"]
-[ext_resource type="Script" path="res://scripts/lore_plaque.gd" id="plaque_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hawt4"]
 size = Vector2(32, 1536)
@@ -286,17 +286,19 @@ drop_weight_essence = 4.0
 sprite_faces = 1
 
 [node name="Rat1" parent="Enemies" unique_id=78586927 instance=ExtResource("x72563_Pa")]
+z_index = -1
 position = Vector2(1330, 490)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(16, 11)
+body_size = Vector2(18, 12)
 stompable = true
 drop_chance = 0.55
 drop_weight_coin = 8.0
 drop_weight_food = 1.0
 drop_weight_essence = 1.0
+sprite_faces = 1
 
 [node name="Puzzle" type="Node2D" parent="." unique_id=1262007404]
 
@@ -383,6 +385,21 @@ position = Vector2(-48, -190)
 one_shot = true
 needs_water = false
 targets = Array[NodePath]([NodePath("../Muro")])
+
+[node name="RepisaDiana" parent="Puzzle" unique_id=1559296539 instance=ExtResource("shelf_sc")]
+position = Vector2(660, 500)
+
+[node name="PalancaDiana" parent="Puzzle" unique_id=1582475058 instance=ExtResource("ws_dm")]
+position = Vector2(660, 500)
+one_shot = true
+needs_water = false
+targets = Array[NodePath]([NodePath("../Compuerta2")])
+arrow_only = true
+
+[node name="EstelaPresa" type="Node2D" parent="Puzzle" unique_id=374431754]
+position = Vector2(1500, 496)
+script = ExtResource("plaque_s")
+text = "LORE_C5_DAM"
 
 [node name="Decor" type="Node2D" parent="." unique_id=1029393572]
 
@@ -819,18 +836,3 @@ position = Vector2(600, 540)
 script = ExtResource("hint_s")
 text_key = "HINT_C5"
 size = Vector2(170, 110)
-
-[node name="RepisaDiana" parent="Puzzle" instance=ExtResource("shelf_sc")]
-position = Vector2(660, 500)
-
-[node name="PalancaDiana" parent="Puzzle" instance=ExtResource("ws_dm")]
-position = Vector2(660, 500)
-needs_water = false
-one_shot = true
-arrow_only = true
-targets = Array[NodePath]([NodePath("../Compuerta2")])
-
-[node name="EstelaPresa" type="Node2D" parent="Puzzle"]
-script = ExtResource("plaque_s")
-position = Vector2(1500, 496)
-text = "LORE_C5_DAM"

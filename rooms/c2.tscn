@@ -23,12 +23,18 @@
 [ext_resource type="Texture2D" uid="uid://7wsqfwjnloai" path="res://art/Decorations/Trees/Trees TileSet.png" id="27_2otit"]
 [ext_resource type="Texture2D" uid="uid://db36j40r7a7xm" path="res://art/Decorations/Bushes.png" id="28_oulfa"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="29_3cyjs"]
+[ext_resource type="Texture2D" uid="uid://cehe6fxfjnf2w" path="res://art/Decorations/foliage/ajustado/big_bush_00.png" id="29_mnk7g"]
 [ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="30_rggdm"]
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="31_4pwja"]
+[ext_resource type="Texture2D" uid="uid://bjjtgdpicck08" path="res://art/Decorations/foliage/ajustado/big_bush_01.png" id="31_k3ls8"]
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="32_8pseh"]
+[ext_resource type="Texture2D" uid="uid://cpwfxldwy5cn4" path="res://art/Decorations/foliage/ajustado/cliff_foliage_01.png" id="32_isqvi"]
+[ext_resource type="Texture2D" uid="uid://cbnn3bdhxath2" path="res://art/Decorations/foreground/fg_grass_00.png" id="33_ms8xo"]
+[ext_resource type="Texture2D" uid="uid://bbgrnwenkthug" path="res://art/Decorations/foreground/fg_grass_02.png" id="34_mllwx"]
+[ext_resource type="Texture2D" uid="uid://biab3u8dn81gq" path="res://art/Decorations/foreground/fg_grass_01.png" id="35_swb3l"]
+[ext_resource type="Script" uid="uid://dye1t67atk4yn" path="res://scripts/foliage.gd" id="foliage_s"]
 [ext_resource type="Script" uid="uid://dwupskyefcb0" path="res://scripts/waterfall_anim.gd" id="wfanim_1"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_boar.tscn" id="x88319_Pa"]
-[ext_resource type="Script" path="res://scripts/foliage.gd" id="foliage_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ud4p4"]
 size = Vector2(32, 1536)
@@ -160,6 +166,34 @@ void fragment() {
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_x0f1l"]
 shader = SubResource("Shader_ihg8s")
 
+[sub_resource type="Shader" id="Shader_pp0sw"]
+code = "shader_type canvas_item;
+uniform vec4 tint : source_color;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	COLOR = vec4(tint.rgb, c.a * (1.0 - smoothstep(0.5, 1.0, UV.y)));
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_o6ww0"]
+shader = SubResource("Shader_pp0sw")
+shader_parameter/tint = Color(0.05, 0.045, 0.08, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mcn3a"]
+shader = SubResource("Shader_pp0sw")
+shader_parameter/tint = Color(0.05, 0.045, 0.08, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_y3gbx"]
+shader = SubResource("Shader_pp0sw")
+shader_parameter/tint = Color(0.05, 0.045, 0.08, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ek55v"]
+shader = SubResource("Shader_pp0sw")
+shader_parameter/tint = Color(0.05, 0.045, 0.08, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_557bc"]
+shader = SubResource("Shader_pp0sw")
+shader_parameter/tint = Color(0.05, 0.045, 0.08, 1)
+
 [node name="C2" type="Node2D" unique_id=2085383280]
 script = ExtResource("1_oekfb")
 room_id = &"c2"
@@ -243,6 +277,7 @@ shape = SubResource("RectangleShape2D_y8ubd")
 [node name="Enemies" type="Node2D" parent="." unique_id=84829151]
 
 [node name="Wasp1" parent="Enemies" unique_id=520408936 instance=ExtResource("5_k3ls8")]
+z_index = -1
 position = Vector2(648, 638)
 collision_layer = 4
 floor_max_angle = 0.87266463
@@ -255,14 +290,16 @@ drop_chance = 0.45
 drop_weight_coin = 5.0
 drop_weight_food = 1.0
 drop_weight_essence = 4.0
+sprite_faces = 1
 
 [node name="Gota1" parent="Enemies" unique_id=1310755740 instance=ExtResource("7_ms8xo")]
+z_index = -1
 position = Vector2(1384, 510)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(10, 14)
+body_size = Vector2(12, 16)
 stompable = true
 drop_chance = 0.6
 drop_weight_coin = 3.0
@@ -271,29 +308,33 @@ drop_weight_essence = 6.0
 sprite_faces = 1
 
 [node name="Wolf1" parent="Enemies" unique_id=1368302027 instance=ExtResource("x88319_Pa")]
+z_index = -1
 position = Vector2(1608, 574)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 contact_damage = 2
-body_size = Vector2(24, 26)
+body_size = Vector2(30, 30)
 drop_chance = 0.9
 drop_count = Vector2i(2, 3)
 drop_weight_coin = 5.0
 drop_weight_food = 3.0
+sprite_faces = 1
 
 [node name="Rat2" parent="Enemies" unique_id=1678627405 instance=ExtResource("9_swb3l")]
+z_index = -1
 position = Vector2(1832, 542)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(16, 11)
+body_size = Vector2(18, 12)
 stompable = true
 drop_chance = 0.55
 drop_weight_coin = 8.0
 drop_weight_food = 1.0
 drop_weight_essence = 1.0
+sprite_faces = 1
 
 [node name="Puzzle" type="Node2D" parent="." unique_id=1853478571]
 
@@ -711,63 +752,104 @@ position = Vector2(0, 196)
 texture = ExtResource("32_8pseh")
 centered = false
 
-[node name="Follaje" type="Node2D" parent="."]
+[node name="Follaje" type="Node2D" parent="." unique_id=2117546091]
 
-[node name="ArbustoInicio" type="Sprite2D" parent="Follaje"]
+[node name="ArbustoInicio" type="Sprite2D" parent="Follaje" unique_id=1103407339]
+z_index = -2
+z_as_relative = false
+texture_filter = 1
 position = Vector2(4, 490)
+texture = ExtResource("29_mnk7g")
+centered = false
 script = ExtResource("foliage_s")
-piece = 0
 
-
-[node name="ArbustoOrilla" type="Sprite2D" parent="Follaje"]
+[node name="ArbustoOrilla" type="Sprite2D" parent="Follaje" unique_id=502869363]
+z_index = -2
+z_as_relative = false
+texture_filter = 1
 position = Vector2(872, 488)
+texture = ExtResource("31_k3ls8")
+centered = false
 script = ExtResource("foliage_s")
 piece = 1
 
-
-[node name="AcantiladoOrilla" type="Sprite2D" parent="Follaje"]
+[node name="AcantiladoOrilla" type="Sprite2D" parent="Follaje" unique_id=1022523920]
+z_index = 2
+z_as_relative = false
+texture_filter = 1
 position = Vector2(800, 572)
+texture = ExtResource("32_isqvi")
+centered = false
 script = ExtResource("foliage_s")
 piece = 3
 in_front = true
 
-[node name="FrenteArbusto1" type="Sprite2D" parent="Follaje"]
+[node name="FrenteArbusto1" type="Sprite2D" parent="Follaje" unique_id=736739514]
+z_index = 2
+z_as_relative = false
+texture_filter = 1
 position = Vector2(96, 500)
+texture = ExtResource("29_mnk7g")
+centered = false
 script = ExtResource("foliage_s")
-piece = 0
 in_front = true
 
-
-[node name="FrenteArbusto2" type="Sprite2D" parent="Follaje"]
+[node name="FrenteArbusto2" type="Sprite2D" parent="Follaje" unique_id=1450773633]
+z_index = 2
+z_as_relative = false
+texture_filter = 1
 position = Vector2(1380, 436)
+texture = ExtResource("31_k3ls8")
+centered = false
+flip_h = true
 script = ExtResource("foliage_s")
 piece = 1
 in_front = true
 flip = true
 
-[node name="Silueta1" type="Sprite2D" parent="Follaje"]
+[node name="Silueta1" type="Sprite2D" parent="Follaje" unique_id=1440119815]
 visible = false
+z_index = 6
+z_as_relative = false
+texture_filter = 1
+material = SubResource("ShaderMaterial_o6ww0")
 position = Vector2(-20, 556)
+scale = Vector2(2, 2)
+texture = ExtResource("33_ms8xo")
+centered = false
 script = ExtResource("foliage_s")
 piece = 6
 in_front = true
 fade_when_behind = false
 size_mult = 2
 
-
-[node name="Silueta2" type="Sprite2D" parent="Follaje"]
+[node name="Silueta2" type="Sprite2D" parent="Follaje" unique_id=1174266578]
 visible = false
+z_index = 6
+z_as_relative = false
+texture_filter = 1
+material = SubResource("ShaderMaterial_mcn3a")
 position = Vector2(120, 560)
+scale = Vector2(2, 2)
+texture = ExtResource("34_mllwx")
+centered = false
 script = ExtResource("foliage_s")
 piece = 8
 in_front = true
 fade_when_behind = false
 size_mult = 2
 
-
-[node name="Silueta3" type="Sprite2D" parent="Follaje"]
+[node name="Silueta3" type="Sprite2D" parent="Follaje" unique_id=1256715007]
 visible = false
+z_index = 6
+z_as_relative = false
+texture_filter = 1
+material = SubResource("ShaderMaterial_y3gbx")
 position = Vector2(300, 668)
+scale = Vector2(2, 2)
+texture = ExtResource("34_mllwx")
+centered = false
+flip_h = true
 script = ExtResource("foliage_s")
 piece = 8
 in_front = true
@@ -775,24 +857,36 @@ fade_when_behind = false
 size_mult = 2
 flip = true
 
-
-[node name="Silueta4" type="Sprite2D" parent="Follaje"]
+[node name="Silueta4" type="Sprite2D" parent="Follaje" unique_id=1784073989]
 visible = false
+z_index = 6
+z_as_relative = false
+texture_filter = 1
+material = SubResource("ShaderMaterial_ek55v")
 position = Vector2(1250, 492)
+scale = Vector2(2, 2)
+texture = ExtResource("35_swb3l")
+centered = false
 script = ExtResource("foliage_s")
 piece = 7
 in_front = true
 fade_when_behind = false
 size_mult = 2
 
-
-[node name="Silueta5" type="Sprite2D" parent="Follaje"]
+[node name="Silueta5" type="Sprite2D" parent="Follaje" unique_id=2114063417]
 visible = false
+z_index = 6
+z_as_relative = false
+texture_filter = 1
+material = SubResource("ShaderMaterial_557bc")
 position = Vector2(1520, 556)
+scale = Vector2(2, 2)
+texture = ExtResource("33_ms8xo")
+centered = false
+flip_h = true
 script = ExtResource("foliage_s")
 piece = 6
 in_front = true
 fade_when_behind = false
 size_mult = 2
 flip = true
-

@@ -488,4 +488,5 @@ max_health = 24
 body_size = Vector2(44, 78)
 knockback = Vector2(0, 0)
 drop_chance = 0.0
+respawns = false
 sprite_faces = 1

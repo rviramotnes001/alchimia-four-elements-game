@@ -223,7 +223,7 @@ collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(10, 14)
+body_size = Vector2(12, 16)
 stompable = true
 drop_chance = 0.6
 drop_weight_coin = 3.0
@@ -242,6 +242,7 @@ drop_chance = 0.7
 drop_weight_coin = 3.0
 drop_weight_food = 3.0
 drop_weight_essence = 4.0
+sprite_faces = 1
 
 [node name="Gota2" parent="Enemies" unique_id=1197668286 instance=ExtResource("4_vq26v")]
 position = Vector2(1160, 574)
@@ -249,7 +250,7 @@ collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(10, 14)
+body_size = Vector2(12, 16)
 stompable = true
 drop_chance = 0.6
 drop_weight_coin = 3.0

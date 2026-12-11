@@ -354,7 +354,7 @@ centered = false
 offset = Vector2(-11.5, -31)
 
 [node name="YellowTallFruit_4" type="Sprite2D" parent="Decor" unique_id=1243129433]
-position = Vector2(935, 448)
+position = Vector2(947, 512)
 texture = ExtResource("23_n57ve")
 centered = false
 offset = Vector2(-15, -57)
@@ -571,7 +571,7 @@ flip_h = true
 
 [node name="willow_s_26" type="Sprite2D" parent="Props_b" unique_id=1886925710]
 modulate = Color(0.43519998, 0.50864, 0.52598, 1)
-position = Vector2(1016, 448)
+position = Vector2(1045, 449)
 texture = SubResource("AtlasTexture_u328o")
 centered = false
 offset = Vector2(-32, -89)
@@ -665,10 +665,10 @@ centered = false
 [node name="Hints" type="Node2D" parent="." unique_id=792121256]
 
 [node name="Pista_HINT_C3" type="Area2D" parent="Hints" unique_id=2014482733]
-position = Vector2(1160, 248)
+position = Vector2(1160, 394.88)
 script = ExtResource("hint_s")
 text_key = "HINT_C3"
-size = Vector2(160, 110)
+size = Vector2(74, 56.65)
 
 [node name="S1_Entrada" type="Area2D" parent="." unique_id=2068211705]
 position = Vector2(454, 544)

@@ -234,7 +234,6 @@ width_tiles = 10
 depth_px = 40
 pool_art = "waterfall"
 
-
 [node name="Exits" type="Node2D" parent="." unique_id=190500570]
 
 [node name="ExitLeft" type="Area2D" parent="Exits" unique_id=1230623445]
@@ -263,12 +262,13 @@ shape = SubResource("RectangleShape2D_jfos5")
 [node name="Enemies" type="Node2D" parent="." unique_id=49510893]
 
 [node name="Gota1" parent="Enemies" unique_id=1911311769 instance=ExtResource("x61832_Pa")]
+z_index = -1
 position = Vector2(1224, 558)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(10, 14)
+body_size = Vector2(12, 16)
 stompable = true
 drop_chance = 0.6
 drop_weight_coin = 3.0

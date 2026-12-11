@@ -32,6 +32,7 @@ func _ready() -> void:
 	_add_earth_details()
 	_add_earth_motes()
 	_add_earth_glow()
+	_add_earth_shade()
 	_add_atmosphere()
 	_add_foreground()
 	_tint_background()
@@ -168,6 +169,140 @@ func _add_earth_texture() -> void:
 				y += tex_sz.y)
 	add_child(node)
 	move_child(node, layers[-1].get_index() + 1)
+
+
+## Tierra con vida (sin textura): la tierra de relleno era un solo color plano y ocupaba un tercio de la pantalla.
+## Ahora, cerca de la superficie, toma el color de la zona (cálido en A, rojizo en C, violeta en D...) y se
+## oscurece hacia lo hondo en escalones de 4 px (se ve pixel art, no un filtro liso). Además lleva muy pocos
+## detalles: piedritas y raíces finas en las primeras capas. `earth_shade = false` lo quita en una sala.
+@export var earth_shade := true
+const EARTH_SHADE_DEFAULT := Color(0.34, 0.27, 0.24)
+
+
+func _add_earth_shade() -> void:
+	if not earth_shade or Engine.is_editor_hint():
+		return
+	var fg := get_node_or_null("ForegroundTile") as TileMapLayer
+	if fg == null:
+		return
+	var tint: Color = SectorLook.get_look(_sector()).get("earth_col", EARTH_SHADE_DEFAULT)
+	var layers: Array[TileMapLayer] = []
+	for n in get_children():
+		if n is TileMapLayer and String(n.name).begins_with("ForegroundTile"):
+			layers.append(n)
+	# Mapa (1 texel por celda) de dónde va la sombra: celdas de relleno + la tierra profunda de abajo.
+	var pad := 8  # celdas extra abajo y a los lados (la tierra profunda sale de la sala)
+	var W := cols + pad * 2
+	var H := rows + pad * 2
+	var mask := Image.create(W, H, false, Image.FORMAT_L8)
+	var surf := PackedFloat32Array()
+	surf.resize(W)
+	surf.fill(1e9)
+	for layer in layers:
+		for c in layer.get_used_cells():
+			var mx := c.x + pad
+			if mx < 0 or mx >= W:
+				continue
+			surf[mx] = minf(surf[mx], float(c.y * TILE))
+			if layer.get_cell_source_id(c) == 0 and layer.get_cell_atlas_coords(c) in EARTH_INTERIOR:
+				var my := c.y + pad
+				if my >= 0 and my < H:
+					mask.set_pixel(mx, my, Color(1, 1, 1))
+	for n in get_children():
+		if n is ColorRect and n.name.begins_with("DeepEarth"):
+			var r := Rect2((n as ColorRect).position - fg.position, (n as ColorRect).size)
+			for cy in range(int(floor(r.position.y / TILE)), int(ceil(r.end.y / TILE))):
+				for cx in range(int(floor(r.position.x / TILE)), int(ceil(r.end.x / TILE))):
+					if cx + pad >= 0 and cx + pad < W and cy + pad >= 0 and cy + pad < H:
+						mask.set_pixel(cx + pad, cy + pad, Color(1, 1, 1))
+	# Columnas sin terreno: superficie de la vecina más cercana (para las orillas de la tierra profunda).
+	for i in W:
+		if surf[i] > 1e8:
+			var best := 1e9
+			for d in range(1, W):
+				if i - d >= 0 and surf[i - d] < 1e8:
+					best = surf[i - d]
+					break
+				if i + d < W and surf[i + d] < 1e8:
+					best = surf[i + d]
+					break
+			surf[i] = best if best < 1e8 else float(rows * TILE)
+	var himg := Image.create(W, 1, false, Image.FORMAT_RF)
+	for i in W:
+		himg.set_pixel(i, 0, Color(surf[i] / 4096.0, 0, 0))
+	var rect := ColorRect.new()
+	rect.name = "EarthShade"
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.position = fg.position - Vector2(pad, pad) * TILE
+	rect.size = Vector2(W, H) * TILE
+	var sh := Shader.new()
+	sh.code = """
+shader_type canvas_item;
+uniform sampler2D mask_tex : filter_linear;
+uniform sampler2D surf_tex : filter_linear;
+uniform vec2 cells;
+uniform vec4 tint : source_color;
+void fragment() {
+	vec2 px = UV * cells * 16.0;            // posición en px dentro del rectángulo
+	vec2 p4 = floor(px / 4.0) * 4.0 + 2.0;  // escalones de 4 px (pixel art)
+	float m = texture(mask_tex, p4 / (cells * 16.0)).r;
+	float surf = texture(surf_tex, vec2(p4.x / (cells.x * 16.0), 0.5)).r * 4096.0;
+	float depth = p4.y - (surf + 128.0);    // el rectángulo empieza 8 celdas arriba (pad)
+	float a_t = clamp(1.0 - (depth - 28.0) / 110.0, 0.0, 1.0) * step(28.0, depth) * 0.3;
+	float a_d = clamp((depth - 90.0) / 220.0, 0.0, 1.0) * 0.5;
+	a_t = floor(a_t * 12.0) / 12.0;
+	a_d = floor(a_d * 10.0) / 10.0;
+	m = floor(m * 4.0) / 4.0;
+	vec3 col = mix(vec3(0.0), tint.rgb, a_t / max(a_t + a_d, 0.0001));
+	COLOR = vec4(col, (a_t + a_d) * m);
+}"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("mask_tex", ImageTexture.create_from_image(mask))
+	mat.set_shader_parameter("surf_tex", ImageTexture.create_from_image(himg))
+	mat.set_shader_parameter("cells", Vector2(W, H))
+	mat.set_shader_parameter("tint", tint)
+	rect.material = mat
+	add_child(rect)
+	# Detalles: piedritas y raíces finas, pocas, en las primeras capas de tierra.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(room_id) + 991
+	var bits := Node2D.new()
+	bits.name = "EarthBits"
+	bits.position = fg.position
+	var spots: Array = []
+	for layer in layers:
+		for c in layer.get_used_cells():
+			if layer.get_cell_source_id(c) != 0 or not (layer.get_cell_atlas_coords(c) in EARTH_INTERIOR):
+				continue
+			var mx := c.x + pad
+			var depth := float(c.y * TILE) - (surf[mx] if mx >= 0 and mx < W else 0.0)
+			if depth >= 40.0 and depth <= 120.0 and rng.randf() < 0.07:
+				spots.append([Vector2(c) * TILE + Vector2(rng.randi_range(2, 11), rng.randi_range(2, 12)), rng.randi_range(0, 2)])
+	var stone := Color(tint.r * 1.3, tint.g * 1.3, tint.b * 1.3, 0.5)
+	var stone_d := Color(tint.r * 0.6, tint.g * 0.6, tint.b * 0.6, 0.55)
+	var root := Color(tint.r * 1.2, tint.g, tint.b * 0.75, 0.45)
+	bits.draw.connect(func() -> void:
+		for sp in spots:
+			var q: Vector2 = sp[0]
+			var kind: int = sp[1]
+			if kind == 0:  # piedrita
+				bits.draw_rect(Rect2(q, Vector2(3, 2)), stone)
+				bits.draw_rect(Rect2(q + Vector2(0, 2), Vector2(3, 1)), stone_d)
+			elif kind == 1:  # piedra plana
+				bits.draw_rect(Rect2(q, Vector2(5, 1)), stone)
+				bits.draw_rect(Rect2(q + Vector2(1, 1), Vector2(4, 1)), stone_d)
+			else:  # raíz fina
+				var x := q.x
+				for k in 6:
+					bits.draw_rect(Rect2(Vector2(x, q.y + k), Vector2(1, 1)), root)
+					x += [0, 1, 0, -1, 0, 1][k])
+	add_child(bits)
+	# Los brillos y motas de la tierra van por encima de la sombra.
+	for nm in ["EarthGlow", "EarthMotes"]:
+		var g := get_node_or_null(nm)
+		if g:
+			move_child(g, get_child_count() - 1)
 
 
 ## Detalles de la tierra (art/Decorations/earth/ajustado/: piezas de Pixellab pasadas a la paleta del tileset):

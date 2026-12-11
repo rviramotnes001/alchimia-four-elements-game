@@ -28,6 +28,7 @@
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="32_8pseh"]
 [ext_resource type="Script" uid="uid://dwupskyefcb0" path="res://scripts/waterfall_anim.gd" id="wfanim_1"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_boar.tscn" id="x88319_Pa"]
+[ext_resource type="Script" path="res://scripts/foliage.gd" id="foliage_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ud4p4"]
 size = Vector2(32, 1536)
@@ -709,3 +710,24 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("32_8pseh")
 centered = false
+
+[node name="Follaje" type="Node2D" parent="."]
+
+[node name="ArbustoInicio" type="Sprite2D" parent="Follaje"]
+position = Vector2(4, 490)
+script = ExtResource("foliage_s")
+piece = 0
+
+
+[node name="ArbustoOrilla" type="Sprite2D" parent="Follaje"]
+position = Vector2(872, 488)
+script = ExtResource("foliage_s")
+piece = 1
+
+
+[node name="AcantiladoOrilla" type="Sprite2D" parent="Follaje"]
+position = Vector2(800, 572)
+script = ExtResource("foliage_s")
+piece = 3
+in_front = true
+

@@ -745,3 +745,49 @@ piece = 1
 in_front = true
 flip = true
 
+[node name="Silueta1" type="Sprite2D" parent="Follaje"]
+position = Vector2(-20, 556)
+script = ExtResource("foliage_s")
+piece = 6
+in_front = true
+fade_when_behind = false
+size_mult = 2
+
+
+[node name="Silueta2" type="Sprite2D" parent="Follaje"]
+position = Vector2(120, 560)
+script = ExtResource("foliage_s")
+piece = 8
+in_front = true
+fade_when_behind = false
+size_mult = 2
+
+
+[node name="Silueta3" type="Sprite2D" parent="Follaje"]
+position = Vector2(300, 668)
+script = ExtResource("foliage_s")
+piece = 8
+in_front = true
+fade_when_behind = false
+size_mult = 2
+flip = true
+
+
+[node name="Silueta4" type="Sprite2D" parent="Follaje"]
+position = Vector2(1250, 492)
+script = ExtResource("foliage_s")
+piece = 7
+in_front = true
+fade_when_behind = false
+size_mult = 2
+
+
+[node name="Silueta5" type="Sprite2D" parent="Follaje"]
+position = Vector2(1520, 556)
+script = ExtResource("foliage_s")
+piece = 6
+in_front = true
+fade_when_behind = false
+size_mult = 2
+flip = true
+

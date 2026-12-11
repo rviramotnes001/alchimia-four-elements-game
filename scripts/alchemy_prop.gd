@@ -4,7 +4,9 @@ extends Sprite2D
 ## Ruinas de los alquimistas (art/Decorations/alchemy/): el sello visual del juego. Se colocan a mano en las
 ## salas (nodo Alquimia), fijas en el mundo, detrás de Erek. El origen es la esquina superior izquierda; la base
 ## del dibujo es el borde de abajo (ponla a la altura del suelo).
-## Las que tienen grabados dorados brillan despacio (glow aditivo), como si la magia siguiera viva.
+## REGLA DE LECTURA: en este juego lo que BRILLA se puede usar (puzzles, murales, cofres). Por eso la decoración
+## va APAGADA por defecto (grabados del color de la piedra, sin brillo): se ve antigua y no parece interactiva.
+## `glow = true` solo cuando la pieza sí es parte de algo que el jugador usa (un puzzle, una placa que se lee...).
 
 const DIR := "res://art/Decorations/alchemy/"
 const PIECES := ["alchemy_stele_00", "alchemy_stele_01", "alchemy_pedestal_00", "alchemy_circle_floor_00",
@@ -25,7 +27,10 @@ var piece: int = 0:
 	set(v):
 		in_front = v
 		_apply()
-@export var glow := true
+@export var glow := false:
+	set(v):
+		glow = v
+		_apply()
 
 var _glow: Sprite2D
 var _t := 0.0
@@ -38,7 +43,7 @@ func _ready() -> void:
 
 func _apply() -> void:
 	var name_: String = PIECES[clampi(piece, 0, PIECES.size() - 1)]
-	texture = load(DIR + name_ + ".png")
+	texture = load(DIR + ("" if glow else "apagado/") + name_ + ".png")
 	centered = false
 	flip_h = flip
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

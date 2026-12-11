@@ -175,7 +175,7 @@ func _add_earth_texture() -> void:
 ## Ahora, cerca de la superficie, toma el color de la zona (cálido en A, rojizo en C, violeta en D...) y se
 ## oscurece hacia lo hondo en escalones de 4 px (se ve pixel art, no un filtro liso). Además lleva muy pocos
 ## detalles: piedritas y raíces finas en las primeras capas. `earth_shade = false` lo quita en una sala.
-@export var earth_shade := true
+@export var earth_shade := false  # apagada por ahora (no convenció); se retoma más adelante
 const EARTH_SHADE_DEFAULT := Color(0.34, 0.27, 0.24)
 
 

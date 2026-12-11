@@ -32,6 +32,7 @@ func _ready() -> void:
 	_add_earth_details()
 	_add_earth_motes()
 	_add_earth_glow()
+	_add_atmosphere()
 	_tint_background()
 	_add_river()
 	_add_grass()
@@ -231,14 +232,7 @@ func _add_earth_details() -> void:
 			put.call(tex.call("hanging_grass_%02d" % rng.randi_range(0, 2)), base)
 			if rng.randf() < 0.3:
 				put.call(tex.call("roots_%02d" % rng.randi_range(0, 2)), base + Vector2(rng.randi_range(4, 12), 4))
-	# 1b) Raíces colgando bajo las islas fijas (plataformas que no se mueven).
-	for isl in find_children("*", "MovingPlatform", true, false):
-		var mp := isl as MovingPlatform
-		if mp.travel != Vector2.ZERO or mp.crumble or rng.randf() > 0.6:
-			continue
-		var sz: Vector2 = mp._piece().size
-		var at := mp.global_position - global_position + Vector2(sz.x * 0.5 - 8 + rng.randi_range(-6, 6), sz.y - 6)
-		put.call(tex.call("roots_%02d" % rng.randi_range(0, 2)), at)
+	# (Bajo las islas no se pone nada: al creador no le gustó cómo quedaba.)
 	# 2) Rocas medio enterradas sobre suelo plano (3 celdas planas seguidas), espaciadas.
 	var next_x := -9999
 	var row_y := -9999
@@ -377,6 +371,21 @@ func _add_earth_glow() -> void:
 		f.position = Vector2(fc) * TILE
 		f.modulate = Color(1, 1, 1, 0.7)
 		node.add_child(f)
+
+
+## Ambiente del sector (rayos de sol, hojas, polen, esporas, luciérnagas, neblina). `atmosphere = false` lo quita.
+@export var atmosphere := true
+
+
+func _add_atmosphere() -> void:
+	if not atmosphere or room_id == &"" or Engine.is_editor_hint():
+		return
+	var a := Atmosphere.new()
+	a.name = "Atmosphere"
+	a.sector = "e" if room_id == &"golem" else String(room_id).left(1)
+	a.room_size = pixel_size()
+	a.darkness = darkness
+	add_child(a)
 
 
 ## El fondo (parallax) un poco más oscuro y azul que lo jugable, para que Erek, enemigos y piezas destaquen.

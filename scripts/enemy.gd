@@ -417,7 +417,7 @@ func take_damage(amount: int, from_x: float) -> void:
 	_on_hurt()
 	_update_label()
 	if health > 0:
-		AudioManager.play_sfx(&"enemy_hurt", 0.0, 0.08)
+		AudioManager.play_sfx_at(&"enemy_hurt", global_position, 0.0, 0.08)
 	else:
 		_die()
 
@@ -435,9 +435,20 @@ func _on_hurt() -> void:
 	pass
 
 
+## Aviso sonoro antes de un ataque (principio de anticipación): suena con distancia. Si el sonido aún no
+## existe en audio/sfx, no suena nada (el aviso visual sigue).
+func warn_sound(id: StringName, volume_db: float = -2.0) -> void:
+	AudioManager.play_sfx_at(id, global_position, volume_db, 0.07)
+
+
+## ¿Está peleando? (para la música de combate): cualquier estado que no sea el primero (patrulla/escondido).
+func is_aggro() -> bool:
+	return not dead and "state" in self and int(get("state")) != 0
+
+
 func _die() -> void:
 	dead = true
-	AudioManager.play_sfx(&"enemy_die", 0.0, 0.06)
+	AudioManager.play_sfx_at(&"enemy_die", global_position, 0.0, 0.06)
 	visual.modulate = Color.WHITE
 	contact.set_deferred("monitoring", false)
 	hurtbox.set_deferred("monitorable", false)
@@ -507,7 +518,7 @@ func melee_tick(active: bool, damage: int) -> void:
 	if _melee == null:
 		return
 	if active and not _melee_was_active:
-		AudioManager.play_sfx(&"enemy_slash", -2.0, 0.08)  # suena una vez al empezar el golpe
+		AudioManager.play_sfx_at(&"enemy_slash", global_position, -2.0, 0.08)  # suena una vez al empezar el golpe
 	_melee_was_active = active
 	var reach: float = _melee.get_meta("reach")
 	_melee.position.x = facing * (body_size.x / 2.0 + reach * 0.4)

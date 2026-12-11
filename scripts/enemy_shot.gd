@@ -10,7 +10,7 @@ var lifetime := 1.6
 
 
 static func spawn(parent: Node, pos: Vector2, dir: int, dmg: int = 1, spd: float = 120.0) -> EnemyShot:
-	AudioManager.play_sfx(&"enemy_shoot", -2.0, 0.06)
+	AudioManager.play_sfx_at(&"enemy_shoot", global_position, -2.0, 0.06)
 	var s := EnemyShot.new()
 	s.direction = dir
 	s.damage = dmg

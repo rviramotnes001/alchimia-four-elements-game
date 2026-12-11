@@ -149,6 +149,30 @@ func play_sfx(id: StringName, volume_db: float = 0.0, pitch_jitter: float = 0.0)
 	voice.play()
 
 
+## Sonido con distancia: se oye completo cerca de la cámara y se apaga poco a poco al alejarse
+## (NEAR px = volumen completo, FAR px = ya no suena). Para enemigos y cosas del mundo, no para la interfaz.
+const SFX_NEAR := 170.0
+const SFX_FAR := 620.0
+const SFX_FAR_DB := -22.0
+
+
+func play_sfx_at(id: StringName, world_pos: Vector2, volume_db: float = 0.0, pitch_jitter: float = 0.0) -> void:
+	var cam := get_viewport().get_camera_2d()
+	if cam == null:
+		play_sfx(id, volume_db, pitch_jitter)
+		return
+	var d := world_pos.distance_to(cam.get_screen_center_position())
+	if d >= SFX_FAR:
+		return
+	var k := clampf((d - SFX_NEAR) / (SFX_FAR - SFX_NEAR), 0.0, 1.0)
+	play_sfx(id, volume_db + SFX_FAR_DB * k * k, pitch_jitter)
+
+
+## Si existe el sonido `id` lo usa; si no, el de respaldo (para sonidos nuevos que aún no están en audio/sfx).
+func has_sfx(id: StringName) -> bool:
+	return _pick_sfx(id) != null
+
+
 # ------------------------------------------------------------------ Música
 
 ## Música de res://audio/music/<id>, en bucle, con fundido cruzado. Si ya suena, no hace nada.

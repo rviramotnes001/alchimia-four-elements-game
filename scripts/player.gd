@@ -591,8 +591,9 @@ func _end_attack() -> void:
 
 ## El hitbox solo está activo durante los cuadros del golpe.
 func _on_frame_changed() -> void:
-	# Pasos: cuadros de apoyo de la carrera (8 cuadros: pisa en el 1 y el 5).
-	if sprite.animation == "run" and state == State.NORMAL and is_on_floor() and (sprite.frame == 1 or sprite.frame == 5):
+	# Pasos: cuadros de apoyo de la carrera (8 cuadros: Erek HD pisa en el 2 y el 6; el viejo en el 1 y el 5).
+	var step_frames := [2, 6] if PlayerCombo.HD else [1, 5]
+	if sprite.animation == "run" and state == State.NORMAL and is_on_floor() and sprite.frame in step_frames:
 		var step_id := _step_sound()
 		AudioManager.play_sfx(step_id, -26.0 if step_id == &"step_water" else 4.0, 0.1)
 	if state == State.ATTACK and not _arrow_fired:

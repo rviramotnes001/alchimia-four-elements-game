@@ -11,7 +11,7 @@ extends Camera2D
 ##    al salir vuelve al encuadre normal. Se usan poco, solo donde importa informar al jugador.
 ##  - Enfoque de combate: con un enemigo cerca, el encuadre se desplaza un poco hacia él.
 
-@export var follow_offset := Vector2(0, -52)  # antes -65: Erek más cerca del centro, se ve más de lo de abajo
+@export var follow_offset := Vector2(0, -72)  # cámara más arriba que Erek: se ve menos tierra negra abajo y más escena
 ## Suavizado del seguimiento (mayor = más pegada al jugador). Vertical más lento que horizontal.
 @export var follow_speed_x := 5.0
 @export var follow_speed_y := 3.5

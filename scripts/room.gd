@@ -515,7 +515,7 @@ func get_spawn(spawn_name: StringName) -> Vector2:
 
 ## La cámara puede bajar un poco más que el borde de la sala (la tierra de abajo ya está cubierta): así, con el
 ## suelo pegado al fondo de la sala, no queda Erek siempre en el tercio de abajo con medio cielo encima.
-@export var camera_extra_bottom := 40.0
+@export var camera_extra_bottom := 0.0
 
 
 func apply_camera_limits(cam: Camera2D) -> void:

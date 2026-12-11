@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="23_05xhx"]
 [ext_resource type="Script" uid="uid://bx47eycgq3y1u" path="res://scripts/pickup.gd" id="98_pickup"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="99_hint"]
+[ext_resource type="Script" path="res://scripts/alchemy_prop.gd" id="alchemy_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rwcmm"]
 size = Vector2(80, 6)
@@ -421,3 +422,22 @@ script = ExtResource("98_pickup")
 kind = 3
 value = 3
 persistent = true
+
+[node name="Alquimia" type="Node2D" parent="."]
+
+[node name="Arco" type="Sprite2D" parent="Alquimia"]
+position = Vector2(323, 81)
+script = ExtResource("alchemy_s")
+piece = 4
+
+[node name="Estela" type="Sprite2D" parent="Alquimia"]
+position = Vector2(1170, 193)
+script = ExtResource("alchemy_s")
+piece = 0
+
+
+[node name="Tubos" type="Sprite2D" parent="Alquimia"]
+position = Vector2(868, 225)
+script = ExtResource("alchemy_s")
+piece = 6
+

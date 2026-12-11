@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="19_w1622"]
 [ext_resource type="Script" uid="uid://ki6qj1s0dxp3" path="res://scripts/chest.gd" id="30_chest"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
+[ext_resource type="Script" path="res://scripts/alchemy_prop.gd" id="alchemy_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_aoekb"]
 size = Vector2(32, 1280)
@@ -408,3 +409,24 @@ position = Vector2(648, 648)
 script = ExtResource("hint_s")
 text_key = "HINT_A3"
 size = Vector2(160, 110)
+
+[node name="Alquimia" type="Node2D" parent="."]
+
+[node name="Pedestal" type="Sprite2D" parent="Alquimia"]
+position = Vector2(632, 627)
+script = ExtResource("alchemy_s")
+piece = 2
+
+
+[node name="Losa" type="Sprite2D" parent="Alquimia"]
+position = Vector2(600, 649)
+script = ExtResource("alchemy_s")
+piece = 3
+
+
+[node name="Alambique" type="Sprite2D" parent="Alquimia"]
+position = Vector2(1280, 369)
+script = ExtResource("alchemy_s")
+piece = 5
+flip = true
+

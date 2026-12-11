@@ -15,12 +15,21 @@ var _rays: Node2D
 var _ray_t := 0.0
 var _ray_list: Array = []  # [x, ancho, inclinación, fase]
 var _fog: CanvasLayer
+var _ray_col := Color(1.0, 0.95, 0.75)
+var _ray_str := 1.0
 
 
 func _ready() -> void:
 	z_index = -1
 	match sector:
-		"a", "b":
+		"a":  # amanecer dorado: rayos cálidos más presentes, polen dorado y semillas de diente de león
+			_ray_col = Color(1.0, 0.82, 0.5)
+			_ray_str = 1.5
+			_add_rays(6)
+			_add_leaves(6, Color(0.6, 0.78, 0.35))
+			_add_motes(30, Color(1.0, 0.82, 0.45), 0.65)
+			_add_seeds(10)
+		"b":
 			_add_rays(5)
 			_add_leaves(10, Color(0.55, 0.75, 0.35))
 			_add_motes(22, Color(1.0, 0.95, 0.7), 0.5)
@@ -66,12 +75,12 @@ func _add_rays(count: int) -> void:
 	_rays.draw.connect(func() -> void:
 		var h := room_size.y + 60.0
 		for r in _ray_list:
-			var a := (0.09 + 0.05 * sin(_ray_t * 0.5 + float(r[3]))) * (1.0 - darkness)
+			var a := (0.09 + 0.05 * sin(_ray_t * 0.5 + float(r[3]))) * (1.0 - darkness) * _ray_str
 			var x: float = r[0]
 			var w: float = r[1]
 			var sl: float = float(r[2]) * h
-			var top := Color(1.0, 0.95, 0.75, a)
-			var bot := Color(1.0, 0.95, 0.75, 0.0)
+			var top := Color(_ray_col.r, _ray_col.g, _ray_col.b, a)
+			var bot := Color(_ray_col.r, _ray_col.g, _ray_col.b, 0.0)
 			_rays.draw_polygon(PackedVector2Array([Vector2(x, -30), Vector2(x + w, -30), Vector2(x + w + sl, h), Vector2(x + sl, h)]),
 				PackedColorArray([top, top, bot, bot])))
 
@@ -134,6 +143,28 @@ func _add_motes(amount: int, col: Color, alpha: float) -> void:
 	ramp.set_color(ramp.get_point_count() - 1, Color(col.r, col.g, col.b, 0.0))
 	p.color_ramp = ramp
 	p.z_index = -2
+
+
+## Semillas de diente de león: puntitos blancos que flotan despacio de lado, subiendo y bajando.
+func _add_seeds(amount: int) -> void:
+	var p := _emitter(amount, 12.0)
+	var img := Image.create(3, 3, false, Image.FORMAT_RGBA8)
+	var w := Color(1, 0.98, 0.92, 1)
+	var w2 := Color(1, 0.98, 0.92, 0.45)
+	img.set_pixel(1, 1, w)
+	img.set_pixel(0, 0, w2)
+	img.set_pixel(2, 0, w2)
+	img.set_pixel(1, 2, Color(0.85, 0.8, 0.7, 0.8))
+	p.texture = ImageTexture.create_from_image(img)
+	p.direction = Vector2(1, -0.1)
+	p.spread = 20.0
+	p.gravity = Vector2(0, 1.5)
+	p.initial_velocity_min = 6.0
+	p.initial_velocity_max = 12.0
+	p.tangential_accel_min = -3.0
+	p.tangential_accel_max = 3.0
+	p.color = Color(1, 1, 1, 0.9)
+	p.z_index = 1
 
 
 func _add_fireflies(amount: int) -> void:

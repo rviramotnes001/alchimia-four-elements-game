@@ -478,22 +478,40 @@ func _foreground_anchors(f: ForegroundLayer) -> void:
 @export var background_tint := Color(0.8, 0.84, 0.95)
 
 
+func _sector() -> String:
+	return "golem" if room_id == &"golem" else String(room_id).left(1)
+
+
 func _tint_background() -> void:
+	var tint := background_tint
+	var props_tint := Color(1, 1, 1).lerp(background_tint, 0.6)
+	# Zonas con look propio (SectorLook): su tinte y su luz atmosférica en vez del azul general.
+	if SectorLook.has_look(_sector()) and not Engine.is_editor_hint():
+		var L := SectorLook.get_look(_sector())
+		tint = L["bg_tint"]
+		props_tint = L["props_b_tint"]
+		var sl := SectorLook.new()
+		sl.name = "SectorLook"
+		sl.sector = _sector()
+		add_child(sl)
 	for bg in find_children("*", "ParallaxBackground", false, false):
 		for layer in bg.get_children():
 			if layer is ParallaxLayer:
-				(layer as CanvasItem).modulate = (layer as CanvasItem).modulate * background_tint
+				(layer as CanvasItem).modulate = (layer as CanvasItem).modulate * tint
 	# Árboles grandes de atrás (dentro de la sala, detrás de lo jugable): a medio camino.
 	var back := get_node_or_null("Props_b") as CanvasItem
 	if back:
-		back.modulate = back.modulate * Color(1, 1, 1).lerp(background_tint, 0.6)
+		back.modulate = back.modulate * props_tint
 
 
 func _tint_sky() -> void:
 	var sky := get_tree().root.find_child("Gradient", true, false) as CanvasItem
 	if sky != null and sky.get_parent() != null and sky.get_parent().name == "Sky":
 		var tw := sky.create_tween()
-		tw.tween_property(sky, "modulate", Color(1, 1, 1).lerp(Color(0.42, 0.4, 0.72), darkness), 0.5)
+		var target := Color(1, 1, 1).lerp(Color(0.42, 0.4, 0.72), darkness)
+		if SectorLook.has_look(_sector()):
+			target *= SectorLook.get_look(_sector()).get("sky_tint", Color.WHITE)
+		tw.tween_property(sky, "modulate", target, 0.5)
 
 
 func pixel_size() -> Vector2:

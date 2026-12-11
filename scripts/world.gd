@@ -211,6 +211,11 @@ func _enter_room(room_id: StringName, spawn_name: StringName) -> void:
 ## la música sigue sin cortarse.
 func _play_room_music(room_id: StringName) -> void:
 	var id := str(room_id)
+	# Ambiente de la zona (amb_a ... amb_e, amb_golem); salas secretas en silencio de ambiente.
+	if id.begins_with("s"):
+		AudioManager.play_ambience(&"")
+	else:
+		AudioManager.play_ambience(StringName("amb_golem" if id == "golem" else "amb_" + id.left(1)))
 	if id == "golem" and not bool(get_flag("golem_defeated", false)):
 		AudioManager.play_music(&"jefe_golem", 1.0, -6.0)
 		return

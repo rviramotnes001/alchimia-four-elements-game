@@ -24,6 +24,12 @@ var _music_b: AudioStreamPlayer
 var _music_cur: AudioStreamPlayer
 var _music_id: StringName = &""
 var _music_tween: Tween
+## Ambiente (sonido de fondo en bucle de cada zona: pájaros, río, grillos...). Va por el canal de efectos.
+var _amb_a: AudioStreamPlayer
+var _amb_b: AudioStreamPlayer
+var _amb_cur: AudioStreamPlayer
+var _amb_id: StringName = &""
+var _amb_tween: Tween
 
 
 func _ready() -> void:
@@ -38,6 +44,11 @@ func _ready() -> void:
 	_music_a = _make_music_player()
 	_music_b = _make_music_player()
 	_music_cur = _music_a
+	_amb_a = _make_music_player()
+	_amb_b = _make_music_player()
+	_amb_a.bus = "SFX"
+	_amb_b.bus = "SFX"
+	_amb_cur = _amb_a
 	_load_settings()
 	for k in KINDS:
 		_apply(k)
@@ -207,6 +218,36 @@ func play_music(id: StringName, fade: float = 1.5, volume_db: float = 0.0, loop:
 	if outgoing.playing:
 		_music_tween.tween_property(outgoing, "volume_db", -80.0, maxf(fade, 0.01))
 		_music_tween.chain().tween_callback(outgoing.stop)
+
+
+## Ambiente en bucle (res://audio/sfx/<id>), con fundido cruzado; id vacío = silencio. Si ya suena, no hace nada.
+func play_ambience(id: StringName, fade: float = 2.0, volume_db: float = -14.0) -> void:
+	if id == _amb_id and (id == &"" or _amb_cur.playing):
+		return
+	var stream: AudioStream = null
+	if id != &"":
+		for d in SFX_DIRS:
+			stream = _find_stream(d, id)
+			if stream != null:
+				break
+	_amb_id = id if stream != null else &""
+	if _amb_tween != null:
+		_amb_tween.kill()
+	_amb_tween = create_tween().set_parallel(true)
+	var outgoing := _amb_cur
+	if stream != null:
+		stream = stream.duplicate()
+		if "loop" in stream:
+			stream.loop = true
+		var incoming := _amb_b if _amb_cur == _amb_a else _amb_a
+		incoming.stream = stream
+		incoming.volume_db = -80.0
+		incoming.play()
+		_amb_cur = incoming
+		_amb_tween.tween_property(incoming, "volume_db", volume_db, maxf(fade, 0.01))
+	if outgoing.playing and outgoing != _amb_cur or stream == null:
+		_amb_tween.tween_property(outgoing, "volume_db", -80.0, maxf(fade, 0.01))
+		_amb_tween.chain().tween_callback(outgoing.stop)
 
 
 ## ¿Existe la pista res://audio/music/<id>?

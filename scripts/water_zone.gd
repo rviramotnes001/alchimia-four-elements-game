@@ -15,6 +15,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	_find_falls.call_deferred()
+	_setup_glints.call_deferred()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -22,11 +23,55 @@ func _ready() -> void:
 func _on_body_entered(body: Node) -> void:
 	if body.has_method("enter_water"):
 		body.enter_water(self)
+		_splash(body, true)
 
 
 func _on_body_exited(body: Node) -> void:
 	if body.has_method("exit_water"):
 		body.exit_water(self)
+		_splash(body, false)
+
+
+# --- Vida del agua: brillos en la superficie, ondas y salpicaduras. ---
+var _ripples: Array = []   # [x local, tiempo]
+var _glints: Array = []    # [x local, fase, velocidad]
+
+
+func _splash(body: Node, entering: bool) -> void:
+	if not (body is Node2D):
+		return
+	var x := to_local((body as Node2D).global_position).x
+	_ripples.append([x, 0.0])
+	var vy: float = absf(body.velocity.y) if "velocity" in body else 0.0
+	if not entering and vy < 60.0:
+		return  # salir caminando: solo la onda
+	var p := CPUParticles2D.new()
+	p.one_shot = true
+	p.emitting = true
+	p.amount = 10 if entering else 6
+	p.lifetime = 0.55
+	p.explosiveness = 0.9
+	p.direction = Vector2(0, -1)
+	p.spread = 35.0
+	p.initial_velocity_min = 50.0
+	p.initial_velocity_max = 50.0 + minf(vy, 300.0) * 0.35
+	p.gravity = Vector2(0, 420)
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = 2.0
+	p.color = Color(surface_color.r, surface_color.g, surface_color.b, 0.9)
+	p.position = Vector2(x, surface_y() - global_position.y)
+	p.z_index = 11
+	add_child(p)
+	get_tree().create_timer(1.0).timeout.connect(p.queue_free)
+
+
+func _setup_glints() -> void:
+	var r := _rect()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(global_position.x * 13.0 + global_position.y)
+	var n := int(r.size.x / 22.0)
+	for i in n:
+		_glints.append([r.position.x + rng.randf() * r.size.x, rng.randf() * TAU, rng.randf_range(1.2, 2.4)])
 
 
 func _rect() -> Rect2:
@@ -57,6 +102,9 @@ func _find_falls() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	for rp in _ripples:
+		rp[1] += delta
+	_ripples = _ripples.filter(func(rp): return rp[1] < 0.9)
 	queue_redraw()
 
 
@@ -84,3 +132,20 @@ func _draw() -> void:
 		if not under_fall:
 			draw_rect(Rect2(px, top - 2.0, w, 2.0), surface_color)
 		x += 2.0
+	# Brillos que parpadean sobre la superficie (luz reflejada).
+	for g in _glints:
+		var k := sin(_t * float(g[2]) + float(g[1]))
+		if k > 0.6:
+			var gx: float = g[0]
+			var gy := r.position.y + 2.0 + _wave(gx) + 1.0
+			var a := (k - 0.6) * 2.0
+			draw_rect(Rect2(gx, gy, 2.0 if k > 0.85 else 1.0, 1.0), Color(1, 1, 1, 0.7 * a))
+	# Ondas: dos rayitas que se abren desde el punto donde entró/salió algo.
+	for rp in _ripples:
+		var t: float = rp[1]
+		var spread := 4.0 + t * 26.0
+		var a2 := 1.0 - t / 0.9
+		var y0 := r.position.y + 1.0
+		for sgn in [-1.0, 1.0]:
+			draw_rect(Rect2(float(rp[0]) + sgn * spread - (3.0 if sgn < 0.0 else 0.0), y0, 3.0, 1.0),
+				Color(surface_color.r, surface_color.g, surface_color.b, 0.9 * a2))

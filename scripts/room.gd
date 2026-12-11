@@ -391,7 +391,7 @@ func _add_atmosphere() -> void:
 
 ## Primer plano (siluetas con parallax delante de la acción). `foreground = false` lo quita en esta sala;
 ## `foreground_leaves = false` quita solo las hojas de arriba (p. ej. en cuevas).
-@export var foreground := true
+@export var foreground := false  # siluetas sueltas: apagadas (no gustaron); se cambia por una franja continua con parallax
 @export var foreground_leaves := true
 ## Pasto/arbustos de abajo: apagados por defecto (sobre la tierra oscura se veían como manchas).
 @export var foreground_bottom := false

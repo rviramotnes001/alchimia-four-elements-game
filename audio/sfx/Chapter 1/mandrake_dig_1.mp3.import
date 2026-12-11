@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bs8j5w43thbgw"
+path="res://.godot/imported/mandrake_dig_1.mp3-91ee6c59dbd89b13e055f3576737e8e3.mp3str"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/mandrake_dig_1.mp3"
+dest_files=["res://.godot/imported/mandrake_dig_1.mp3-91ee6c59dbd89b13e055f3576737e8e3.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

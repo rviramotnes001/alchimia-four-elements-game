@@ -116,7 +116,7 @@ func _think(delta: float) -> void:
 
 
 func _start_attack() -> void:
-	warn_sound(&"satyr_shout")  # grito antes del garrotazo
+	warn_sound(&"satyr_shout", -9.0)  # grito antes del garrotazo
 	state = State.ATTACK
 	facing = 1 if dx_to_player() >= 0.0 else -1
 	velocity.x = 0.0

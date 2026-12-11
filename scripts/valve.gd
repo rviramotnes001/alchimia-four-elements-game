@@ -63,7 +63,10 @@ func on_plain_hit(_source: Node) -> void:
 	if _busy:
 		return
 	_busy = true
-	AudioManager.play_sfx(&"valve_turn" if AudioManager.has_sfx(&"valve_turn") else &"lever_pull", -4.0)
+	if AudioManager.has_sfx(&"valve_turn"):
+		AudioManager.play_sfx(&"valve_turn", 4.0, 0.06)  # el archivo es bajito (-34 dB de media): se sube
+	else:
+		AudioManager.play_sfx(&"lever_pull", -4.0)
 	_show(true)
 	pulled.emit()
 	await get_tree().create_timer(cooldown).timeout

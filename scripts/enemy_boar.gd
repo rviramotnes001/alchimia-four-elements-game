@@ -124,7 +124,7 @@ func _think(delta: float) -> void:
 			elif _sees_player():
 				state = State.WINDUP
 				_timer = windup_time
-				warn_sound(&"wolf_growl")  # gruñido antes de embestir
+				warn_sound(&"wolf_growl", -7.0)  # gruñido antes de embestir
 				velocity.x = 0.0
 		State.WINDUP:
 			velocity.x = 0.0

@@ -731,3 +731,17 @@ script = ExtResource("foliage_s")
 piece = 3
 in_front = true
 
+[node name="FrenteArbusto1" type="Sprite2D" parent="Follaje"]
+position = Vector2(96, 500)
+script = ExtResource("foliage_s")
+piece = 0
+in_front = true
+
+
+[node name="FrenteArbusto2" type="Sprite2D" parent="Follaje"]
+position = Vector2(1380, 436)
+script = ExtResource("foliage_s")
+piece = 1
+in_front = true
+flip = true
+

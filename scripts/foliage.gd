@@ -20,6 +20,8 @@ var piece: int = 0:
 	set(v):
 		in_front = v
 		_apply()
+## Delante de Erek: si Erek pasa detrás, la pieza se vuelve medio transparente para que siempre se le vea.
+@export var fade_when_behind := true
 @export var flip := false:
 	set(v):
 		flip = v
@@ -28,6 +30,18 @@ var piece: int = 0:
 
 func _ready() -> void:
 	_apply()
+
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint() or not in_front or not fade_when_behind or texture == null:
+		return
+	var target := 1.0
+	var p := get_tree().get_first_node_in_group("player") as Node2D
+	if p:
+		var r := Rect2(global_position, texture.get_size()).grow(-6)
+		if r.has_point(p.global_position + Vector2(0, -12)):
+			target = 0.4
+	modulate.a = move_toward(modulate.a, target, delta * 4.0)
 
 
 func _apply() -> void:

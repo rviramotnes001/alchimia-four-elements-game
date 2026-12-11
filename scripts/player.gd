@@ -354,7 +354,7 @@ func _dash_tick(delta: float, on_floor: bool, swimming: bool) -> bool:
 			_dash_ghost = 0.0
 			if not on_floor:
 				_air_dash_used = true
-			AudioManager.play_sfx(&"jump", -3.0, 0.15)
+			AudioManager.play_sfx_or(&"dash_whoosh", -4.0, &"jump", -3.0, 0.1)
 		else:
 			return false
 	_dash_t -= delta

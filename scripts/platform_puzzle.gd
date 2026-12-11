@@ -61,6 +61,7 @@ func apply_effects(effects: Array) -> void:
 			changed = true
 			_move(i, float(nl))
 	if changed:
+		AudioManager.play_sfx(&"platform_move", -6.0, 0.05)
 		levels_changed.emit()
 
 

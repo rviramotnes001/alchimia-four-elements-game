@@ -168,6 +168,14 @@ func play_sfx_at(id: StringName, world_pos: Vector2, volume_db: float = 0.0, pit
 	play_sfx(id, volume_db + SFX_FAR_DB * k * k, pitch_jitter)
 
 
+## Reproduce `id`; si ese sonido aún no existe en audio/sfx, reproduce `fallback` (con su propio volumen).
+func play_sfx_or(id: StringName, volume_db: float, fallback: StringName, fallback_db: float, pitch_jitter: float = 0.0) -> void:
+	if has_sfx(id):
+		play_sfx(id, volume_db, pitch_jitter)
+	elif fallback != &"":
+		play_sfx(fallback, fallback_db, pitch_jitter)
+
+
 ## Si existe el sonido `id` lo usa; si no, el de respaldo (para sonidos nuevos que aún no están en audio/sfx).
 func has_sfx(id: StringName) -> bool:
 	return _pick_sfx(id) != null

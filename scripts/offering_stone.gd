@@ -122,7 +122,7 @@ func on_plain_hit(_source: Node) -> void:
 		var w := TreeArt.world_of(self)
 		if w != null:
 			w.set_flag(_flag, 1)
-		AudioManager.play_sfx(&"gate_open", -4.0)
+		AudioManager.play_sfx_or(&"puzzle_solved", -4.0, &"gate_open", -4.0)
 		pending = 0
 		_refresh()
 		_pulse(Color(0.6, 1.0, 1.0))

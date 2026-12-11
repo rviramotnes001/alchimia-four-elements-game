@@ -131,7 +131,7 @@ func _solve() -> void:
 	var w := TreeArt.world_of(self)
 	if w != null:
 		w.set_flag(_flag, 1)
-	AudioManager.play_sfx(&"gate_open", -4.0)
+	AudioManager.play_sfx_or(&"puzzle_solved", -4.0, &"gate_open", -4.0)
 	_open(true)
 	_refresh()
 	solved_changed.emit(true)

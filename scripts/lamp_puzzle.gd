@@ -79,12 +79,13 @@ func press(i: int) -> void:
 		var j := posmod(i + d, COUNT)
 		lamps[j] = 1 - lamps[j]
 	_refresh()
+	AudioManager.play_sfx(&"lamp_toggle", -6.0, 0.06)
 	if not lamps.has(0):
 		solved = true
 		var w := TreeArt.world_of(self)
 		if w != null:
 			w.set_flag(_flag, 1)
-		AudioManager.play_sfx(&"gate_open", -4.0)
+		AudioManager.play_sfx_or(&"puzzle_solved", -4.0, &"gate_open", -4.0)
 		_open(true)
 		solved_changed.emit(true)
 

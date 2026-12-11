@@ -109,6 +109,7 @@ func _player_close() -> bool:
 
 
 func _start_attack() -> void:
+	warn_sound(&"rat_squeak", -8.0)  # chillido antes de morder
 	state = State.ATTACK
 	facing = 1 if dx_to_player() >= 0.0 else -1
 	velocity.x = 0.0

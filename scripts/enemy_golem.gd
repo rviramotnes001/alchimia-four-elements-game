@@ -465,7 +465,7 @@ func _start_spit() -> void:
 
 
 func _spit_droplets() -> void:
-	AudioManager.play_sfx(&"enemy_shoot", -2.0, 0.06)
+	AudioManager.play_sfx_or(&"enemy_shoot_water", -10.0, &"enemy_shoot", -2.0, 0.06)
 	var origin := global_position + Vector2(facing * 52, -62)
 	for vy in [-70.0, -15.0, 35.0]:
 		GolemDroplet.spawn(get_parent(), origin, Vector2(facing * 150.0, vy), 1)

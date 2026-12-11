@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://djqd2geeugkuk"
+path="res://.godot/imported/amb_d.mp3-b1da6f08f2f25fe9e3698a3e99dabf41.mp3str"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/amb_d.mp3"
+dest_files=["res://.godot/imported/amb_d.mp3-b1da6f08f2f25fe9e3698a3e99dabf41.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

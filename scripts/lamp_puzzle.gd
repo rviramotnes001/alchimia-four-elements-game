@@ -79,7 +79,7 @@ func press(i: int) -> void:
 		var j := posmod(i + d, COUNT)
 		lamps[j] = 1 - lamps[j]
 	_refresh()
-	AudioManager.play_sfx(&"lamp_toggle", -6.0, 0.06)
+	AudioManager.play_sfx(&"lamp_toggle", 0.0, 0.06)
 	if not lamps.has(0):
 		solved = true
 		var w := TreeArt.world_of(self)

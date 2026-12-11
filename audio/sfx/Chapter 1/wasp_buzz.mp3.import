@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://blc6uei2sqyfs"
+path="res://.godot/imported/wasp_buzz.mp3-9726badfaf17620094dd5ad19064efde.mp3str"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/wasp_buzz.mp3"
+dest_files=["res://.godot/imported/wasp_buzz.mp3-9726badfaf17620094dd5ad19064efde.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

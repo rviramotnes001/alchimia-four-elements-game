@@ -90,7 +90,7 @@ func _think(delta: float) -> void:
 			if player and _cool <= 0.0 and _center().distance_to(player.global_position) < detect_range:
 				state = State.SWOOP
 				_swoop_t = 1.1
-				warn_sound(&"wasp_buzz", -6.0)  # zumbido al lanzarse en picada
+				warn_sound(&"wasp_buzz", -2.0)  # zumbido al lanzarse en picada
 				_target = player.global_position + Vector2(0, -10)
 				facing = 1 if _target.x >= global_position.x else -1
 		State.SWOOP:

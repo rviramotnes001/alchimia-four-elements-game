@@ -203,6 +203,11 @@ func _enter_room(room_id: StringName, spawn_name: StringName) -> void:
 
 
 ## Quita los enemigos ya vencidos de esta sala y anota los que mueran de ahora en adelante.
+## Volumen de cada ambiente (medido: amb_a..e vienen muy bajos, ~-44 dB de media; amb_golem muy alto, ~-19 dB).
+## Todos quedan como un fondo suave (~-44 dB) debajo de la música. Se ajusta aquí si alguno se oye mucho o poco.
+const AMB_DB := {"amb_a": 0.0, "amb_b": 0.0, "amb_c": -1.0, "amb_d": -2.0, "amb_e": -1.0, "amb_golem": -25.0}
+
+
 ## Música por sala (fija: no cambia por combate). Cada zona tiene su tema, ligado a su arte y su luz:
 ##   arena del Gólem = jefe; salas secretas = secreto_1 / secreto_2;
 ##   resto: "sala_<id>" si existe (tema propio de una sala), si no "zona_<letra>" (zona_a ... zona_e),
@@ -215,7 +220,8 @@ func _play_room_music(room_id: StringName) -> void:
 	if id.begins_with("s"):
 		AudioManager.play_ambience(&"")
 	else:
-		AudioManager.play_ambience(StringName("amb_golem" if id == "golem" else "amb_" + id.left(1)))
+		var amb := "amb_golem" if id == "golem" else "amb_" + id.left(1)
+		AudioManager.play_ambience(StringName(amb), 2.0, AMB_DB.get(amb, -6.0))
 	if id == "golem" and not bool(get_flag("golem_defeated", false)):
 		AudioManager.play_music(&"jefe_golem", 1.0, -6.0)
 		return

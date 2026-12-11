@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b2m25gh4m8s8d"
+path="res://.godot/imported/platform_move_1.mp3-d9d1137facc34b39552050ff2ff8a59e.mp3str"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/platform_move_1.mp3"
+dest_files=["res://.godot/imported/platform_move_1.mp3-d9d1137facc34b39552050ff2ff8a59e.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

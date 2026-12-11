@@ -63,7 +63,7 @@ func on_plain_hit(source: Node) -> void:
 
 ## Golpe de espada a una palanca diana: rebota (tiembla un poco y suena metálico).
 func _reject() -> void:
-	AudioManager.play_sfx_or(&"puzzle_wrong", -8.0, &"sword_hit", -10.0, 0.05)
+	AudioManager.play_sfx_or(&"puzzle_wrong", -14.0, &"sword_hit", -10.0, 0.05)
 	var tw := create_tween()
 	for i in 4:
 		tw.tween_property(self, "position:x", position.x + (1.0 if i % 2 == 0 else -1.0), 0.03)

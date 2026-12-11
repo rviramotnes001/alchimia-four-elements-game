@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b3e1y28nrj21s"
+path="res://.godot/imported/bow_draw.mp3-062633cc3752409273333e52cb610e0e.mp3str"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/bow_draw.mp3"
+dest_files=["res://.godot/imported/bow_draw.mp3-062633cc3752409273333e52cb610e0e.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

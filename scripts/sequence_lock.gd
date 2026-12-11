@@ -52,7 +52,7 @@ func rune_hit(rune: Rune) -> void:
 			_open_all(true)
 		queue_redraw()
 	else:
-		AudioManager.play_sfx(&"puzzle_wrong", -6.0)  # orden equivocado
+		AudioManager.play_sfx(&"puzzle_wrong", -14.0)  # orden equivocado
 		_idx = 0
 		for p in order:
 			var r := get_node_or_null(p) as Rune

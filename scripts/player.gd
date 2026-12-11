@@ -354,7 +354,7 @@ func _dash_tick(delta: float, on_floor: bool, swimming: bool) -> bool:
 			_dash_ghost = 0.0
 			if not on_floor:
 				_air_dash_used = true
-			AudioManager.play_sfx_or(&"dash_whoosh", -4.0, &"jump", -3.0, 0.1)
+			AudioManager.play_sfx_or(&"dash_whoosh", -10.0, &"jump", -3.0, 0.1)
 		else:
 			return false
 	_dash_t -= delta
@@ -503,7 +503,7 @@ func _start_attack(step: int = 0) -> void:
 	_swing_element = Elements.NONE
 	if weapon == Weapon.BOW:
 		sprite.play("bow_attack" if _grounded() else "bow_attack_air")
-		AudioManager.play_sfx(&"bow_draw", 0.0, 0.04)
+		AudioManager.play_sfx(&"bow_draw", -8.0, 0.04)
 	else:
 		# Espada elemental: gasta un poco de energía si hay elemento activo.
 		_swing_element = elemental.try_weapon_element(elemental.weapon_cost_sword)

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bat302k84bmo0"
+path="res://.godot/imported/dash_whoosh_1.mp3-f0cada6445cd37d49382b90153992762.mp3str"
+
+[deps]
+
+source_file="res://audio/sfx/Chapter 1/dash_whoosh_1.mp3"
+dest_files=["res://.godot/imported/dash_whoosh_1.mp3-f0cada6445cd37d49382b90153992762.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

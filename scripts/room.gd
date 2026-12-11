@@ -31,6 +31,7 @@ func _ready() -> void:
 	_add_earth_texture()
 	_add_earth_details()
 	_add_earth_motes()
+	_add_earth_glow()
 	_tint_background()
 	_add_river()
 	_add_grass()
@@ -275,10 +276,101 @@ func _add_earth_motes() -> void:
 		return
 	var m := EarthMotes.new()
 	m.name = "EarthMotes"
-	m.z_index = -2
+	m.z_index = 0  # encima del terreno (z 0, va después en el árbol); el jugador nunca está dentro de la tierra
 	add_child(m)
 	move_child(m, last.get_index() + 1)
 	m.setup(interior.keys(), TILE, hash(String(room_id)) + 5)
+
+
+## Hongos y cristales que brillan (y algún fósil raro) dentro de la tierra oscura, pegados a la orilla (1–2 celdas
+## bajo el borde de piedra), pocos y separados. Hongos y cristales conservan su color (son la luz del subsuelo);
+## los fósiles van pasados a la paleta del tileset. De momento solo en EARTH_GLOW_ROOMS (prueba).
+const EARTH_GLOW_ROOMS: Array[StringName] = [&"d2"]
+const EARTH_GLOW_SPACING := 9  # celdas mínimas entre dos piezas
+
+
+func _add_earth_glow() -> void:
+	if not (room_id in EARTH_GLOW_ROOMS) or not ResourceLoader.exists(EARTH_DIR + "glow_crystal_00.png"):
+		return
+	var interior := {}
+	var last: Node = null
+	for n in get_children():
+		if n is TileMapLayer and String(n.name).begins_with("ForegroundTile"):
+			last = n
+			for c in (n as TileMapLayer).get_used_cells():
+				if (n as TileMapLayer).get_cell_source_id(c) == 0 and (n as TileMapLayer).get_cell_atlas_coords(c) in EARTH_INTERIOR:
+					interior[c] = true
+	if last == null or interior.is_empty():
+		return
+	# Distancia de cada celda interior al borde (0 = toca algo que no es interior), hasta 3.
+	var dist := func(c: Vector2i) -> int:
+		for r in [1, 2, 3]:
+			for dy in range(-r, r + 1):
+				for dx in range(-r, r + 1):
+					if not interior.has(c + Vector2i(dx, dy)):
+						return r - 1
+		return 3
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(room_id)) + 313
+	var near_edge: Array = []
+	var deep: Array = []
+	for c in interior:
+		var d: int = dist.call(c)
+		if d <= 1:
+			near_edge.append(c)
+		elif d >= 3:
+			deep.append(c)
+	near_edge.shuffle()
+	var node := Node2D.new()
+	node.name = "EarthGlow"
+	node.z_index = 0  # encima del terreno
+	add_child(node)
+	move_child(node, last.get_index() + 1)
+	var placed: Array[Vector2i] = []
+	var want := clampi(near_edge.size() / 70, 1, 24)
+	for c: Vector2i in near_edge:
+		if placed.size() >= want:
+			break
+		var ok := true
+		for q in placed:
+			if absi(q.x - c.x) + absi(q.y - c.y) < EARTH_GLOW_SPACING:
+				ok = false
+				break
+		if not ok:
+			continue
+		placed.append(c)
+		var crystal := rng.randf() < 0.5
+		var name := ("glow_crystal_%02d" if crystal else "glow_mushroom_%02d") % rng.randi_range(0, 2)
+		var holder := Node2D.new()
+		holder.position = Vector2(c) * TILE + Vector2(2, 4)
+		node.add_child(holder)
+		var glow := Sprite2D.new()
+		glow.texture = TreeArt.soft_glow_texture(32)
+		glow.material = TreeArt.additive()
+		glow.position = Vector2(6, 6)
+		var col := Color(0.45, 0.85, 1.0) if crystal else Color(0.35, 0.95, 0.85)
+		glow.modulate = Color(col.r, col.g, col.b, 0.22)
+		holder.add_child(glow)
+		var spr := Sprite2D.new()
+		spr.texture = load(EARTH_DIR + name + ".png")
+		spr.centered = false
+		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		holder.add_child(spr)
+		# Brillo que late despacio, cada uno a su ritmo.
+		var tw := glow.create_tween().set_loops()
+		var t := rng.randf_range(1.6, 2.6)
+		tw.tween_property(glow, "modulate:a", 0.32, t).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(glow, "modulate:a", 0.14, t).set_trans(Tween.TRANS_SINE)
+	# Un fósil raro, en lo hondo, solo en salas con mucha tierra.
+	if deep.size() > 120 and rng.randf() < 0.7:
+		var fc: Vector2i = deep[rng.randi_range(0, deep.size() - 1)]
+		var f := Sprite2D.new()
+		f.texture = load(EARTH_DIR + "fossil_%02d.png" % rng.randi_range(0, 1))
+		f.centered = false
+		f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		f.position = Vector2(fc) * TILE
+		f.modulate = Color(1, 1, 1, 0.7)
+		node.add_child(f)
 
 
 ## El fondo (parallax) un poco más oscuro y azul que lo jugable, para que Erek, enemigos y piezas destaquen.

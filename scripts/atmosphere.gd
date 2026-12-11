@@ -168,7 +168,7 @@ func _add_fog() -> void:
 	var sh := Shader.new()
 	sh.code = """
 shader_type canvas_item;
-uniform float strength = 0.16;
+uniform float strength = 0.09;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);

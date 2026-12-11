@@ -33,6 +33,7 @@ func _ready() -> void:
 	_add_earth_motes()
 	_add_earth_glow()
 	_add_atmosphere()
+	_add_foreground()
 	_tint_background()
 	_add_river()
 	_add_grass()
@@ -386,6 +387,23 @@ func _add_atmosphere() -> void:
 	a.room_size = pixel_size()
 	a.darkness = darkness
 	add_child(a)
+
+
+## Primer plano (siluetas con parallax delante de la acción). `foreground = false` lo quita en esta sala;
+## `foreground_leaves = false` quita solo las hojas de arriba (p. ej. en cuevas).
+@export var foreground := true
+@export var foreground_leaves := true
+
+
+func _add_foreground() -> void:
+	if not foreground or room_id == &"" or Engine.is_editor_hint():
+		return
+	var f := ForegroundLayer.new()
+	f.name = "Foreground"
+	f.room_width = pixel_size().x
+	f.seed_value = hash(String(room_id)) + 991
+	f.with_leaves = foreground_leaves
+	add_child(f)
 
 
 ## El fondo (parallax) un poco más oscuro y azul que lo jugable, para que Erek, enemigos y piezas destaquen.

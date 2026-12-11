@@ -198,72 +198,37 @@ func _enter_room(room_id: StringName, spawn_name: StringName) -> void:
 			push_warning("Sala %s: %s" % [room_id, problem])
 	_track_enemies(room_id)
 	_spawn_lost_bag()
-	_in_combat = false
-	_combat_t = 0.0
 	_play_room_music(room_id)
 	room_changed.emit(current_room)
 
 
 ## Quita los enemigos ya vencidos de esta sala y anota los que mueran de ahora en adelante.
-## Música por sala: arena del Gólem = jefe; salas secretas (s1, s4...) no cambian la pista; el resto = bosque.
+## Música por sala (fija: no cambia por combate). Cada zona tiene su tema, ligado a su arte y su luz:
+##   arena del Gólem = jefe; salas secretas = secreto_1 / secreto_2;
+##   resto: "sala_<id>" si existe (tema propio de una sala), si no "zona_<letra>" (zona_a ... zona_e),
+##   y si aún no existe esa pista, la de antes (bosque; bosque_oscuro en la zona D).
+## Las pistas van en res://audio/music/. Salas de la misma zona comparten pista: al pasar de una a otra
+## la música sigue sin cortarse.
 func _play_room_music(room_id: StringName) -> void:
 	var id := str(room_id)
 	if id == "golem" and not bool(get_flag("golem_defeated", false)):
 		AudioManager.play_music(&"jefe_golem", 1.0, -6.0)
-	elif id == "s1":
+		return
+	if id == "s1":
 		AudioManager.play_music(&"secreto_1", 1.0, -6.0)
-	elif id == "s4":
+		return
+	if id == "s4":
 		AudioManager.play_music(&"secreto_2", 1.0, -6.0)
-	elif id.length() == 2 and id.begins_with("d"):
+		return
+	var zone := "e" if id == "golem" else id.left(1)
+	for cand in [StringName("sala_" + id), StringName("zona_" + zone)]:
+		if AudioManager.has_music(cand):
+			AudioManager.play_music(cand, 1.5, -6.0)
+			return
+	if id.length() == 2 and id.begins_with("d"):
 		AudioManager.play_music(&"bosque_oscuro", 1.5, -6.0)  # zona D: raíces
 	else:
 		AudioManager.play_music(&"bosque", 1.5, -6.0)
-
-
-## Música de combate: cuando un enemigo cerca de Erek empieza a pelear, la música pasa suave a "combate";
-## 4 s después de que ya nadie pelea, vuelve la de la sala. No cambia en la arena del Gólem ni en salas secretas.
-const COMBAT_RANGE := 260.0
-const COMBAT_HOLD := 4.0
-var _combat_t := 0.0
-var _combat_check := 0.0
-var _in_combat := false
-
-
-func _process(delta: float) -> void:
-	if not get_tree().paused:
-		_update_combat_music(delta)
-
-
-func _update_combat_music(delta: float) -> void:
-	if current_room == null or player == null or player.state == Player.State.DEAD or _changing or _in_cutscene:
-		return
-	var id := str(current_room.room_id)
-	if id == "golem" or id.begins_with("s"):
-		_in_combat = false
-		return
-	_combat_check -= delta
-	if _combat_check > 0.0:
-		_combat_t -= delta
-	else:
-		_combat_check = 0.25
-		var fighting := false
-		var enemies := current_room.get_node_or_null("Enemies")
-		if enemies:
-			for e in enemies.get_children():
-				if e is Enemy and (e as Enemy).is_aggro() \
-						and (e as Node2D).global_position.distance_to(player.global_position) < COMBAT_RANGE:
-					fighting = true
-					break
-		if fighting:
-			_combat_t = COMBAT_HOLD
-		else:
-			_combat_t -= 0.25
-	if _combat_t > 0.0 and not _in_combat:
-		_in_combat = true
-		AudioManager.play_music(&"combate", 0.8, -6.0)
-	elif _combat_t <= 0.0 and _in_combat:
-		_in_combat = false
-		_play_room_music(current_room.room_id)
 
 
 ## Al vencer al jefe: fanfarria corta y luego vuelve la música del bosque.

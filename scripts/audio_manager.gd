@@ -201,6 +201,11 @@ func play_music(id: StringName, fade: float = 1.5, volume_db: float = 0.0, loop:
 		_music_tween.chain().tween_callback(outgoing.stop)
 
 
+## ¿Existe la pista res://audio/music/<id>?
+func has_music(id: StringName) -> bool:
+	return _find_stream(MUSIC_DIR, id) != null
+
+
 func stop_music(fade: float = 1.0) -> void:
 	_music_id = &""
 	if _music_tween != null:

@@ -48,15 +48,22 @@ juego. Para puzzles usa además el skill `puzzles-alchimia`. Todo lo que hables 
 13. **Atractivo.** Cada momento necesita algo que enganche: temblor de cámara en impactos, hit-stop,
     destellos, recompensas. "Correr por un camino" es aburrido; "correr mientras algo te persigue" no.
 
-## Estado del Capítulo 1 (revisión 10 dic 2026)
-- Arte: Erek (32 px, simple) no combina con enemigos Pixellab (64–128 px) y los enemigos usan escalas
-  mezcladas (0.5–1.0) → densidad de pixel inconsistente. Unificar escala; considerar Erek nuevo.
-- Interior del suelo = bloque oscuro plano (hasta 40 % de pantalla). Usar textura "Cave back", degradado,
-  raíces y piedras; subir cámara.
-- Arena del Gólem sin identidad (igual que el bosque): necesita ruinas, agua, luz propia.
-- Lo jugable se mezcla con el fondo (principio 1). Objetos viejos (pociones, carcaj, frutas) más simples
-  que el arte nuevo. HUD: casilla de objeto vacía huérfana; avisos encima de la fila de esencias.
-- Puertas que se abren lejos sin anuncio (principio 3): D1, E5.
+## Estado del Capítulo 1 (revisión 11 dic 2026)
+Resuelto:
+- Erek HD (escala 0.5, mismo detalle que los enemigos). Cámara más baja, mira al caer, "peek" arriba/abajo.
+- Identidad por zona (SectorLook: luz, cielo, bruma, clima, tinte del terreno) + ruinas alquímicas (A) y piezas
+  propias por zona (B–E, pilares del Gólem en E5). Regla: lo que brilla se usa; la decoración no brilla.
+- Lo jugable destaca: "Decor" detrás de Erek/enemigos, contorno de 1 px en enemigos, se compensan en la penumbra.
+- Puertas lejanas se anuncian con la cámara (Erek queda quieto mientras). Murales de pista sobre pedestal.
+- Enemigos de tierra que caen al agua o se pierden vuelven a su sitio; lobo/sátiro se voltean al golpe.
+Pendiente:
+- Sonido: sin aviso sonoro en las cargas de enemigos (lobo, sátiro, mandrágora); válvula suena igual que
+  palanca; pasos (step_grass/step_stone/step_water existen) sin usar; música "combate" sin usar; sin volumen
+  por distancia.
+- Comportamiento: enemigos débiles no huyen; ratas/avispas sin reacción especial.
+- Arena del Gólem (sala `golem`): falta suelo/decoración propia. Tierra con color (`earth_shade`): apagada,
+  no convenció. Ataque nadando: para más adelante (necesita animación swim_attack).
+- Objetos viejos (pociones, carcaj, frutas) más simples que el arte nuevo; repetición de letrero/farol.
 
 ## Cómo usarlo
 1. Antes de diseñar algo, repasa los 13 puntos y anota qué pide cada uno para esa pieza.

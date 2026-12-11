@@ -27,6 +27,7 @@ var _atk_cd := 0.0
 
 
 func _setup() -> void:
+	turns_when_hit = true
 	max_health = 4
 	body_size = Vector2(20, 34)
 	contact_damage = 1
@@ -144,6 +145,8 @@ func _pick_anim() -> String:
 
 func _on_hurt() -> void:
 	melee_off()
+	if state == State.PATROL:
+		state = State.CHASE  # golpe por la espalda: se voltea y va por Erek
 	if state == State.ATTACK:
 		state = State.RECOVER
 		_timer = 0.4

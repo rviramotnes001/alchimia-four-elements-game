@@ -166,7 +166,8 @@ func _physics_process(delta: float) -> void:
 
 	match state:
 		State.NORMAL, State.ATTACK:
-			if input_locked:
+			var cam := PixelCamera.current(self)
+			if input_locked or (cam != null and cam.is_showing()):
 				_apply_gravity(delta)  # diálogo: sin control, se queda quieto en idle
 				velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta)
 			else:

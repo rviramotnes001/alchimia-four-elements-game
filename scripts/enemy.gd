@@ -81,6 +81,13 @@ var _pause_left := 0.0
 var _walk_left := 0.0
 var _player_y_hist: Array[float] = []
 var _home_x := 0.0
+var _home_pos := Vector2.ZERO
+## Si lo golpean por la espalda se voltea hacia el atacante (lobo, sátiro, guardián: los que "piensan").
+## Los pequeños (rata, avispa...) no: siguen a lo suyo.
+var turns_when_hit := false
+var _guard_t := 0.0    # cada cuánto se revisa si se perdió
+var _water_t := 0.0    # tiempo metido en el agua
+var _lost_t := 0.0     # tiempo lejos de su zona
 
 var visual: Node2D
 var hurtbox: Area2D
@@ -110,6 +117,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return  # en el editor solo se dibuja para poder colocarlo
 	_home_x = global_position.x
+	_home_pos = global_position
 	_update_label()
 
 
@@ -135,6 +143,16 @@ func _build_body() -> void:
 		var tex := frames.get_frame_texture(frames.get_animation_names()[0], 0)
 		_sprite.scale = Vector2.ONE * _sprite_scale()
 		_sprite.position = Vector2(-_sprite_anchor().x, -_sprite_anchor().y) * _sprite_scale() + Vector2(0.0, _ground_sink()) if tex else Vector2.ZERO
+		if not Engine.is_editor_hint():
+			_sprite.material = Enemy.outline_material(1.0 / maxf(_sprite_scale(), 0.01))
+			# En zonas oscuras la penumbra apaga todo por igual: el enemigo se compensa un poco (como Erek con su
+			# linterna) para leerse por encima de la decoración.
+			var n := get_parent()
+			while n != null and not (n is Room):
+				n = n.get_parent()
+			if n != null:
+				var dk: float = (n as Room).darkness
+				_sprite.self_modulate = Color(1.0 + 0.55 * dk, 1.0 + 0.55 * dk, 1.0 + 0.5 * dk)
 		var holder := Node2D.new()
 		holder.add_child(_sprite)
 		visual = holder
@@ -249,12 +267,72 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
 	else:
 		_think(delta)
+	_guard_zone(delta)
 	if _uses_gravity() and not is_on_floor():
 		velocity.y += gravity * delta
 	move_and_slide()
 	_apply_facing()
 	_play("hurt" if _stun > 0.0 and _has_anim("hurt") else _pick_anim())
 	_check_contact()
+
+
+## Enemigos de tierra que salen de su zona: si caen al agua (no saben nadar) o se quedan lejos de su zona sin poder
+## volver, desaparecen con una nube y reaparecen en su lugar de inicio, patrullando. Así nunca se quedan atascados.
+const LOST_DIST := 320.0     # px lejos de casa para contar como "perdido"
+const LOST_TIME := 4.0       # segundos perdido (y fuera de la vista) antes de volver
+const WATER_TIME := 0.7      # segundos en el agua antes de volver
+
+
+func _guard_zone(delta: float) -> void:
+	if not _uses_gravity() or _home_pos == Vector2.ZERO \
+			or get_script().get_global_name() in [&"EnemyWater", &"EnemyGolem"]:
+		return
+	_guard_t -= delta
+	if _guard_t > 0.0:
+		return
+	_guard_t = 0.25
+	if _in_water():
+		_water_t += 0.25
+		if _water_t >= WATER_TIME:
+			_return_home()
+			return
+	else:
+		_water_t = 0.0
+	if global_position.distance_to(_home_pos) > LOST_DIST and not _on_screen():
+		_lost_t += 0.25
+		if _lost_t >= LOST_TIME:
+			_return_home()
+	else:
+		_lost_t = 0.0
+
+
+func _in_water() -> bool:
+	var p := global_position + Vector2(0, -body_size.y * 0.5)
+	for z in get_tree().get_nodes_in_group("water_zone"):
+		if (z as WaterZone).contains_point(p):
+			return true
+	return false
+
+
+func _on_screen() -> bool:
+	var cam := get_viewport().get_camera_2d()
+	if cam == null:
+		return false
+	var half := get_viewport_rect().size * 0.5 / cam.zoom
+	return Rect2(cam.get_screen_center_position() - half, half * 2.0).grow(32.0).has_point(global_position)
+
+
+func _return_home() -> void:
+	_water_t = 0.0
+	_lost_t = 0.0
+	_spawn_puff()
+	global_position = _home_pos
+	velocity = Vector2.ZERO
+	_stun = 0.0
+	if "state" in self:
+		set("state", 0)  # primer estado de cada enemigo = patrulla / escondido
+	visual.modulate = Color.WHITE
+	_spawn_puff()
 
 
 ## Llamar cada cuadro desde la patrulla. Devuelve true mientras toca estar detenido
@@ -333,6 +411,9 @@ func take_damage(amount: int, from_x: float) -> void:
 	_stun = 0.3
 	var dir := 1.0 if global_position.x >= from_x else -1.0
 	velocity = Vector2(dir * knockback.x, knockback.y)
+	if turns_when_hit and health > 0:
+		facing = -int(dir)  # mira hacia quien le pegó
+		_apply_facing()
 	_on_hurt()
 	_update_label()
 	if health > 0:
@@ -537,6 +618,41 @@ static func add_sheet_anim(sf: SpriteFrames, anim: String, sheet: Texture2D, cel
 		at.atlas = sheet
 		at.region = Rect2(c.x * cell.x, c.y * cell.y, cell.x, cell.y)
 		sf.add_frame(anim, at)
+
+
+## Contorno oscuro de 1 px (del mundo) alrededor de los enemigos: así no se pierden entre la decoración,
+## sin cambiar su arte. `w` = cuántos texeles del dibujo son 1 px del juego (1 / escala del sprite).
+static var _outline_cache := {}
+const OUTLINE_COLOR := Color(0.05, 0.04, 0.08, 1.0)
+
+
+static func outline_material(w: float) -> ShaderMaterial:
+	var key := snappedf(w, 0.01)
+	if _outline_cache.has(key):
+		return _outline_cache[key]
+	var sh := Shader.new()
+	sh.code = """
+shader_type canvas_item;
+uniform float w = 1.0;
+uniform vec4 oc : source_color;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	if (c.a < 0.1) {
+		vec2 ps = TEXTURE_PIXEL_SIZE * w;
+		float a = max(max(texture(TEXTURE, UV + vec2(ps.x, 0.0)).a, texture(TEXTURE, UV - vec2(ps.x, 0.0)).a),
+			max(texture(TEXTURE, UV + vec2(0.0, ps.y)).a, texture(TEXTURE, UV - vec2(0.0, ps.y)).a));
+		if (a > 0.1) {
+			c = oc;
+		}
+	}
+	COLOR = c * COLOR;
+}"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("w", w)
+	m.set_shader_parameter("oc", OUTLINE_COLOR)
+	_outline_cache[key] = m
+	return m
 
 
 static func new_frames() -> SpriteFrames:

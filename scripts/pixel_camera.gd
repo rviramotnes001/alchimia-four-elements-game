@@ -88,6 +88,12 @@ func show_point(world_point: Vector2, hold: float = -1.0) -> void:
 	_show_left = show_hold if hold < 0.0 else hold
 
 
+## ¿La cámara está mostrando otro punto (p. ej. la puerta que abrió una palanca)? Mientras tanto Erek no se mueve,
+## hasta que la cámara vuelve casi a él.
+func is_showing() -> bool:
+	return _show_left > 0.0 or _show_w > 0.08
+
+
 ## ¿Este punto ya se ve en pantalla (con un margen)?
 func is_point_visible(world_point: Vector2, margin: float = 24.0) -> bool:
 	var half := get_viewport_rect().size * 0.5 / zoom

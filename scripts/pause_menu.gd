@@ -54,6 +54,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START)
 	if not pressed:
 		return
+	# Con el inventario abierto, Esc/Start lo cierra el inventario (no se abre la pausa encima).
+	if not _open and InventoryPanel.any_open(get_tree()):
+		return
 	if _open:
 		get_viewport().set_input_as_handled()
 		if _state == "controls":
@@ -85,7 +88,9 @@ func _show() -> void:
 func _close() -> void:
 	_open = false
 	_root.visible = false
-	get_tree().paused = false
+	# Si debajo sigue abierto el inventario, el juego sigue en pausa.
+	if not InventoryPanel.any_open(get_tree()):
+		get_tree().paused = false
 
 
 func _refresh() -> void:

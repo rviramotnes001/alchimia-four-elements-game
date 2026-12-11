@@ -34,6 +34,7 @@ var _claw: Area2D
 
 
 func _setup() -> void:
+	turns_when_hit = true
 	max_health = 3
 	body_size = Vector2(30, 30)
 	contact_damage = 2

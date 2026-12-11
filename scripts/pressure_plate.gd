@@ -13,11 +13,16 @@ var _visual: Polygon2D
 var _art: Sprite2D
 const ART_DIR := "res://art/Puzzle/"
 var _timer: SceneTreeTimer
+## Ya cumplió su trabajo (sus compuertas quedaron abiertas para siempre): se queda hundida, sin sonido ni efecto.
+var _done := false
+var _glow: Sprite2D
+var _t := 0.0
 
 
 func _ready() -> void:
 	z_index = -2  # detrás del jugador (z -1): el jugador siempre pasa por delante de lo interactivo
 	_no_announce.call_deferred()
+	_check_done.call_deferred()
 	collision_layer = 0
 	collision_mask = 2
 	body_entered.connect(_on_enter)
@@ -47,6 +52,55 @@ func _ready() -> void:
 		_set_art(false)
 
 
+## Brillo dorado suave sobre la placa mientras sirve para algo (en el juego, lo que brilla se usa):
+## así el jugador entiende que es un botón para pisar.
+func _add_glow() -> void:
+	var img := Image.create(24, 6, false, Image.FORMAT_RGBA8)
+	for y in 6:
+		for x in 24:
+			var dx := absf(x - 11.5) / 12.0
+			var a := (1.0 - dx * dx) * (1.0 - y / 6.0)
+			if a > 0.05:
+				img.set_pixel(x, y, Color(1.0, 0.82, 0.45, snappedf(a, 0.25)))
+	_glow = Sprite2D.new()
+	_glow.texture = ImageTexture.create_from_image(img)
+	_glow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_glow.material = TreeArt.additive()
+	_glow.position = Vector2(0, -12)
+	_glow.flip_v = true
+	add_child(_glow)
+
+
+func _process(delta: float) -> void:
+	if _glow:
+		_t += delta
+		_glow.visible = not pressed and not _done
+		_glow.modulate.a = 0.5 + 0.4 * sin(_t * 3.0)
+
+
+## Si todas sus compuertas ya quedaron abiertas (recordadas de antes), la placa ya no hace nada.
+func _check_done() -> void:
+	if not inverse_targets.is_empty() or targets.is_empty():
+		_add_glow()
+		return
+	var world := get_tree().get_first_node_in_group("world")
+	var all_open := true
+	for path in targets:
+		var t := get_node_or_null(path)
+		if not (t is Gate):
+			all_open = false
+			break
+		var key := (t as Gate)._state_key()
+		if not (world != null and key != "" and bool(world.flags.get(key, false)) and (t as Gate).is_open):
+			all_open = false
+			break
+	if all_open:
+		_done = true
+		_set_art(true)
+	else:
+		_add_glow()
+
+
 func _set_art(down: bool) -> void:
 	if _art == null:
 		return
@@ -58,9 +112,11 @@ func _set_art(down: bool) -> void:
 func _on_enter(body: Node2D) -> void:
 	if not body.is_in_group("player"):
 		return
+	if _done:
+		return
 	_count += 1
 	_timer = null
-	if _count == 1:
+	if _count == 1 and not pressed:
 		AudioManager.play_sfx(&"plate_down", -5.0)
 	_set_pressed(true)
 
@@ -70,7 +126,7 @@ const WARN_TIME := 1.4
 
 
 func _on_exit(body: Node2D) -> void:
-	if not body.is_in_group("player"):
+	if not body.is_in_group("player") or _done:
 		return
 	_count = maxi(_count - 1, 0)
 	if _count > 0:

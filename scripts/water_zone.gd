@@ -14,10 +14,20 @@ func _ready() -> void:
 	z_index = 10
 	if Engine.is_editor_hint():
 		return
+	add_to_group("water_zone")
 	_find_falls.call_deferred()
 	_setup_glints.call_deferred()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+
+
+## ¿Este punto (global) está dentro del agua? (lo usan los enemigos de tierra para no quedarse atascados)
+func contains_point(p: Vector2) -> bool:
+	var sh := _shape.shape as RectangleShape2D
+	if sh == null:
+		return false
+	var local := _shape.global_transform.affine_inverse() * p
+	return Rect2(-sh.size * 0.5, sh.size).has_point(local)
 
 
 func _on_body_entered(body: Node) -> void:

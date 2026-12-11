@@ -481,6 +481,9 @@ func _foreground_anchors(f: ForegroundLayer) -> void:
 @export var background_tint := Color(0.8, 0.84, 0.95)
 
 
+const DECOR_DIM := Color(0.86, 0.88, 0.92)
+
+
 func _sector() -> String:
 	return "golem" if room_id == &"golem" else String(room_id).left(1)
 
@@ -505,6 +508,18 @@ func _tint_background() -> void:
 		for layer in bg.get_children():
 			if layer is ParallaxLayer:
 				(layer as CanvasItem).modulate = (layer as CanvasItem).modulate * tint
+	# Decoración del plano de juego (faroles, flores, árboles chicos, ruinas): un poco más apagada y fría que
+	# Erek y los enemigos, para que lo que se mueve siempre se lea por encima de lo que adorna.
+	# "Decor" (matas, flores, arbustos sueltos) estaba en z 0: se dibujaba DELANTE de Erek y de los enemigos
+	# (z -1) y los tapaba. Va detrás de ellos (z -2); lo que deba ir delante vive en Props_f.
+	var decor := get_node_or_null("Decor") as CanvasItem
+	if decor and not Engine.is_editor_hint():
+		decor.z_index = -2
+	if not Engine.is_editor_hint():
+		for dn in ["Props_m", "Decor", "Alquimia", "DecorZona"]:
+			var d := get_node_or_null(dn) as CanvasItem
+			if d:
+				d.modulate = d.modulate * DECOR_DIM
 	# Árboles grandes de atrás (dentro de la sala, detrás de lo jugable): a medio camino.
 	var back := get_node_or_null("Props_b") as CanvasItem
 	if back:

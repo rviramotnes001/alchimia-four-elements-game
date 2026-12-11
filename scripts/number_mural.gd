@@ -12,6 +12,7 @@ const SYMS := ["drop", "leaf", "sun", "moon"]
 func _ready() -> void:
 	z_index = -2
 	PuzzleSpace.clear_decor(self, 44.0)
+	RuneMural.add_stand(self, height)  # pedestal de piedra hasta el suelo: el mural no flota
 	var f := Sprite2D.new()
 	f.texture = load("res://art/Puzzle/mural_frame.png")
 	f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

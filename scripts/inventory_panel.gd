@@ -24,7 +24,16 @@ var _sel := 0
 var _open := false
 
 
+## ¿Hay un inventario abierto? (la pausa lo consulta para no abrirse encima ni quitar la pausa debajo de él)
+static func any_open(tree: SceneTree) -> bool:
+	for n in tree.get_nodes_in_group("inventory_panel"):
+		if n._open:
+			return true
+	return false
+
+
 func _ready() -> void:
+	add_to_group("inventory_panel")
 	layer = 55
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_root = Control.new()

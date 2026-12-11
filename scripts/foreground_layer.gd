@@ -1,13 +1,15 @@
 class_name ForegroundLayer
 extends Node2D
 ## Primer plano: siluetas oscuras (pasto, helechos, arbustos abajo; hojas colgando arriba) delante de la acción.
-## - Pegadas al borde de abajo / arriba de la pantalla (en vertical siguen a la cámara).
-## - En horizontal tienen parallax: se mueven más rápido que la cámara (PARALLAX > 1), eso da la profundidad.
+## - Son objetos del mundo, en un plano MÁS CERCANO que la acción: con la cámara se mueven en los dos ejes un poco
+##   más rápido que el escenario (PARALLAX > 1), como si estuvieran entre la cámara y Erek.
+## - Abajo: delante de la vegetación real de la sala, con la base un poco bajo el suelo. Arriba: ramas a la altura
+##   de la copa de los árboles grandes.
 ## - Si Erek queda detrás de una, se aclara para que siempre se le vea.
 ## Arte: art/Decorations/foreground/ (fg_grass_*, fg_bush_*, fg_leaves_*).
 
 const DIR := "res://art/Decorations/foreground/"
-const PARALLAX := 1.45
+const PARALLAX := 1.25
 const SPACING_BOTTOM := Vector2(240, 420)  # separación entre piezas de abajo (px de mundo, mín/máx)
 const SPACING_TOP := Vector2(380, 640)
 const SINK_BOTTOM := 6.0   # cuánto se esconden bajo el borde de abajo
@@ -20,7 +22,7 @@ var with_leaves := true
 ## Puntos con sentido, los calcula la sala: abajo = junto a vegetación real (arbustos, plantas, árboles) con la
 ## altura del suelo en ese punto; arriba = bajo la copa de los árboles. Nada al azar.
 var bottom_anchors: Array = []  # [x, y_suelo]
-var top_anchors: Array = []     # [x]
+var top_anchors: Array = []     # [x, y_copa]
 var _items: Array = []  # [sprite, ancla_x, abajo?, y_suelo]
 
 
@@ -32,8 +34,8 @@ func _ready() -> void:
 		var name := ("fg_grass_%02d" % rng.randi_range(0, 2)) if rng.randf() < 0.65 else ("fg_bush_%02d" % rng.randi_range(0, 1))
 		_add(name, a[0], true, rng.randf() < 0.5, a[1])
 	if with_leaves:
-		for x in top_anchors:
-			_add("fg_leaves_%02d" % rng.randi_range(0, 2), x, false, rng.randf() < 0.5, 0.0)
+		for t in top_anchors:
+			_add("fg_leaves_%02d" % rng.randi_range(0, 2), t[0], false, rng.randf() < 0.5, t[1])
 
 
 func _add(name: String, anchor_x: float, bottom: bool, flip: bool, ground_y: float) -> void:
@@ -45,7 +47,6 @@ func _add(name: String, anchor_x: float, bottom: bool, flip: bool, ground_y: flo
 	s.flip_h = flip
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(s)
-	s.modulate.a = 0.0
 	_items.append([s, anchor_x, bottom, ground_y])
 
 
@@ -61,20 +62,15 @@ func _process(_delta: float) -> void:
 		prect = Rect2(player.global_position + Vector2(-10, -30), Vector2(20, 30))
 	for it in _items:
 		var s: Sprite2D = it[0]
-		var tex_size := s.texture.get_size()
-		var gx: float = center.x + (float(it[1]) - center.x) * PARALLAX - tex_size.x * 0.5
-		var gy: float = (center.y + half.y - tex_size.y + SINK_BOTTOM) if it[2] else (center.y - half.y - LIFT_TOP)
-		s.global_position = Vector2(roundf(gx), roundf(gy))
-		var visible_now := absf(gx + tex_size.x * 0.5 - center.x) < half.x + tex_size.x
-		# Abajo solo tiene sentido si el suelo con pasto de ese punto se ve cerca del borde de abajo de la pantalla
-		# (si no, la silueta quedaría sobre la tierra negra o flotando en el aire): se desvanece fuera de esa franja.
-		var relevant := true
-		if it[2]:
-			var screen_bottom := center.y + half.y
-			var d: float = screen_bottom - float(it[3])
-			relevant = d > -10.0 and d < 110.0
-		s.visible = visible_now and (relevant or s.modulate.a > 0.02)
-		if s.visible:
-			var behind := player != null and Rect2(s.global_position, tex_size).grow(-6).intersects(prect)
-			var target := 0.0 if not relevant else (FADE_ALPHA if behind else 1.0)
-			s.modulate.a = lerpf(s.modulate.a, target, 0.12)
+		var ts := s.texture.get_size()
+		# Punto del mundo donde "vive" la pieza (base centrada para las de abajo, borde de arriba para las hojas).
+		var anchor := Vector2(float(it[1]), float(it[3]) + (SINK_BOTTOM + 14.0 if it[2] else -LIFT_TOP))
+		# Plano más cercano: se aleja del centro de la cámara PARALLAX veces más que el escenario.
+		var shown := center + (anchor - center) * PARALLAX
+		var tl := shown - Vector2(ts.x * 0.5, ts.y if it[2] else 0.0)
+		s.global_position = tl.round()
+		var on_screen := Rect2(center - half, half * 2.0).grow(8).intersects(Rect2(tl, ts))
+		s.visible = on_screen
+		if on_screen:
+			var behind := player != null and Rect2(tl, ts).grow(-6).intersects(prect)
+			s.modulate.a = lerpf(s.modulate.a, FADE_ALPHA if behind else 1.0, 0.15)

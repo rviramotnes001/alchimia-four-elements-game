@@ -393,6 +393,8 @@ func _add_atmosphere() -> void:
 ## `foreground_leaves = false` quita solo las hojas de arriba (p. ej. en cuevas).
 @export var foreground := true
 @export var foreground_leaves := true
+## Pasto/arbustos de abajo: apagados por defecto (sobre la tierra oscura se veían como manchas).
+@export var foreground_bottom := false
 
 
 func _add_foreground() -> void:
@@ -404,6 +406,8 @@ func _add_foreground() -> void:
 	f.seed_value = hash(String(room_id)) + 991
 	f.with_leaves = foreground_leaves
 	_foreground_anchors(f)
+	if not foreground_bottom:
+		f.bottom_anchors.clear()
 	add_child(f)
 
 
@@ -452,9 +456,12 @@ func _foreground_anchors(f: ForegroundLayer) -> void:
 			if veg_words.any(func(w): return nm.contains(w)) and free.call(pos.x):
 				bottoms.append([pos.x, ground_at.call(pos.x, pos.y)])
 			if g != "Decor" and tree_words.any(func(w): return nm.contains(w)) and free.call(pos.x):
-				tops.append(pos.x)
+				var h := 120.0
+				if ch is Sprite2D and (ch as Sprite2D).texture:
+					h = (ch as Sprite2D).texture.get_height()
+				tops.append([pos.x, pos.y - h * 0.75])
 	bottoms.sort_custom(func(a, b): return a[0] < b[0])
-	tops.sort()
+	tops.sort_custom(func(a, b): return a[0] < b[0])
 	var last := -9999.0
 	for b in bottoms:
 		if b[0] - last >= 300.0:
@@ -462,9 +469,9 @@ func _foreground_anchors(f: ForegroundLayer) -> void:
 			last = b[0]
 	last = -9999.0
 	for t in tops:
-		if t - last >= 420.0:
+		if t[0] - last >= 420.0:
 			f.top_anchors.append(t)
-			last = t
+			last = t[0]
 
 
 ## El fondo (parallax) un poco más oscuro y azul que lo jugable, para que Erek, enemigos y piezas destaquen.

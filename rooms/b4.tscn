@@ -29,6 +29,7 @@
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_slime.tscn" id="x72563_Pa"]
 [ext_resource type="Script" path="res://scripts/number_mural.gd" id="nm_s"]
+[ext_resource type="Script" path="res://scripts/zone_prop.gd" id="zone_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bb4j4"]
 size = Vector2(32, 1280)
@@ -604,3 +605,18 @@ script = ExtResource("nm_s")
 position = Vector2(440, 352)
 symbol = 2
 count = 3
+
+[node name="DecorZona" type="Node2D" parent="."]
+
+[node name="Columna" type="Sprite2D" parent="DecorZona"]
+position = Vector2(1100, 369)
+script = ExtResource("zone_s")
+piece = 0
+
+
+[node name="Estatua" type="Sprite2D" parent="DecorZona"]
+position = Vector2(1480, 449)
+script = ExtResource("zone_s")
+piece = 1
+flip = true
+

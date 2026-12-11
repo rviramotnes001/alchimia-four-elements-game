@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="b1_gate"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="b1_hint"]
 [ext_resource type="PackedScene" path="res://scenes/water_switch.tscn" id="b1_switch"]
+[ext_resource type="Script" path="res://scripts/zone_prop.gd" id="zone_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6eslt"]
 size = Vector2(32, 768)
@@ -351,3 +352,17 @@ script = ExtResource("21_opcvy")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="KillZone2" unique_id=2062265426]
 position = Vector2(664, 336)
 shape = SubResource("RectangleShape2D_vujel")
+
+[node name="DecorZona" type="Node2D" parent="."]
+
+[node name="Columna" type="Sprite2D" parent="DecorZona"]
+position = Vector2(460, 145)
+script = ExtResource("zone_s")
+piece = 0
+
+
+[node name="Estatua" type="Sprite2D" parent="DecorZona"]
+position = Vector2(205, 177)
+script = ExtResource("zone_s")
+piece = 1
+

@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="gate_lp"]
 [ext_resource type="Script" path="res://scripts/lamp_puzzle.gd" id="lamp_s"]
 [ext_resource type="PackedScene" path="res://scenes/dam_shelf.tscn" id="shelf_d4"]
+[ext_resource type="Script" path="res://scripts/zone_prop.gd" id="zone_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gthbs"]
 size = Vector2(32, 1600)
@@ -912,3 +913,12 @@ targets = Array[NodePath]([NodePath("../PuertaLamparas")])
 
 [node name="RepisaRuna" parent="Puzzle" instance=ExtResource("shelf_d4")]
 position = Vector2(320, 500)
+
+[node name="DecorZona" type="Node2D" parent="."]
+
+[node name="Hongo" type="Sprite2D" parent="DecorZona"]
+position = Vector2(1900, 529)
+script = ExtResource("zone_s")
+piece = 4
+flip = true
+

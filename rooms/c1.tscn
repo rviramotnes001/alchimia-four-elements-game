@@ -31,6 +31,7 @@
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="34_c5n7t"]
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="35_d7tqv"]
 [ext_resource type="PackedScene" uid="uid://di8xavhbkadj0" path="res://scenes/hazard.tscn" id="hz"]
+[ext_resource type="Script" path="res://scripts/zone_prop.gd" id="zone_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_k17ib"]
 size = Vector2(32, 1408)
@@ -634,3 +635,24 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("35_d7tqv")
 centered = false
+
+[node name="DecorZona" type="Node2D" parent="."]
+
+[node name="RuedaAgua" type="Sprite2D" parent="DecorZona"]
+position = Vector2(548, 577)
+script = ExtResource("zone_s")
+piece = 2
+
+
+[node name="Hojas1" type="Sprite2D" parent="DecorZona"]
+position = Vector2(1150, 489)
+script = ExtResource("zone_s")
+piece = 3
+
+
+[node name="Hojas2" type="Sprite2D" parent="DecorZona"]
+position = Vector2(90, 521)
+script = ExtResource("zone_s")
+piece = 3
+flip = true
+

@@ -30,6 +30,7 @@
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="33_uafim"]
 [ext_resource type="PackedScene" uid="uid://di8xavhbkadj0" path="res://scenes/hazard.tscn" id="hz"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_satyr.tscn" id="x85772_Pa"]
+[ext_resource type="Script" path="res://scripts/zone_prop.gd" id="zone_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_q807q"]
 size = Vector2(32, 1536)
@@ -870,3 +871,17 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("33_uafim")
 centered = false
+
+[node name="DecorZona" type="Node2D" parent="."]
+
+[node name="Santuario" type="Sprite2D" parent="DecorZona"]
+position = Vector2(1340, 465)
+script = ExtResource("zone_s")
+piece = 6
+
+
+[node name="Juncos" type="Sprite2D" parent="DecorZona"]
+position = Vector2(900, 625)
+script = ExtResource("zone_s")
+piece = 7
+

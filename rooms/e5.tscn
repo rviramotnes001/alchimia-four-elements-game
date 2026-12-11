@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://scripts/lever_group.gd" id="lg_s"]
 [ext_resource type="Script" path="res://scripts/lore_plaque.gd" id="plaque_s"]
 [ext_resource type="PackedScene" path="res://scenes/dam_shelf.tscn" id="shelf_e5"]
+[ext_resource type="Script" path="res://scripts/zone_prop.gd" id="zone_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pqtsn"]
 size = Vector2(32, 1152)
@@ -668,3 +669,24 @@ targets = Array[NodePath]([NodePath("../PuertaGolem")])
 script = ExtResource("plaque_s")
 position = Vector2(560, 416)
 text = "LORE_E5_EYES"
+
+[node name="DecorZona" type="Node2D" parent="."]
+
+[node name="Pilar1" type="Sprite2D" parent="DecorZona"]
+position = Vector2(1002, 289)
+script = ExtResource("zone_s")
+piece = 8
+
+
+[node name="Pilar2" type="Sprite2D" parent="DecorZona"]
+position = Vector2(1080, 289)
+script = ExtResource("zone_s")
+piece = 8
+flip = true
+
+
+[node name="Escombros" type="Sprite2D" parent="DecorZona"]
+position = Vector2(1132, 385)
+script = ExtResource("zone_s")
+piece = 9
+

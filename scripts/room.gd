@@ -136,7 +136,7 @@ func _add_earth_texture() -> void:
 		cells.append([c, d, edge])
 	var deep: Array[Rect2] = []
 	for n in get_children():
-		if n is ColorRect and n.name.begins_with("DeepEarth"):
+		if n is Control and n.name.begins_with("DeepEarth"):
 			deep.append(Rect2(n.position, n.size))
 	var node := Node2D.new()
 	node.name = "EarthTexture"
@@ -209,8 +209,8 @@ func _add_earth_shade() -> void:
 				if my >= 0 and my < H:
 					mask.set_pixel(mx, my, Color(1, 1, 1))
 	for n in get_children():
-		if n is ColorRect and n.name.begins_with("DeepEarth"):
-			var r := Rect2((n as ColorRect).position - fg.position, (n as ColorRect).size)
+		if n is Control and n.name.begins_with("DeepEarth"):
+			var r := Rect2((n as Control).position - fg.position, (n as Control).size)
 			for cy in range(int(floor(r.position.y / TILE)), int(ceil(r.end.y / TILE))):
 				for cx in range(int(floor(r.position.x / TILE)), int(ceil(r.end.x / TILE))):
 					if cx + pad >= 0 and cx + pad < W and cy + pad >= 0 and cy + pad < H:
@@ -484,11 +484,11 @@ func _add_earth_glow() -> void:
 		holder.position = Vector2(c) * TILE + Vector2(2, 4)
 		node.add_child(holder)
 		var glow := Sprite2D.new()
-		glow.texture = TreeArt.soft_glow_texture(32)
+		glow.texture = TreeArt.soft_glow_texture(24)
 		glow.material = TreeArt.additive()
 		glow.position = Vector2(6, 6)
 		var col := Color(0.45, 0.85, 1.0) if crystal else Color(0.35, 0.95, 0.85)
-		glow.modulate = Color(col.r, col.g, col.b, 0.22)
+		glow.modulate = Color(col.r, col.g, col.b, 0.13)  # sobre roca (no negro) basta un halo suave
 		holder.add_child(glow)
 		var spr := Sprite2D.new()
 		spr.texture = load(EARTH_DIR + name + ".png")
@@ -498,18 +498,53 @@ func _add_earth_glow() -> void:
 		# Brillo que late despacio, cada uno a su ritmo.
 		var tw := glow.create_tween().set_loops()
 		var t := rng.randf_range(1.6, 2.6)
-		tw.tween_property(glow, "modulate:a", 0.32, t).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(glow, "modulate:a", 0.14, t).set_trans(Tween.TRANS_SINE)
-	# Un fósil raro, en lo hondo, solo en salas con mucha tierra.
-	if deep.size() > 120 and rng.randf() < 0.7:
-		var fc: Vector2i = deep[rng.randi_range(0, deep.size() - 1)]
-		var f := Sprite2D.new()
-		f.texture = load(EARTH_DIR + "fossil_%02d.png" % rng.randi_range(0, 1))
-		f.centered = false
-		f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		f.position = Vector2(fc) * TILE
-		f.modulate = Color(1, 1, 1, 0.7)
-		node.add_child(f)
+		tw.tween_property(glow, "modulate:a", 0.2, t).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(glow, "modulate:a", 0.08, t).set_trans(Tween.TRANS_SINE)
+	# Ahora que la tierra es roca (no negro), se le pueden incrustar cosas: fósiles y piedras enterradas,
+	# en lo hondo (a 3+ celdas del borde), pocas y separadas. Sin brillo (son decoración).
+	deep.shuffle()
+	var deco_placed: Array[Vector2i] = []
+	var put_deco := func(c: Vector2i, tex_name: String, offs: Vector2) -> void:
+		var s := Sprite2D.new()
+		s.texture = load(EARTH_DIR + tex_name + ".png")
+		s.centered = false
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		s.position = Vector2(c) * TILE + offs
+		node.add_child(s)
+	var n_fossil := clampi(deep.size() / 160, 0, 3)
+	var n_stone := clampi(deep.size() / 60, 0, 8)
+	for c: Vector2i in deep:
+		if n_fossil <= 0 and n_stone <= 0:
+			break
+		var ok := true
+		for q in deco_placed + placed:
+			if absi(q.x - c.x) + absi(q.y - c.y) < 7:
+				ok = false
+				break
+		if not ok:
+			continue
+		deco_placed.append(c)
+		if n_fossil > 0:
+			n_fossil -= 1
+			put_deco.call(c, "fossil_%02d" % rng.randi_range(0, 1), Vector2(rng.randi_range(-4, 4), rng.randi_range(0, 4)))
+		else:
+			n_stone -= 1
+			put_deco.call(c, "buried_stone_%02d" % rng.randi_range(0, 2), Vector2(rng.randi_range(0, 4), rng.randi_range(0, 4)))
+	# Tierra profunda de abajo (no son tiles): algunas piedras y, raro, un fósil en la franja que se ve.
+	for n in get_children():
+		if n is TextureRect and String(n.name).begins_with("DeepEarth"):
+			var r := Rect2((n as Control).position, (n as Control).size)
+			var count := int(r.size.x / 260.0)
+			for i in count:
+				var pos := Vector2(r.position.x + rng.randf_range(16, r.size.x - 32), r.position.y + rng.randf_range(20, 110))
+				var s := Sprite2D.new()
+				var fossil := rng.randf() < 0.15
+				s.texture = load(EARTH_DIR + ("fossil_%02d" if fossil else "buried_stone_%02d") % rng.randi_range(0, 1 if fossil else 2) + ".png")
+				s.centered = false
+				s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				s.position = pos.floor()
+				s.z_index = 1  # la tierra profunda va después en el árbol: así queda encima de ella
+				node.add_child(s)
 
 
 ## Ambiente del sector (rayos de sol, hojas, polen, esporas, luciérnagas, neblina). `atmosphere = false` lo quita.
@@ -637,7 +672,8 @@ func _tint_background() -> void:
 		add_child(sl)
 		var gt: Color = L.get("ground_tint", Color.WHITE)
 		for n in get_children():
-			if n is TileMapLayer and String(n.name).begins_with("ForegroundTile"):
+			if (n is TileMapLayer and String(n.name).begins_with("ForegroundTile")) \
+					or (n is TextureRect and String(n.name).begins_with("DeepEarth")):
 				(n as CanvasItem).self_modulate = (n as CanvasItem).self_modulate * gt
 	for bg in find_children("*", "ParallaxBackground", false, false):
 		for layer in bg.get_children():
@@ -764,6 +800,37 @@ const DEEP_COLOR := Color("211b26")  # el interior oscuro de la tierra (Main Gra
 ## Cubre el fondo de la sala con tierra oscura: las filas de borde inferior del terreno (con su contorno de
 ## piedra) quedan tapadas y la tierra sigue hacia abajo, así no se ve un "final" aunque la ventana sea alta.
 ## Deja las 2 primeras filas bajo la superficie (pasto y contorno) intactas en suelos de poca profundidad.
+## Roca del relleno (tiles interiores 2..3 x 4..5 del atlas "Main Grass") como textura repetible para la
+## tierra profunda. Si no se puede leer, color liso como antes.
+static var _deep_tex: Texture2D
+
+
+static func _deep_earth_texture(fg: TileMapLayer) -> Texture2D:
+	if _deep_tex != null:
+		return _deep_tex
+	var src := fg.tile_set.get_source(0) as TileSetAtlasSource if fg.tile_set and fg.tile_set.has_source(0) else null
+	if src and src.texture:
+		var img := src.texture.get_image()
+		if img:
+			if img.is_compressed():
+				img.decompress()
+			# 8x8 tiles elegidos al azar entre los 4 de relleno (como hace el tilemap): así no se nota un patrón
+			# repetido cada 32 px.
+			var big := Image.create(128, 128, false, img.get_format())
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 4242
+			for ty in 8:
+				for tx in 8:
+					var v := Vector2i(2 + rng.randi_range(0, 1), 4 + rng.randi_range(0, 1))
+					big.blit_rect(img, Rect2i(v * 16, Vector2i(16, 16)), Vector2i(tx, ty) * 16)
+			_deep_tex = ImageTexture.create_from_image(big)
+			return _deep_tex
+	var plain := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	plain.fill(DEEP_COLOR)
+	_deep_tex = ImageTexture.create_from_image(plain)
+	return _deep_tex
+
+
 func _cover_below() -> void:
 	var fg := get_node_or_null("ForegroundTile") as TileMapLayer
 	if fg == null:
@@ -818,9 +885,12 @@ func _cover_below() -> void:
 			for pl in pools:
 				if (x0 + x1) * 0.5 > pl[0] and (x0 + x1) * 0.5 < pl[1]:
 					y0 = maxf(y0, pl[2])
-			var rect := ColorRect.new()
+			# Tierra profunda (debajo de los tiles): la misma roca del relleno del tileset, repetida.
+			var rect := TextureRect.new()
 			rect.name = "DeepEarth"
-			rect.color = DEEP_COLOR
+			rect.texture = _deep_earth_texture(fg)
+			rect.stretch_mode = TextureRect.STRETCH_TILE
+			rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			rect.position = Vector2(x0, y0)
 			rect.size = Vector2(x1 - x0, 2400 - (y0 - top))

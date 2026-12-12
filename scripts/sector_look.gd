@@ -35,7 +35,7 @@ const LOOKS := {
 		"sun_pos": Vector2(0.86, 0.3), "sun_col": Color(1.0, 0.5, 0.3), "sun_str": 0.6,
 		"haze_col": Color(1.0, 0.45, 0.45), "haze_str": 0.3, "haze_y": 0.6,
 		"bg_tint": Color(0.98, 0.8, 0.78), "props_b_tint": Color(1.0, 0.86, 0.82), "sky_tint": Color(1.0, 0.78, 0.8),
-		"ground_tint": Color(1.0, 0.93, 0.85),
+		"ground_tint": Color(1.12, 1.03, 0.96),
 		"ambient_dark": Color(0.55, 0.36, 0.45),
 	},
 	"d": {
@@ -43,7 +43,7 @@ const LOOKS := {
 		"sun_pos": Vector2(0.5, 0.82), "sun_col": Color(0.2, 0.85, 0.75), "sun_str": 0.42,
 		"haze_col": Color(0.7, 0.3, 0.9), "haze_str": 0.3, "haze_y": 0.55,
 		"bg_tint": Color(0.78, 0.66, 0.95), "props_b_tint": Color(0.86, 0.76, 1.0), "sky_tint": Color(0.9, 0.62, 0.95),
-		"ground_tint": Color(0.9, 0.88, 1.0),
+		"ground_tint": Color(1.08, 1.02, 1.2),
 		"ambient_dark": Color(0.4, 0.28, 0.62),
 	},
 	"e": {
@@ -51,7 +51,7 @@ const LOOKS := {
 		"sun_pos": Vector2(0.8, 0.1), "sun_col": Color(0.65, 0.8, 1.0), "sun_str": 0.4, "moon": true,
 		"haze_col": Color(0.4, 0.55, 0.9), "haze_str": 0.22, "haze_y": 0.68,
 		"bg_tint": Color(0.66, 0.78, 1.0), "props_b_tint": Color(0.78, 0.86, 1.0), "sky_tint": Color(0.75, 0.85, 1.0),
-		"ground_tint": Color(0.86, 0.92, 1.0),
+		"ground_tint": Color(1.04, 1.1, 1.22),
 		"ambient_dark": Color(0.26, 0.36, 0.62),
 	},
 	"golem": {
@@ -59,7 +59,7 @@ const LOOKS := {
 		"sun_pos": Vector2(0.5, 0.28), "sun_col": Color(1.0, 0.55, 0.25), "sun_str": 0.3,
 		"haze_col": Color(0.85, 0.3, 0.2), "haze_str": 0.28, "haze_y": 0.72,
 		"bg_tint": Color(0.75, 0.62, 0.66), "props_b_tint": Color(0.85, 0.72, 0.74), "sky_tint": Color(0.8, 0.6, 0.68),
-		"ground_tint": Color(0.95, 0.9, 0.88),
+		"ground_tint": Color(1.12, 1.04, 1.0),
 		"ambient_dark": Color(0.5, 0.3, 0.34),
 		"circle": true,
 	},

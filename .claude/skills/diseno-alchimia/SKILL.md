@@ -48,6 +48,21 @@ juego. Para puzzles usa además el skill `puzzles-alchimia`. Todo lo que hables 
 13. **Atractivo.** Cada momento necesita algo que enganche: temblor de cámara en impactos, hit-stop,
     destellos, recompensas. "Correr por un camino" es aburrido; "correr mientras algo te persigue" no.
 
+## Diseño de salas: niveles y regreso (acordado con el creador, 12 dic 2026)
+- Erek NO tiene poderes en el Capítulo 1: solo saltar, dash, espada y arco. Todo el camino principal del
+  Capítulo 1 se resuelve con eso. Al vencer al Gólem recupera el Agua (chorro de agua + respiración acuática);
+  el movimiento extra (doble salto) llega con el Aire, al final del juego.
+- Cada sala plana se rediseña con dos caminos (bajo = el de siempre con su puzzle; alto = más difícil, con
+  premio), techos/masas colgantes y muros que impiden saltarse rejas por arriba.
+- Salto de Erek: sube 3 tiles SOLO pegado a la pared (escalón sin hueco). Con hueco de 1-2 tiles, máximo
+  2 tiles de subida. Probar cada salto con input_sequence antes de entregar.
+- Lugares "para después" (1-2 por zona): marcados con el SÍMBOLO DEL AGUA grabado y apagado (no brillan
+  porque aún no se usan). Usan los poderes del Agua: planta seca que crece al regarla (para subir), fuego
+  que se apaga, túnel bajo el agua. El premio es un cofre con una pieza de un puzzle que aún no se puede
+  resolver (motivo para regresar en el Capítulo 2).
+- Flujo: Claude dibuja el plano (vista lateral) y construye la primera versión con tools/room_carver.gd;
+  el creador acomoda a mano.
+
 ## Estado del Capítulo 1 (revisión 11 dic 2026)
 Resuelto:
 - Erek HD (escala 0.5, mismo detalle que los enemigos). Cámara más baja, mira al caer, "peek" arriba/abajo.

@@ -62,6 +62,16 @@ juego. Para puzzles usa además el skill `puzzles-alchimia`. Todo lo que hables 
   resolver (motivo para regresar en el Capítulo 2).
 - Flujo: Claude dibuja el plano (vista lateral) y construye la primera versión con tools/room_carver.gd;
   el creador acomoda a mano.
+- APROBADO por el creador (12 dic 2026), usarlo como base para el Capítulo 2: las salas con DOS CAMINOS hechas
+  con más tiles (D3, B1, D5, E2, E5) fueron lo que más le gustó. Al diseñar las salas del Capítulo 2, repetir
+  esa receta y subirla de nivel con los poderes del Agua:
+  - camino bajo (principal, con su puzzle) + camino alto en escalones pegados a la pared, con cofre de premio;
+  - techos y masas de roca colgantes que dan forma a la sala, y muros/dinteles que impiden saltarse las rejas;
+  - repisas "teaser" que se ven desde abajo antes de poder alcanzarlas;
+  - en el Capítulo 2 el tercer camino lo abre el Agua (planta que crece, fuego que se apaga, túnel bajo el agua)
+    y debe llevar a los lugares marcados en el Capítulo 1 con el símbolo del agua.
+  Herramientas ya hechas: tools/room_carver.gd (add_blocks) y tools/room_build.gd (build con cofres, semillas y
+  enemigos). Ver los commits 027c821 (D3) y 9b0eeda (B1/D5/E2/E5) como ejemplo.
 
 ## Estado del Capítulo 1 (revisión 11 dic 2026)
 Resuelto:

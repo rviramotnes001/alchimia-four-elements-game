@@ -721,3 +721,32 @@ Se recrean los enemigos del bosque con el estilo de Erek (arte en `art/Enemies/_
 - Arena fija: `Room.arena_rect` + `Room.set_arena()`; la cámara se fija y salen muros a los lados cuando empieza el diálogo del jefe.
 - Cámara: `follow_offset` -65 (el jugador queda más abajo en pantalla); barra del diálogo 112 px.
 - Limpieza: arte original sin referencias, salas/backups viejos, scripts sin uso (SparkAltar, WaterfallProc, ForestGround). `art/**/_pixellab/` sigue sin versionar.
+
+## Revisión de arte e identidad por zona (10-11 dic)
+- **Identidad por zona** (`scripts/sector_look.gd`): cada zona (A–E y Gólem) tiene su propia luz/sol, bruma, tinte del fondo, del cielo y del terreno, color de la penumbra y del brillo de la tierra. `scripts/atmosphere.gd` añade clima propio (A rayos y semillas, C hojas de otoño, D esporas, E luciérnagas y niebla, Gólem brasas).
+- **Lo que brilla se usa**: la decoración (`Decor`, `Props_m`, `Alquimia`, `DecorZona`) va detrás de Erek y enemigos (z -2) y un poco apagada; los enemigos tienen contorno de 1 px y se aclaran en salas oscuras.
+- **Arreglos de juego**: inventario y pausa ya no mueven a Erek; Erek queda quieto mientras la cámara enseña una puerta lejana; murales de pista sobre pedestal; los enemigos que caen al agua o se pierden regresan a su sitio; lobo y sátiro se voltean al recibir golpe por la espalda; la placa de presión no vuelve a cerrar una reja ya abierta y brilla solo mientras sirve; pinchos más chicos (`art/Puzzle/spikes_small.png`).
+- **Para después**: ataque nadando (necesita animación), color de la tierra (`earth_shade`, apagado), arena propia del Gólem.
+
+## Sonido (11 dic)
+- **Música fija por sala/zona** (`world.gd`): `sala_<id>` > `zona_<letra>` > bosque/bosque_oscuro; Gólem `jefe_golem`; secretas `secreto`. Se quitó la música de combate.
+- **Ambiente en bucle por zona** (`amb_a`..`amb_e`, `amb_golem`) con fundido cruzado; salas secretas en silencio.
+- **Sonidos nuevos (ElevenLabs)** en `audio/sfx/Chapter 1/`: avisos de ataque (gruñido del lobo, grito del sátiro, tierra de la mandrágora, zumbido de avispa, chillido de rata), válvula, arco, dash, disparo de la gota, farol, plataforma, puzzle resuelto/fallido. Volumen por distancia en enemigos (`AudioManager.play_sfx_at`) y respaldo si falta un archivo (`play_sfx_or`).
+- Arreglo: el disparo de la gota fallaba por un error en una función estática.
+- **Pendiente**: canciones de Suno por zona (`zona_a`..`zona_e`); los prompts ya están hechos.
+
+## Salas con más niveles: dos caminos (12 dic, rama `niveles`)
+- Reglas nuevas (en `.claude/skills/diseno-alchimia`): Erek no tiene poderes en el Capítulo 1 (solo salto, dash, espada y arco); el Agua se obtiene al vencer al Gólem y se usa sobre todo en el Capítulo 2. Salto: 3 tiles solo pegado a la pared; con hueco, máximo 2.
+- **Rediseñadas**: D3, B1, D5, E2, E5. Camino bajo (el de siempre, con su puzzle) y camino alto en escalones con cofre de premio, techos y rocas colgantes, muros que impiden saltarse las rejas por arriba, repisas que se ven antes de poder alcanzarlas. Todos los saltos probados.
+- **Lugares para después**: `scripts/water_seed.gd` (piedra con el símbolo del agua apagado y planta seca) en B1 y E2; crecerá cuando Erek tenga el Agua. Los cofres de esos lugares guardarán piezas de un puzzle del Capítulo 2.
+- **Herramientas**: `tools/room_carver.gd` (pinta bloques de terreno eligiendo el tile por sus vecinos; el tileset no tiene terrenos) y `tools/room_build.gd` (cofres, semillas y enemigos).
+- **Aprobado para el Capítulo 2**: al creador le gustaron mucho las salas con dos caminos; usar la misma receta y sumar un tercer camino que abra el Agua.
+- **Tileset nuevo con roca** (`art/Tiles/Forest/nuevo/`, los originales se conservan): la tierra profunda de abajo es la misma roca (bloques al azar), con fósiles y piedras enterradas (`art/Decorations/earth/ajustado/`) además de hongos y cristales; tierra más clara en las zonas oscuras (C, D, E, Gólem).
+
+## Qué sigue (al 12 dic)
+1. **Terminar tus ajustes a mano** en las salas (B3, C1, D3, D4 tienen cambios sin guardar) → guardarlos y unir `niveles` con `main`.
+2. **Llevar los dos caminos a más salas** del Capítulo 1 que siguen planas (A2–A4, B2–B4, C1–C5, D1–D2, E1, E3–E4), una zona a la vez, con plano primero.
+3. **Arena del Gólem**: suelo y decoración propios para la pelea final del capítulo.
+4. **Contenido de los cofres "para después"** y el puzzle del Capítulo 2 al que pertenecen las piezas.
+5. **Música de Suno** por zona cuando tengas tiempo (prompts listos).
+6. **Pendientes menores**: objetos viejos (pociones, carcaj, frutas) más simples que el arte nuevo; letrero y farol repetidos; `audio/CREDITOS.txt`; ataque nadando; escena de fin de capítulo.

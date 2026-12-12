@@ -26,12 +26,14 @@
 [ext_resource type="Texture2D" uid="uid://7wsqfwjnloai" path="res://art/Decorations/Trees/Trees TileSet.png" id="29_27tty"]
 [ext_resource type="Texture2D" uid="uid://db36j40r7a7xm" path="res://art/Decorations/Bushes.png" id="30_dkyqw"]
 [ext_resource type="Texture2D" uid="uid://dvus5a3847770" path="res://art/Decorations/Small Plant.png" id="31_gskfh"]
+[ext_resource type="Texture2D" uid="uid://dh2c6b1vlalyh" path="res://art/Decorations/zones/c_waterwheel_00.png" id="32_5n3x3"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="32_itmyq"]
 [ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="33_88utv"]
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="34_c5n7t"]
+[ext_resource type="Texture2D" uid="uid://bb3ptlbpp3by1" path="res://art/Decorations/zones/c_leafpile_00.png" id="34_v8opn"]
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="35_d7tqv"]
 [ext_resource type="PackedScene" uid="uid://di8xavhbkadj0" path="res://scenes/hazard.tscn" id="hz"]
-[ext_resource type="Script" path="res://scripts/zone_prop.gd" id="zone_s"]
+[ext_resource type="Script" uid="uid://bihsbyoi16yid" path="res://scripts/zone_prop.gd" id="zone_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_k17ib"]
 size = Vector2(32, 1408)
@@ -217,55 +219,63 @@ shape = SubResource("RectangleShape2D_gx5i4")
 [node name="Enemies" type="Node2D" parent="." unique_id=246383148]
 
 [node name="Wolf1" parent="Enemies" unique_id=934950990 instance=ExtResource("5_1a0ng")]
+z_index = -1
 position = Vector2(520, 622)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 contact_damage = 2
-body_size = Vector2(24, 26)
+body_size = Vector2(30, 30)
 drop_chance = 0.9
 drop_count = Vector2i(2, 3)
 drop_weight_coin = 5.0
 drop_weight_food = 3.0
+sprite_faces = 1
 
 [node name="Rat2" parent="Enemies" unique_id=30529271 instance=ExtResource("7_pr1ki")]
+z_index = -1
 position = Vector2(968, 542)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(16, 11)
+body_size = Vector2(18, 12)
 stompable = true
 drop_chance = 0.55
 drop_weight_coin = 8.0
 drop_weight_food = 1.0
 drop_weight_essence = 1.0
+sprite_faces = 1
 
 [node name="Rat3" parent="Enemies" unique_id=1920924989 instance=ExtResource("7_pr1ki")]
+z_index = -1
 position = Vector2(1416, 574)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(16, 11)
+body_size = Vector2(18, 12)
 stompable = true
 drop_chance = 0.55
 drop_weight_coin = 8.0
 drop_weight_food = 1.0
 drop_weight_essence = 1.0
+sprite_faces = 1
 
 [node name="Rat4" parent="Enemies" unique_id=1518936391 instance=ExtResource("7_pr1ki")]
+z_index = -1
 position = Vector2(328, 622)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(16, 11)
+body_size = Vector2(18, 12)
 stompable = true
 drop_chance = 0.55
 drop_weight_coin = 8.0
 drop_weight_food = 1.0
 drop_weight_essence = 1.0
+sprite_faces = 1
 
 [node name="Puzzle" type="Node2D" parent="." unique_id=874581929]
 
@@ -636,23 +646,36 @@ position = Vector2(0, 196)
 texture = ExtResource("35_d7tqv")
 centered = false
 
-[node name="DecorZona" type="Node2D" parent="."]
+[node name="DecorZona" type="Node2D" parent="." unique_id=261188081]
 
-[node name="RuedaAgua" type="Sprite2D" parent="DecorZona"]
-position = Vector2(548, 577)
+[node name="RuedaAgua" type="Sprite2D" parent="DecorZona" unique_id=2139163056]
+z_index = -2
+z_as_relative = false
+texture_filter = 1
+position = Vector2(648, 606)
+texture = ExtResource("32_5n3x3")
+centered = false
 script = ExtResource("zone_s")
 piece = 2
 
-
-[node name="Hojas1" type="Sprite2D" parent="DecorZona"]
+[node name="Hojas1" type="Sprite2D" parent="DecorZona" unique_id=555175250]
+z_index = -2
+z_as_relative = false
+texture_filter = 1
 position = Vector2(1150, 489)
+texture = ExtResource("34_v8opn")
+centered = false
 script = ExtResource("zone_s")
 piece = 3
 
-
-[node name="Hojas2" type="Sprite2D" parent="DecorZona"]
+[node name="Hojas2" type="Sprite2D" parent="DecorZona" unique_id=252189]
+z_index = -2
+z_as_relative = false
+texture_filter = 1
 position = Vector2(90, 521)
+texture = ExtResource("34_v8opn")
+centered = false
+flip_h = true
 script = ExtResource("zone_s")
 piece = 3
 flip = true
-

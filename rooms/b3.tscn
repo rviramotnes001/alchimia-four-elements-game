@@ -214,6 +214,7 @@ shape = SubResource("RectangleShape2D_tb6gn")
 [node name="Enemies" type="Node2D" parent="." unique_id=272883260]
 
 [node name="Wasp1" parent="Enemies" unique_id=1886799323 instance=ExtResource("5_nq1o6")]
+z_index = -1
 position = Vector2(744, 590)
 collision_layer = 4
 floor_max_angle = 0.87266463
@@ -226,19 +227,22 @@ drop_chance = 0.45
 drop_weight_coin = 5.0
 drop_weight_food = 1.0
 drop_weight_essence = 4.0
+sprite_faces = 1
 
 [node name="Rat1" parent="Enemies" unique_id=1615259837 instance=ExtResource("7_gcrow")]
+z_index = -1
 position = Vector2(1000, 638)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(16, 11)
+body_size = Vector2(18, 12)
 stompable = true
 drop_chance = 0.55
 drop_weight_coin = 8.0
 drop_weight_food = 1.0
 drop_weight_essence = 1.0
+sprite_faces = 1
 
 [node name="Puzzle" type="Node2D" parent="." unique_id=1967957830]
 

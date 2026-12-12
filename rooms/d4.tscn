@@ -9,7 +9,6 @@
 [ext_resource type="Script" uid="uid://ddnx7xg1bnkku" path="res://scripts/color_tree.gd" id="9_g4w6q"]
 [ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="10_xiu6q"]
 [ext_resource type="PackedScene" path="res://scenes/sequence_lock.tscn" id="12_nyorh"]
-[ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="14_uwytv"]
 [ext_resource type="Script" uid="uid://biwnpy5r26emg" path="res://scripts/lamp.gd" id="16_infyr"]
 [ext_resource type="Texture2D" uid="uid://bfmr88brkx7gd" path="res://art/Decorations/Flower Purple.png" id="17_777mc"]
 [ext_resource type="Texture2D" uid="uid://38mkrt1io26o" path="res://art/Decorations/Big Rock.png" id="18_43xcw"]
@@ -28,13 +27,14 @@
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="31_evb2q"]
 [ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="32_hx28j"]
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="33_6o5ug"]
+[ext_resource type="Texture2D" uid="uid://bhp7rddohrp1p" path="res://art/Decorations/zones/d_mushroom_giant_00.png" id="34_1g32g"]
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_u7taw"]
-[ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
-[ext_resource type="PackedScene" path="res://scenes/enemy_mandrake.tscn" id="x9000_Pa"]
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="gate_lp"]
-[ext_resource type="Script" path="res://scripts/lamp_puzzle.gd" id="lamp_s"]
+[ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
+[ext_resource type="Script" uid="uid://c6lkmibboth8f" path="res://scripts/lamp_puzzle.gd" id="lamp_s"]
 [ext_resource type="PackedScene" path="res://scenes/dam_shelf.tscn" id="shelf_d4"]
-[ext_resource type="Script" path="res://scripts/zone_prop.gd" id="zone_s"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_mandrake.tscn" id="x9000_Pa"]
+[ext_resource type="Script" uid="uid://bihsbyoi16yid" path="res://scripts/zone_prop.gd" id="zone_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gthbs"]
 size = Vector2(32, 1600)
@@ -257,13 +257,12 @@ position = Vector2(1992, 629)
 
 [node name="Agua0" type="Node2D" parent="." unique_id=1551090313]
 z_index = -4
-position = Vector2(591.48, 623.72)
+position = Vector2(591.48, 640.82)
 script = ExtResource("3_qtj3a")
 width_tiles = 10
 depth_px = 25
 height_tiles = 4
 pool_art = "waterfall"
-
 
 [node name="Exits" type="Node2D" parent="." unique_id=2068764322]
 
@@ -293,18 +292,21 @@ shape = SubResource("RectangleShape2D_kcy6t")
 [node name="Enemies" type="Node2D" parent="." unique_id=1404460015]
 
 [node name="Satyr1" parent="Enemies" unique_id=654701321 instance=ExtResource("5_2ue6t")]
+z_index = -1
 position = Vector2(840, 574)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 4
-body_size = Vector2(18, 30)
+body_size = Vector2(20, 34)
 drop_chance = 0.85
 drop_count = Vector2i(2, 3)
 drop_weight_coin = 5.0
 drop_weight_essence = 3.0
+sprite_faces = 1
 
 [node name="Mandrake1" parent="Enemies" unique_id=1721965246 instance=ExtResource("x9000_Pa")]
+z_index = -1
 position = Vector2(1288, 622)
 collision_layer = 4
 floor_max_angle = 0.87266463
@@ -315,14 +317,16 @@ drop_chance = 0.7
 drop_weight_coin = 3.0
 drop_weight_food = 3.0
 drop_weight_essence = 4.0
+sprite_faces = 1
 
 [node name="Gota2" parent="Enemies" unique_id=837189474 instance=ExtResource("7_ho1ly")]
+z_index = -1
 position = Vector2(1544, 558)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(10, 14)
+body_size = Vector2(12, 16)
 stompable = true
 drop_chance = 0.6
 drop_weight_coin = 3.0
@@ -331,16 +335,18 @@ drop_weight_essence = 6.0
 sprite_faces = 1
 
 [node name="Satyr2" parent="Enemies" unique_id=839881201 instance=ExtResource("5_2ue6t")]
+z_index = -1
 position = Vector2(1800, 622)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 4
-body_size = Vector2(18, 30)
+body_size = Vector2(20, 34)
 drop_chance = 0.85
 drop_count = Vector2i(2, 3)
 drop_weight_coin = 5.0
 drop_weight_essence = 3.0
+sprite_faces = 1
 
 [node name="Puzzle" type="Node2D" parent="." unique_id=1734039837]
 
@@ -390,7 +396,7 @@ order = Array[NodePath]([NodePath("../Runa2"), NodePath("../Runa1"), NodePath(".
 targets = Array[NodePath]([NodePath("../Reja")])
 hide_hint = true
 
-[node name="Reja" parent="Puzzle" unique_id=1169261760 instance=ExtResource("14_uwytv")]
+[node name="Reja" parent="Puzzle" unique_id=1169261760 instance=ExtResource("gate_lp")]
 position = Vector2(1128, 624)
 height_tiles = 8
 open_height = 132.0
@@ -408,6 +414,20 @@ style = "hang"
 [node name="Farol3" type="Node2D" parent="Puzzle" unique_id=772698331]
 position = Vector2(1448, 594)
 script = ExtResource("16_infyr")
+
+[node name="PuertaLamparas" parent="Puzzle" unique_id=613705383 instance=ExtResource("gate_lp")]
+position = Vector2(1440, 592)
+height_tiles = 8
+open_height = 132.0
+closed_y = 592.0
+
+[node name="Lamparas" type="Node2D" parent="Puzzle" unique_id=1662170195]
+position = Vector2(1280, 624)
+script = ExtResource("lamp_s")
+targets = Array[NodePath]([NodePath("../PuertaLamparas")])
+
+[node name="RepisaRuna" parent="Puzzle" unique_id=68253847 instance=ExtResource("shelf_d4")]
+position = Vector2(320, 500)
 
 [node name="Decor" type="Node2D" parent="." unique_id=451395142]
 
@@ -570,7 +590,7 @@ offset = Vector2(-48, -122)
 
 [node name="round_l_10" type="Sprite2D" parent="Props_b" unique_id=1517968219]
 modulate = Color(0.468, 0.5456, 0.5792, 1)
-position = Vector2(1672, 592)
+position = Vector2(1654, 626)
 texture = SubResource("AtlasTexture_wexp0")
 centered = false
 offset = Vector2(-46, -126)
@@ -900,25 +920,16 @@ script = ExtResource("hint_s")
 text_key = "HINT_D4"
 size = Vector2(170, 110)
 
-[node name="PuertaLamparas" parent="Puzzle" instance=ExtResource("gate_lp")]
-position = Vector2(1440, 592)
-height_tiles = 8
-open_height = 132.0
-closed_y = 592.0
+[node name="DecorZona" type="Node2D" parent="." unique_id=1698409026]
 
-[node name="Lamparas" type="Node2D" parent="Puzzle"]
-script = ExtResource("lamp_s")
-position = Vector2(1280, 624)
-targets = Array[NodePath]([NodePath("../PuertaLamparas")])
-
-[node name="RepisaRuna" parent="Puzzle" instance=ExtResource("shelf_d4")]
-position = Vector2(320, 500)
-
-[node name="DecorZona" type="Node2D" parent="."]
-
-[node name="Hongo" type="Sprite2D" parent="DecorZona"]
+[node name="Hongo" type="Sprite2D" parent="DecorZona" unique_id=1069119792]
+z_index = -2
+z_as_relative = false
+texture_filter = 1
 position = Vector2(1900, 529)
+texture = ExtResource("34_1g32g")
+centered = false
+flip_h = true
 script = ExtResource("zone_s")
 piece = 4
 flip = true
-

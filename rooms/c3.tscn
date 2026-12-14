@@ -28,9 +28,9 @@
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="31_qqo8o"]
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_3djan"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
+[ext_resource type="Script" uid="uid://0wu8v5p1htma" path="res://scripts/number_mural.gd" id="nm_s"]
 [ext_resource type="Script" uid="uid://cjbjhipun2jk5" path="res://scripts/secret_door.gd" id="sd_door"]
 [ext_resource type="Script" uid="uid://dwupskyefcb0" path="res://scripts/waterfall_anim.gd" id="wfanim_1"]
-[ext_resource type="Script" path="res://scripts/number_mural.gd" id="nm_s"]
 [ext_resource type="Script" uid="uid://d2ou2twce2t5u" path="res://scripts/water_seed.gd" id="zb_water_seed"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3djan"]
@@ -327,6 +327,34 @@ position = Vector2(1160, 416)
 script = ExtResource("19_kt3hh")
 key = "cascada"
 loot = "heart:2,essence:0:3"
+
+[node name="MuralOfrenda" type="Node2D" parent="Puzzle" unique_id=1860571466]
+position = Vector2(790, 512)
+script = ExtResource("nm_s")
+
+[node name="IslaCueva" parent="Puzzle" unique_id=1283439007 instance=ExtResource("11_cm1mw")]
+z_index = 2
+position = Vector2(1360, 384)
+tile_set = ExtResource("2_84fsn")
+travel = Vector2(0, 0)
+speed = 36.0
+
+[node name="ArcaCueva" type="Node2D" parent="Puzzle" unique_id=1983499519]
+z_index = -2
+position = Vector2(1584, 352)
+script = ExtResource("19_kt3hh")
+loot = "maxpotion,coin:10"
+
+[node name="ArcaNicho" type="Node2D" parent="Puzzle" unique_id=55950247]
+z_index = -2
+position = Vector2(56, 416)
+script = ExtResource("19_kt3hh")
+loot = "maxpotion,essence:0:3"
+
+[node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=1035474406]
+z_index = -2
+position = Vector2(56, 576)
+script = ExtResource("zb_water_seed")
 
 [node name="Decor" type="Node2D" parent="." unique_id=123829436]
 
@@ -677,34 +705,3 @@ script = ExtResource("sd_door")
 target_room = &"s1"
 style = "falls"
 requires = "breathing"
-
-[node name="MuralOfrenda" type="Node2D" parent="Puzzle"]
-script = ExtResource("nm_s")
-position = Vector2(790, 512)
-symbol = 0
-count = 2
-
-[node name="IslaCueva" parent="Puzzle" instance=ExtResource("11_cm1mw")]
-z_index = 2
-position = Vector2(1360, 384)
-tile_set = ExtResource("2_84fsn")
-travel = Vector2(0, 0)
-speed = 36.0
-
-[node name="ArcaCueva" type="Node2D" parent="Puzzle"]
-z_index = -2
-position = Vector2(1584, 352)
-script = ExtResource("19_kt3hh")
-loot = "maxpotion,coin:10"
-
-[node name="ArcaNicho" type="Node2D" parent="Puzzle"]
-z_index = -2
-position = Vector2(56, 416)
-script = ExtResource("19_kt3hh")
-loot = "maxpotion,essence:0:3"
-
-[node name="SemillaAgua" type="Node2D" parent="Puzzle"]
-z_index = -2
-position = Vector2(56, 576)
-script = ExtResource("zb_water_seed")
-grow_tiles = 10

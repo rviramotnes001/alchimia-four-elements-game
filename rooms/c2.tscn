@@ -167,7 +167,7 @@ void fragment() {
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_x0f1l"]
 shader = SubResource("Shader_ihg8s")
 
-[sub_resource type="Shader" id="Shader_pp0sw"]
+[sub_resource type="Shader" id="Shader_k3ls8"]
 code = "shader_type canvas_item;
 uniform vec4 tint : source_color;
 void fragment() {
@@ -175,24 +175,24 @@ void fragment() {
 	COLOR = vec4(tint.rgb, c.a * (1.0 - smoothstep(0.5, 1.0, UV.y)));
 }"
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_o6ww0"]
-shader = SubResource("Shader_pp0sw")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_isqvi"]
+shader = SubResource("Shader_k3ls8")
 shader_parameter/tint = Color(0.05, 0.045, 0.08, 1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mcn3a"]
-shader = SubResource("Shader_pp0sw")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ms8xo"]
+shader = SubResource("Shader_k3ls8")
 shader_parameter/tint = Color(0.05, 0.045, 0.08, 1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_y3gbx"]
-shader = SubResource("Shader_pp0sw")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mllwx"]
+shader = SubResource("Shader_k3ls8")
 shader_parameter/tint = Color(0.05, 0.045, 0.08, 1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ek55v"]
-shader = SubResource("Shader_pp0sw")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_swb3l"]
+shader = SubResource("Shader_k3ls8")
 shader_parameter/tint = Color(0.05, 0.045, 0.08, 1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_557bc"]
-shader = SubResource("Shader_pp0sw")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pp0sw"]
+shader = SubResource("Shader_k3ls8")
 shader_parameter/tint = Color(0.05, 0.045, 0.08, 1)
 
 [node name="C2" type="Node2D" unique_id=2085383280]
@@ -337,6 +337,22 @@ drop_weight_food = 1.0
 drop_weight_essence = 1.0
 sprite_faces = 1
 
+[node name="Wasp2" parent="Enemies" unique_id=123763089 instance=ExtResource("5_k3ls8")]
+z_index = -1
+position = Vector2(1552, 400)
+collision_layer = 4
+floor_max_angle = 0.87266463
+floor_snap_length = 0.0
+max_health = 1
+body_size = Vector2(16, 16)
+knockback = Vector2(90, -30)
+stompable = true
+drop_chance = 0.45
+drop_weight_coin = 5.0
+drop_weight_food = 1.0
+drop_weight_essence = 4.0
+sprite_faces = 1
+
 [node name="Puzzle" type="Node2D" parent="." unique_id=1853478571]
 
 [node name="H1" parent="Puzzle" unique_id=1727662780 instance=ExtResource("11_o6ww0")]
@@ -395,6 +411,19 @@ script = ExtResource("18_nyejd")
 position = Vector2(1448, 514)
 script = ExtResource("18_nyejd")
 style = "hang"
+
+[node name="PuenteMovil" parent="Puzzle" unique_id=1877666583 instance=ExtResource("11_o6ww0")]
+z_index = 2
+position = Vector2(1488, 480)
+tile_set = ExtResource("2_lvocd")
+width_tiles = 2
+travel = Vector2(112, 0)
+
+[node name="ArcaAlta" type="Node2D" parent="Puzzle" unique_id=405973149]
+z_index = -2
+position = Vector2(1792, 448)
+script = ExtResource("zb_chest")
+loot = "coin:10,essence:0:2"
 
 [node name="Decor" type="Node2D" parent="." unique_id=774575930]
 
@@ -465,7 +494,7 @@ centered = false
 offset = Vector2(-16.5, -55)
 
 [node name="BigRock_11" type="Sprite2D" parent="Decor" unique_id=1158508143]
-position = Vector2(1776, 544)
+position = Vector2(1680, 448)
 texture = ExtResource("25_ujrim")
 centered = false
 offset = Vector2(-16, -55)
@@ -566,7 +595,7 @@ flip_h = true
 
 [node name="willow_l_13" type="Sprite2D" parent="Props_b" unique_id=1148427284]
 modulate = Color(0.42639998, 0.49855998, 0.51331997, 1)
-position = Vector2(1672, 576)
+position = Vector2(1597, 578)
 scale = Vector2(1.55, 1.55)
 texture = SubResource("AtlasTexture_hc3l4")
 centered = false
@@ -689,7 +718,7 @@ offset = Vector2(-24.67, -126)
 
 [node name="pine_l_9" type="Sprite2D" parent="Props_m" unique_id=1823664136]
 modulate = Color(0.90999997, 0.925, 0.955, 1)
-position = Vector2(1848, 544)
+position = Vector2(1968, 544)
 texture = SubResource("AtlasTexture_1f6tt")
 centered = false
 offset = Vector2(-48, -122)
@@ -785,21 +814,11 @@ script = ExtResource("foliage_s")
 piece = 3
 in_front = true
 
-[node name="FrenteArbusto1" type="Sprite2D" parent="Follaje" unique_id=736739514]
-z_index = 2
-z_as_relative = false
-texture_filter = 1
-position = Vector2(96, 500)
-texture = ExtResource("29_mnk7g")
-centered = false
-script = ExtResource("foliage_s")
-in_front = true
-
 [node name="FrenteArbusto2" type="Sprite2D" parent="Follaje" unique_id=1450773633]
 z_index = 2
 z_as_relative = false
 texture_filter = 1
-position = Vector2(1380, 436)
+position = Vector2(1704, 352)
 texture = ExtResource("31_k3ls8")
 centered = false
 flip_h = true
@@ -813,7 +832,7 @@ visible = false
 z_index = 6
 z_as_relative = false
 texture_filter = 1
-material = SubResource("ShaderMaterial_o6ww0")
+material = SubResource("ShaderMaterial_isqvi")
 position = Vector2(-20, 556)
 scale = Vector2(2, 2)
 texture = ExtResource("33_ms8xo")
@@ -829,7 +848,7 @@ visible = false
 z_index = 6
 z_as_relative = false
 texture_filter = 1
-material = SubResource("ShaderMaterial_mcn3a")
+material = SubResource("ShaderMaterial_ms8xo")
 position = Vector2(120, 560)
 scale = Vector2(2, 2)
 texture = ExtResource("34_mllwx")
@@ -845,7 +864,7 @@ visible = false
 z_index = 6
 z_as_relative = false
 texture_filter = 1
-material = SubResource("ShaderMaterial_y3gbx")
+material = SubResource("ShaderMaterial_mllwx")
 position = Vector2(300, 668)
 scale = Vector2(2, 2)
 texture = ExtResource("34_mllwx")
@@ -863,7 +882,7 @@ visible = false
 z_index = 6
 z_as_relative = false
 texture_filter = 1
-material = SubResource("ShaderMaterial_ek55v")
+material = SubResource("ShaderMaterial_swb3l")
 position = Vector2(1250, 492)
 scale = Vector2(2, 2)
 texture = ExtResource("35_swb3l")
@@ -879,7 +898,7 @@ visible = false
 z_index = 6
 z_as_relative = false
 texture_filter = 1
-material = SubResource("ShaderMaterial_557bc")
+material = SubResource("ShaderMaterial_pp0sw")
 position = Vector2(1520, 556)
 scale = Vector2(2, 2)
 texture = ExtResource("33_ms8xo")
@@ -891,21 +910,3 @@ in_front = true
 fade_when_behind = false
 size_mult = 2
 flip = true
-
-[node name="PuenteMovil" parent="Puzzle" instance=ExtResource("11_o6ww0")]
-z_index = 2
-position = Vector2(1488, 480)
-tile_set = ExtResource("2_lvocd")
-width_tiles = 2
-travel = Vector2(112, 0)
-speed = 40.0
-
-[node name="ArcaAlta" type="Node2D" parent="Puzzle"]
-z_index = -2
-position = Vector2(1792, 448)
-script = ExtResource("zb_chest")
-loot = "coin:10,essence:0:2"
-
-[node name="Wasp2" parent="Enemies" instance=ExtResource("5_k3ls8")]
-position = Vector2(1552, 400)
-

@@ -107,10 +107,6 @@ region = Rect2(192, 550, 96, 122)
 atlas = ExtResource("20_px1yb")
 region = Rect2(4, 322, 92, 126)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_xs7tr"]
-atlas = ExtResource("20_px1yb")
-region = Rect2(192, 550, 96, 122)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_lnuku"]
 atlas = ExtResource("23_aqbto")
 region = Rect2(0, 0, 30, 64)
@@ -403,13 +399,6 @@ position = Vector2(984, 416)
 texture = SubResource("AtlasTexture_yehyu")
 centered = false
 offset = Vector2(-46, -126)
-
-[node name="pine_l_9" type="Sprite2D" parent="Props_m" unique_id=1306120862]
-modulate = Color(0.78999996, 0.825, 0.89500004, 1)
-position = Vector2(1368, 416)
-texture = SubResource("AtlasTexture_xs7tr")
-centered = false
-offset = Vector2(-48, -122)
 
 [node name="TallSign_31" type="Sprite2D" parent="Props_m" unique_id=1877656321]
 position = Vector2(56, 448)

@@ -330,6 +330,19 @@ loot = "potion,essence:0:2"
 [node name="Pinchos1" parent="Puzzle" unique_id=646596241 instance=ExtResource("hz")]
 position = Vector2(833, 624)
 
+[node name="TroncoB" parent="Puzzle" unique_id=779080790 instance=ExtResource("13_ley2k")]
+z_index = 2
+position = Vector2(1360, 448)
+tile_set = ExtResource("2_chl31")
+travel = Vector2(0, 0)
+crumble = true
+
+[node name="ArcaAlta" type="Node2D" parent="Puzzle" unique_id=338849725]
+z_index = -2
+position = Vector2(1584, 416)
+script = ExtResource("17_nk5ra")
+loot = "coin:10,essence:0:2"
+
 [node name="Decor" type="Node2D" parent="." unique_id=1896144357]
 
 [node name="PinkTallFlower_0" type="Sprite2D" parent="Decor" unique_id=51558605]
@@ -679,25 +692,3 @@ flip_h = true
 script = ExtResource("zone_s")
 piece = 3
 flip = true
-
-[node name="TroncoA" parent="Puzzle" instance=ExtResource("13_ley2k")]
-z_index = 2
-position = Vector2(1280, 480)
-tile_set = ExtResource("2_chl31")
-width_tiles = 3
-travel = Vector2(0, 0)
-crumble = true
-
-[node name="TroncoB" parent="Puzzle" instance=ExtResource("13_ley2k")]
-z_index = 2
-position = Vector2(1360, 448)
-tile_set = ExtResource("2_chl31")
-width_tiles = 3
-travel = Vector2(0, 0)
-crumble = true
-
-[node name="ArcaAlta" type="Node2D" parent="Puzzle"]
-z_index = -2
-position = Vector2(1584, 416)
-script = ExtResource("17_nk5ra")
-loot = "coin:10,essence:0:2"

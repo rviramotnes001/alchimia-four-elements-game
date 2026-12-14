@@ -26,11 +26,13 @@
 [ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="27_n5ibe"]
 [ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="28_5jl44"]
 [ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="29_l5x2k"]
+[ext_resource type="Texture2D" uid="uid://dlfgb6wd2iyve" path="res://art/Decorations/zones/b_column_00.png" id="31_ki4mj"]
+[ext_resource type="Texture2D" uid="uid://b5p0xdk0niqeq" path="res://art/Decorations/zones/b_statue_00.png" id="33_rxilq"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
+[ext_resource type="Script" uid="uid://0wu8v5p1htma" path="res://scripts/number_mural.gd" id="nm_s"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_slime.tscn" id="x72563_Pa"]
-[ext_resource type="Script" path="res://scripts/number_mural.gd" id="nm_s"]
-[ext_resource type="Script" path="res://scripts/zone_prop.gd" id="zone_s"]
 [ext_resource type="Script" uid="uid://d2ou2twce2t5u" path="res://scripts/water_seed.gd" id="zb_water_seed"]
+[ext_resource type="Script" uid="uid://bihsbyoi16yid" path="res://scripts/zone_prop.gd" id="zone_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bb4j4"]
 size = Vector2(32, 1280)
@@ -286,6 +288,24 @@ z_index = -2
 position = Vector2(440, 352)
 script = ExtResource("14_xft0d")
 loot = "essence:0:3,coin:10"
+
+[node name="MuralOfrenda" type="Node2D" parent="Puzzle" unique_id=782513826]
+position = Vector2(440, 352)
+script = ExtResource("nm_s")
+symbol = 2
+count = 3
+
+[node name="ArcaNicho" type="Node2D" parent="Puzzle" unique_id=1436414342]
+z_index = -2
+position = Vector2(1504, 384)
+script = ExtResource("14_xft0d")
+loot = "maxpotion,essence:0:3"
+
+[node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=968692533]
+z_index = -2
+position = Vector2(1504, 544)
+script = ExtResource("zb_water_seed")
+grow_tiles = 9
 
 [node name="Decor" type="Node2D" parent="." unique_id=403366207]
 
@@ -581,17 +601,19 @@ centered = false
 [node name="Enemies" type="Node2D" parent="." unique_id=1666814761]
 
 [node name="Rat1" parent="Enemies" unique_id=1493520279 instance=ExtResource("x72563_Pa")]
+z_index = -1
 position = Vector2(360, 462)
 collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(16, 11)
+body_size = Vector2(18, 12)
 stompable = true
 drop_chance = 0.55
 drop_weight_coin = 8.0
 drop_weight_food = 1.0
 drop_weight_essence = 1.0
+sprite_faces = 1
 
 [node name="Hints" type="Node2D" parent="." unique_id=1739972947]
 
@@ -601,34 +623,25 @@ script = ExtResource("hint_s")
 text_key = "HINT_B4"
 size = Vector2(420, 120)
 
-[node name="MuralOfrenda" type="Node2D" parent="Puzzle"]
-script = ExtResource("nm_s")
-position = Vector2(440, 352)
-symbol = 2
-count = 3
+[node name="DecorZona" type="Node2D" parent="." unique_id=1081972492]
 
-[node name="DecorZona" type="Node2D" parent="."]
-
-[node name="Columna" type="Sprite2D" parent="DecorZona"]
+[node name="Columna" type="Sprite2D" parent="DecorZona" unique_id=945793044]
+z_index = -2
+z_as_relative = false
+texture_filter = 1
 position = Vector2(1100, 369)
+texture = ExtResource("31_ki4mj")
+centered = false
 script = ExtResource("zone_s")
-piece = 0
 
-
-[node name="Estatua" type="Sprite2D" parent="DecorZona"]
+[node name="Estatua" type="Sprite2D" parent="DecorZona" unique_id=249928859]
+z_index = -2
+z_as_relative = false
+texture_filter = 1
 position = Vector2(1480, 449)
+texture = ExtResource("33_rxilq")
+centered = false
+flip_h = true
 script = ExtResource("zone_s")
 piece = 1
 flip = true
-
-[node name="ArcaNicho" type="Node2D" parent="Puzzle"]
-z_index = -2
-position = Vector2(1504, 384)
-script = ExtResource("14_xft0d")
-loot = "maxpotion,essence:0:3"
-
-[node name="SemillaAgua" type="Node2D" parent="Puzzle"]
-z_index = -2
-position = Vector2(1504, 544)
-script = ExtResource("zb_water_seed")
-grow_tiles = 9

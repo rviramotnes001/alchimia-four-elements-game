@@ -1,6 +1,6 @@
 # Bitácora de Alchimia: The Four Elements
 
-Resumen de todo lo hecho hasta ahora (actualizada 2026-12-07). Las entradas nuevas se agregan arriba de la sección "Historial" (más reciente primero; las entradas del 18-nov hacia abajo están en orden aproximado).
+Resumen de todo lo hecho hasta ahora (actualizada 2026-12-13). Las entradas nuevas se agregan arriba de la sección "Historial" (más reciente primero; las entradas del 18-nov hacia abajo están en orden aproximado).
 
 ## 1. Proyecto y herramientas
 - Godot 4.7.2, GDScript, Forward+, Jolt. Metroidvania 2D cozy. Diseño en `docs/GDD.md`.
@@ -743,10 +743,29 @@ Se recrean los enemigos del bosque con el estilo de Erek (arte en `art/Enemies/_
 - **Aprobado para el Capítulo 2**: al creador le gustaron mucho las salas con dos caminos; usar la misma receta y sumar un tercer camino que abra el Agua.
 - **Tileset nuevo con roca** (`art/Tiles/Forest/nuevo/`, los originales se conservan): la tierra profunda de abajo es la misma roca (bloques al azar), con fósiles y piedras enterradas (`art/Decorations/earth/ajustado/`) además de hongos y cristales; tierra más clara en las zonas oscuras (C, D, E, Gólem).
 
-## Qué sigue (al 12 dic)
-1. **Terminar tus ajustes a mano** en las salas (B3, C1, D3, D4 tienen cambios sin guardar) → guardarlos y unir `niveles` con `main`.
-2. **Llevar los dos caminos a más salas** del Capítulo 1 que siguen planas (A2–A4, B2–B4, C1–C5, D1–D2, E1, E3–E4), una zona a la vez, con plano primero.
-3. **Arena del Gólem**: suelo y decoración propios para la pelea final del capítulo.
-4. **Contenido de los cofres "para después"** y el puzzle del Capítulo 2 al que pertenecen las piezas.
-5. **Música de Suno** por zona cuando tengas tiempo (prompts listos).
-6. **Pendientes menores**: objetos viejos (pociones, carcaj, frutas) más simples que el arte nuevo; letrero y farol repetidos; `audio/CREDITOS.txt`; ataque nadando; escena de fin de capítulo.
+## Todas las salas planas con dos caminos (13 dic)
+- **Hechas** (commit pendiente hasta que el creador revise todas a mano): A2, B2, B3, B4, C1–C5, D1, D2, E1, E3, E4. Commits ya hechos de A2 (`1d75050`), zona B (`f51b114`), zona C (`3c53167`) y zona D (`6841f5c`); la zona E está sin commit.
+- **Lección de A2**: la primera versión (rocas sueltas flotando) no gustó y se revirtió. Lo que sí gusta: la receta de B1/D3 — repisas existentes o islas que llevan a **una repisa gruesa** con cofre, techos de roca colgando y nicho del Agua a la vista pero inalcanzable.
+- **Cada sala con algo propio de su zona** (pedido del creador tras ver la zona C "casi igual"):
+  - A2: repisa gruesa con cofre y avispa, techos, nicho del Agua sobre la entrada.
+  - B2: camino alto después de la reja D (isla + repisa con cofre y avispa). B3: la última isla alta pasa a repisa gruesa con cofre. B4 (descanso): solo techos y columna enmarcando las 3 rocas.
+  - C1 Orilla: troncos que se hunden (`crumble`, 4 tiles de ancho). C2 Puente roto: plataforma que va y viene + avispa. C3 Tras la cascada: cueva escondida con techo bajo, sin enemigos. C4 Cueva del río: techo de cueva y túnel con pinchos (techo a 5 filas: con menos, el salto chocaba y caía sobre los pinchos). C5 La presa: palanca con tiempo (8 s) que abre una reja chica en la repisa, con dintel encima.
+  - D1: puente de raíz hacia atrás con mandrágora enterrada. D2: subida en zigzag por 4 raíces que se rompen.
+  - E1: mirador, puente de piedra alto sobre el descenso. E3: plataforma larga que va y viene + dintel sobre la reja. E4: rincón escondido con cofre de pociones antes del Gólem.
+- **Reglas que se respetaron**: el camino alto nunca deja saltarse una reja (va después de la reja o lleva dintel); los puzzles, rejas y enemigos existentes no se movieron; los nichos del Agua no se alcanzan ni con dash. Todos los saltos se probaron con un bot (Godot 4.7.1 headless sobre una copia del proyecto).
+- **Nichos del Agua**: 1–2 por zona en C (C3, C4), D (D2) y E (E2, E4). En la zona B quedaron de más (B1, B2, B3, B4): decidir si se quita alguno.
+- **C5, trampa de la presa arreglada** (13 dic): desde las repisas altas se podía pegar a la palanca de la cornisa saltando, sin mover válvulas (la espada alcanza ~96 px hacia arriba al saltar, medido). Cornisa y palanca suben a -248, plataformas hasta nivel 4 (`max_level = 4`, va DESPUÉS de la línea `script` en el .tscn o Godot la ignora), muro de 12 tiles (si no, se brincaba desde la plataforma en nivel 4) y efectos nuevos de válvulas: solución mínima de 6 vueltas usando las 5 (Foso → Orilla der. → Orilla izq. → Alta der. → Alta izq. → Alta der.), sin estados de atasco (solver con regla nueva: "golpear la palanca" cuenta si estás ≤100 px abajo y al lado).
+- **Agua en el Capítulo 1**: revisado que nada del camino principal la necesita (palancas sin `needs_water`, antorchas sin targets, secretas opcionales, llaves solo para cofres, pozas abiertas de ≤40 px).
+- **Por revisar a mano**: cómo se ve todo con el arte real; tiempo de la palanca de C5; dificultad de las raíces de D2 (aguantan 0.6 s) y de la plataforma larga de E3 con la avispa.
+
+## Qué sigue (al 13 dic)
+Forma de trabajo: **una conversación nueva por tarea**.
+1. **Revisar a mano todas las salas nuevas** (A2, B2–B4, C1–C5, D1, D2, E1, E3, E4) y ajustar lo que no se vea bien → **commit de la zona E y de los ajustes**, y unir con `main`.
+2. **Lista de bugs y mejoras** que está anotando el creador: se trabaja en otra conversación.
+3. **Revisión de decoraciones**: recorrer cada sala y quitar o cambiar lo que esté "nomás porque sí"; cada adorno debe tener razón de estar (identidad de la zona, guiar la vista, contar algo).
+4. **Arte nuevo con Pixellab**: rehacer el **fondo (background)** y el **agua** para que combinen con el arte nuevo.
+5. **Mapa estilo metroidvania** (cuando sea su momento): que muestre dónde está Erek y cuánto falta para el final del capítulo. Tiene que verse **bonito**, no un esquema de cajas: diseñarlo con cuidado (arte propio, salas visitadas/no visitadas, marcas de cofres o lugares del Agua por decidir).
+6. **Arena del Gólem**: suelo y decoración propios para la pelea final.
+7. **Regreso al Capítulo 1 con el Agua** (decidido 13 dic): algunos cofres de los lugares del Agua guardarán **piezas clave para el Capítulo 2** (los demás, premios normales). Lugares: nichos con planta seca en A2, B1, B2, B3, B4, C3, C4, D2, E2, E4; salas secretas S4 (riego en B3) y S1 (Respiración acuática en C3); antorchas que el Agua apaga en C4, D1, E1, E4 (hoy no abren nada). Falta: decidir qué cofres llevan pieza y de qué puzzle; programar que la planta seca (`water_seed.gd`) crezca con el Agua (hoy no hace nada); comprobar que tras vencer al Gólem se pueda volver a las salas del Capítulo 1. Hoy los cofres de los nichos traen premio provisional (poción máxima + esencias).
+8. **Música de Suno** por zona cuando haya tiempo (prompts listos).
+9. **Pendientes menores**: objetos viejos (pociones, carcaj, frutas) más simples que el arte nuevo; letrero y farol repetidos; `audio/CREDITOS.txt`; ataque nadando; escena de fin de capítulo.

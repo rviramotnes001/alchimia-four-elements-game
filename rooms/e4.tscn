@@ -24,9 +24,9 @@
 [ext_resource type="Texture2D" uid="uid://7wsqfwjnloai" path="res://art/Decorations/Trees/Trees TileSet.png" id="29_fywja"]
 [ext_resource type="Texture2D" uid="uid://db36j40r7a7xm" path="res://art/Decorations/Bushes.png" id="30_ed5ja"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="31_acrsq"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="32_tcbp6"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="33_ij0ao"]
-[ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_igi7j"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="32_tcbp6"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="33_ij0ao"]
+[ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="34_igi7j"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="PackedScene" path="res://scenes/elemental_torch.tscn" id="tc"]
 [ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="zb_moving_platform"]
@@ -337,7 +337,7 @@ script = ExtResource("14_3wadu")
 z_index = -2
 position = Vector2(1736, 496)
 script = ExtResource("15_n8tld")
-loot = "potion,essence:0:3,coin:10"
+loot = "potion,essence:4:3,coin:10"
 
 [node name="Antorcha1" parent="Puzzle" unique_id=821424325 instance=ExtResource("tc")]
 position = Vector2(584, 496)
@@ -359,7 +359,7 @@ loot = "potion,potion,coin:5"
 z_index = -2
 position = Vector2(1896, 336)
 script = ExtResource("15_n8tld")
-loot = "maxpotion,essence:0:3"
+loot = "maxpotion,essence:4:3"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=946605131]
 z_index = -2
@@ -862,6 +862,7 @@ texture = ExtResource("33_ij0ao")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=126383040]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 

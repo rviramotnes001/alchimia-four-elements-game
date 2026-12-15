@@ -166,6 +166,24 @@ func reset_view() -> void:
 	zoom = Vector2.ONE
 
 
+# ---------------------------------------------------------------- Primer plano (momentos especiales)
+## La cámara se acerca rápido a un punto (p. ej. Erek levantando un objeto importante) y luego vuelve.
+## Zoom entero (2x) para que el pixel art quede nítido al terminar de acercarse.
+var _close := 0.0          # zoom del primer plano; 0 = sin primer plano
+var _close_w := 0.0        # 0..1: cuánto manda el primer plano (suave al entrar y salir)
+var _close_point := Vector2.ZERO
+var _close_level := 2.0
+
+
+func close_up(point: Vector2, level := 2.0) -> void:
+	_close = level
+	_close_point = point
+
+
+func end_close_up() -> void:
+	_close = 0.0
+
+
 func _update_blend(delta: float) -> void:
 	var goal_zoom := 1.0
 	var goal_focus := 0.0
@@ -185,7 +203,11 @@ func _update_blend(delta: float) -> void:
 		if absf(_zoom_value - goal_zoom) < 0.003:
 			_zoom_value = goal_zoom
 	_focus_weight = lerpf(_focus_weight, goal_focus, 1.0 - exp(-blend_speed * delta))
-	zoom = Vector2(_zoom_value, _zoom_value)
+	_close_w = move_toward(_close_w, 1.0 if _close > 0.0 else 0.0, delta * 3.0)
+	var cw := _close_w * _close_w * (3.0 - 2.0 * _close_w)  # arranca y frena suave
+	if _close > 0.0:
+		_close_level = _close
+	zoom = Vector2.ONE * lerpf(_zoom_value, _close_level, cw)
 	# Enfoque de combate: solo con zoom normal, para no mezclar efectos.
 	_combat_timer -= delta
 	if _combat_timer <= 0.0:
@@ -231,6 +253,8 @@ func _goal(delta: float) -> Vector2:
 		goal = goal.lerp(_show_point, _show_w)
 	if _zone != null and _zone.has_focus and _focus_weight > 0.0:
 		goal = goal.lerp(_zone.focus_world_point(), _focus_weight)
+	if _close_w > 0.0:
+		goal = goal.lerp(_close_point, _close_w * _close_w * (3.0 - 2.0 * _close_w))
 	return _clamp_to_limits(goal)
 
 

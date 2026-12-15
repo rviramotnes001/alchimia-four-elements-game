@@ -6,7 +6,10 @@ extends CharacterBody2D
 ## Se crea con Pickup.spawn(...) o Pickup.roll_loot(...).
 
 ## Esencia que sueltan los enemigos en el capítulo actual (0 = agua/azul, Capítulo 1).
-const CHAPTER_ESSENCE := 0
+## Esencia de alquimia (sin elemento): la del Capítulo 1. Las de los 4 elementos (0-3) llegan con cada elemento;
+## así nada del camino pide el Agua antes de tenerla (decidido por el creador, 14 dic).
+const ALCHEMY_ESSENCE := 4
+const CHAPTER_ESSENCE := ALCHEMY_ESSENCE
 enum Kind { COIN, HEART, ESSENCE, ARROW, KEY, POTION }
 
 const COIN_TEXTURES := {
@@ -24,10 +27,11 @@ const ESSENCE_TEXTURES := [
 	"res://art/UI/hud/essence_tierra.png",
 	"res://art/UI/hud/essence_fuego.png",
 	"res://art/UI/hud/essence_aire.png",
+	"res://art/UI/hud/essence_alquimia.png",
 ]
 
 ## Brillo de cada esencia (agua, tierra, fuego, aire): suave y del color del elemento.
-const ESSENCE_GLOW := [Color(0.35, 0.7, 1.0), Color(0.45, 0.9, 0.35), Color(1.0, 0.5, 0.2), Color(0.75, 0.6, 1.0)]
+const ESSENCE_GLOW := [Color(0.35, 0.7, 1.0), Color(0.45, 0.9, 0.35), Color(1.0, 0.5, 0.2), Color(0.75, 0.6, 1.0), Color(1.0, 0.8, 0.35)]
 
 ## Brillo de las monedas según su valor (bronce, plata, oro): más sutil que el de las esencias.
 const COIN_GLOW := {1: Color(1.0, 0.65, 0.35), 5: Color(0.8, 0.9, 1.0), 10: Color(1.0, 0.85, 0.4)}
@@ -53,6 +57,14 @@ const WORLD_SCALE := 0.6
 @export var persistent := false
 ## Llave: id de KeyDB (qué cofre abre).
 @export var key_id := "silver"
+## Objeto importante (llave, pieza de puzzle, mejora...): al RECOGERLO, venga de donde venga, Erek lo levanta con
+## el efecto ItemGet. Nunca desaparece solo y, si Erek sale de la sala sin recogerlo, se le da igual.
+## Las llaves y la poción de vida máxima ya lo son siempre; para objetos nuevos basta poner important = true.
+@export var important := false
+## Nombre que sale en el globo al recogerlo (clave de texts.csv o texto). Las llaves usan su nombre de KeyDB.
+@export var item_name := ""
+## Una línea de qué hace, para el cartel (clave de texts.csv o texto).
+@export var item_desc := ""
 
 var _age := 0.0
 var _bounces := 0
@@ -65,12 +77,17 @@ var _grab: Area2D
 
 
 ## Crea un recogible en `pos` con un saltito.
-static func spawn(parent: Node, pos: Vector2, p_kind: int, p_value: int = 1) -> Pickup:
+static func spawn(parent: Node, pos: Vector2, p_kind: int, p_value: int = 1, p_key_id := "") -> Pickup:
 	var p := Pickup.new()
 	p.kind = p_kind
 	p.value = p_value
-	parent.add_child(p)
-	p.global_position = pos
+	if p_key_id != "":
+		p.key_id = p_key_id  # antes de entrar al árbol: el dibujo y el color de la llave se eligen en _ready
+	# Se agrega en diferido: muchas veces se suelta dentro de un golpe (señal de colisión) y crear cuerpos ahí da
+	# error ("Can't change this state while flushing queries"). top_level: la posición ya es la del mundo.
+	p.top_level = true
+	p.position = pos
+	parent.add_child.call_deferred(p)
 	p.velocity = Vector2(randf_range(-55.0, 55.0), randf_range(-190.0, -140.0))
 	return p
 
@@ -124,7 +141,7 @@ func _ready() -> void:
 	if kind == Kind.ARROW or kind == Kind.KEY or kind == Kind.POTION:
 		_make_glow()
 	elif kind == Kind.ESSENCE:
-		_make_glow(ESSENCE_GLOW[clampi(value, 0, 3)], 1.15, 0.6)
+		_make_glow(ESSENCE_GLOW[clampi(value, 0, 4)], 1.15, 0.6)
 	elif kind == Kind.COIN:
 		_make_glow(COIN_GLOW.get(value, COIN_GLOW[1]), 1.0, 0.5)
 	if persistent:
@@ -145,7 +162,7 @@ func _texture_path() -> String:
 		Kind.HEART:
 			return FOOD_TEXTURES.get(value, FOOD_TEXTURES[1])
 		Kind.ESSENCE:
-			return ESSENCE_TEXTURES[clampi(value, 0, 3)]
+			return ESSENCE_TEXTURES[clampi(value, 0, 4)]
 		Kind.ARROW:
 			return ARROW_TEXTURE
 		Kind.KEY:
@@ -165,10 +182,10 @@ func _physics_process(delta: float) -> void:
 	if global_position.y > 4000.0:
 		queue_free()  # cayó fuera del mundo
 		return
-	if _age >= LIFETIME and not persistent:
+	if _age >= LIFETIME and not persistent and not is_important():
 		queue_free()
 		return
-	if _age > LIFETIME - BLINK_TIME and not persistent:
+	if _age > LIFETIME - BLINK_TIME and not persistent and not is_important():
 		_sprite.visible = int(_age * 12.0) % 2 == 0
 
 	var player := get_tree().get_first_node_in_group("player") as Node2D
@@ -289,26 +306,81 @@ func _try_collect(player: Node) -> bool:
 				return false  # con la vida llena se queda en el suelo por si la necesitas
 			player.heal(value)
 		Kind.KEY:
-			var w := get_tree().get_first_node_in_group("world")
-			var k := KeyDB.flag(key_id)
-			AudioManager.play_sfx(&"key_pickup", 0.0)
-			if w != null:
-				w.set_flag(k, int(w.get_flag(k, 0)) + 1)
-				if w.has_method("show_toast"):
-					w.show_toast(KeyDB.key_name(key_id))
+			_give_key()
 		Kind.POTION:
 			if value == 1:
-				player.max_health += 2 * Player.HP_UNIT
-				player.health = player.max_health
-				player.health_changed.emit(player.health, player.max_health)
+				_give_max_potion(player)
 			else:
 				player.add_consumable("potion")  # se guarda en el inventario (y se equipa si no llevas otro)
 				var w2 := get_tree().get_first_node_in_group("world")
 				if w2 != null and w2.has_method("show_toast"):
 					w2.show_toast(ConsumableDB.item_name("potion"))
 	_collected = true
+	if is_important():
+		# Lo levanta sobre la cabeza (rayos, chispas y nombre en un globo); el recogible desaparece al instante.
+		ItemGet.play(player as Player, _sprite.texture, _display_name(), _display_color(), _display_desc())
+		queue_free()
+		return true
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_sprite, "position:y", _sprite.position.y - 10.0, 0.18)
 	tw.tween_property(_sprite, "modulate:a", 0.0, 0.18)
 	tw.chain().tween_callback(queue_free)
 	return true
+
+
+# ---------------------------------------------------------------- Objetos importantes
+
+func is_important() -> bool:
+	return important or kind == Kind.KEY or (kind == Kind.POTION and value == 1)
+
+
+func _display_name() -> String:
+	if kind == Kind.KEY:
+		return KeyDB.key_name(key_id)
+	if kind == Kind.POTION and value == 1:
+		return tr("ITEM_MAXPOTION")
+	return tr(item_name) if item_name != "" else ""
+
+
+## Una línea de qué hace (cartel del objeto importante).
+func _display_desc() -> String:
+	if kind == Kind.KEY:
+		return tr("ITEMDESC_KEY")
+	if kind == Kind.POTION and value == 1:
+		return tr("ITEMDESC_MAXPOTION")
+	return tr(item_desc) if item_desc != "" else ""
+
+
+func _display_color() -> Color:
+	if kind == Kind.KEY:
+		return KeyDB.color(key_id)
+	if kind == Kind.POTION and value == 1:
+		return Color(1.0, 0.45, 0.5)
+	return Color(1.0, 0.9, 0.6)
+
+
+func _give_key() -> void:
+	var w := get_tree().get_first_node_in_group("world") if is_inside_tree() else null
+	if w != null:
+		var k := KeyDB.flag(key_id)
+		w.set_flag(k, int(w.get_flag(k, 0)) + 1)
+
+
+func _give_max_potion(player: Node) -> void:
+	player.max_health += 2 * Player.HP_UNIT
+	player.health = player.max_health
+	player.health_changed.emit(player.health, player.max_health)
+
+
+## Si la sala se descarga con un objeto importante sin recoger (Erek salió antes), se le da igual: nunca se pierde.
+func _exit_tree() -> void:
+	if _collected or not is_important() or Engine.is_editor_hint():
+		return
+	_collected = true
+	match kind:
+		Kind.KEY:
+			_give_key()
+		Kind.POTION:
+			var p := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
+			if p != null:
+				_give_max_potion(p)

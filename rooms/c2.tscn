@@ -24,10 +24,10 @@
 [ext_resource type="Texture2D" uid="uid://db36j40r7a7xm" path="res://art/Decorations/Bushes.png" id="28_oulfa"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="29_3cyjs"]
 [ext_resource type="Texture2D" uid="uid://cehe6fxfjnf2w" path="res://art/Decorations/foliage/ajustado/big_bush_00.png" id="29_mnk7g"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="30_rggdm"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="31_4pwja"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="30_rggdm"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="31_4pwja"]
 [ext_resource type="Texture2D" uid="uid://bjjtgdpicck08" path="res://art/Decorations/foliage/ajustado/big_bush_01.png" id="31_k3ls8"]
-[ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="32_8pseh"]
+[ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="32_8pseh"]
 [ext_resource type="Texture2D" uid="uid://cpwfxldwy5cn4" path="res://art/Decorations/foliage/ajustado/cliff_foliage_01.png" id="32_isqvi"]
 [ext_resource type="Texture2D" uid="uid://cbnn3bdhxath2" path="res://art/Decorations/foreground/fg_grass_00.png" id="33_ms8xo"]
 [ext_resource type="Texture2D" uid="uid://bbgrnwenkthug" path="res://art/Decorations/foreground/fg_grass_02.png" id="34_mllwx"]
@@ -423,7 +423,7 @@ travel = Vector2(112, 0)
 z_index = -2
 position = Vector2(1792, 448)
 script = ExtResource("zb_chest")
-loot = "coin:10,essence:0:2"
+loot = "coin:10,essence:4:2"
 
 [node name="Decor" type="Node2D" parent="." unique_id=774575930]
 
@@ -758,6 +758,7 @@ texture = ExtResource("31_4pwja")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=2007733962]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 

@@ -1,19 +1,23 @@
 class_name OfferingStone
 extends Node2D
-## Piedra de ofrendas (E2). Tiene grabado un símbolo y exige una cantidad EXACTA de esencias de agua.
+## Piedra de ofrendas (E2). Tiene grabado un símbolo y exige una cantidad EXACTA de esencias (de alquimia en el Capítulo 1).
 ## La cantidad está en un mural escondido en otra sala (el mismo símbolo + puntos). Se juega así:
 ##  - E (cerca): mete una esencia en la piedra (se ven como orbes).
-##  - Golpe de espada o flecha: ofrece lo depositado. Si la cantidad es exacta la piedra se enciende para siempre;
-##    si no, la piedra lo rechaza y DEVUELVE todas las esencias (no se pierde nada).
+##  - Si pasan JUDGE_DELAY segundos sin meter otra, la piedra juzga la ofrenda (ya no se golpea: al pelear cerca
+##    se activaba sin querer). Si la cantidad es exacta se enciende para siempre; si no, la rechaza y DEVUELVE
+##    todas las esencias (no se pierde nada).
 ## Cuando todas las piedras hermanas están encendidas se abren sus `targets`.
 
 @export var symbol: int = 0  # 0 gota, 1 hoja, 2 sol, 3 luna
 @export var required: int = 2
-@export var element: int = 0
+@export var element: int = Pickup.ALCHEMY_ESSENCE  # 4 = alquimia (Capítulo 1); 0-3 = elementos
 @export var targets: Array[NodePath] = []
+
+const JUDGE_DELAY := 2.0
 
 var pending := 0
 var lit := false
+var _judge_t := -1.0
 var _spr: Sprite2D
 var _sym: Sprite2D
 var _halo: Sprite2D
@@ -35,7 +39,7 @@ func _ready() -> void:
 	_halo.texture = TreeArt.soft_glow_texture(96)
 	_halo.material = TreeArt.additive()
 	_halo.position = Vector2(0, -26)
-	_halo.modulate = Color(0.3, 0.85, 1.0, 0.0)
+	_halo.modulate = Color(_col().r, _col().g, _col().b, 0.0)
 	add_child(_halo)
 	_sym = Sprite2D.new()
 	_sym.texture = load(ART + "symbol_%s.png" % SYMS[symbol])
@@ -72,6 +76,7 @@ func _ready() -> void:
 				b.interactable = null
 			_player = null)
 	_bubble = PromptBubble.attach(self, Vector2(0, -78))
+	add_to_group(&"hit_immune")
 	_flag = "offer:%s:%s" % [TreeArt.room_id_of(self), name]
 	var w := TreeArt.world_of(self)
 	if w != null and int(w.get_flag(_flag, 0)) > 0:
@@ -80,41 +85,35 @@ func _ready() -> void:
 	_refresh()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _judge_t >= 0.0:
+		_judge_t -= delta
+		if _judge_t < 0.0:
+			_judge()
 	if _bubble == null:
 		return
 	if lit or _player == null:
 		_bubble.show_bubble(false)
 		return
-	if _player.essence_counts[element] > 0:
-		_bubble.show_bubble(true, "!", "Depositar esencia")
-	elif pending > 0:
-		_bubble.show_bubble(true, "!", "Golpea para ofrecer")
-	else:
-		_bubble.show_bubble(true, "?", "Falta esencia")
+	_bubble.show_bubble(true, "!" if _player.essence_counts[element] > 0 else "?")
 
 
 func interact(player: Player) -> void:
 	if lit:
 		return
 	if player.essence_counts[element] <= 0:
-		var w := TreeArt.world_of(self)
-		if w != null and w.has_method("show_toast"):
-			w.show_toast("Necesitas esencias azules (las sueltan los enemigos del bosque)" if pending == 0 \
-				else "Golpea la piedra para ofrecer lo depositado")
+		if pending == 0:
+			player.say(tr("SAY_NEED_ESSENCE"))
 		return
 	player.add_essence(element, -1)
 	pending += 1
+	_judge_t = JUDGE_DELAY
 	AudioManager.play_sfx(&"essence_pickup", -5.0, 0.05)
 	_refresh()
-	_pulse(Color(0.4, 0.9, 1.0))
+	_pulse(_col())
 
 
-func on_element_hit(_element: int, source: Node) -> void:
-	on_plain_hit(source)
-
-
-func on_plain_hit(_source: Node) -> void:
+func _judge() -> void:
 	if lit or pending <= 0:
 		return
 	if pending == required:
@@ -125,7 +124,7 @@ func on_plain_hit(_source: Node) -> void:
 		AudioManager.play_sfx_or(&"puzzle_solved", -4.0, &"gate_open", -4.0)
 		pending = 0
 		_refresh()
-		_pulse(Color(0.6, 1.0, 1.0))
+		_pulse(_col().lerp(Color.WHITE, 0.4))
 		_open_if_all()
 	else:
 		# Cantidad equivocada: la piedra rechaza la ofrenda y devuelve las esencias.
@@ -176,5 +175,9 @@ func _draw() -> void:
 	# Orbes depositados, en fila sobre el símbolo.
 	for i in pending:
 		var x := (i - (pending - 1) * 0.5) * 9.0
-		draw_circle(Vector2(x, -74), 3.2, Color(0.35, 0.9, 1.0))
+		draw_circle(Vector2(x, -74), 3.2, _col())
 		draw_circle(Vector2(x - 0.8, -75), 1.1, Color(1, 1, 1, 0.85))
+
+
+func _col() -> Color:
+	return Pickup.ESSENCE_GLOW[clampi(element, 0, Pickup.ESSENCE_GLOW.size() - 1)]

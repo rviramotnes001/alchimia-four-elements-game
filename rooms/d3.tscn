@@ -23,13 +23,14 @@
 [ext_resource type="Texture2D" uid="uid://db36j40r7a7xm" path="res://art/Decorations/Bushes.png" id="26_uepsh"]
 [ext_resource type="Texture2D" uid="uid://dvus5a3847770" path="res://art/Decorations/Small Plant.png" id="27_7d7bs"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="28_1aa3e"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="29_kwouc"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="30_afust"]
-[ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="31_0hnr4"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="29_kwouc"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="30_afust"]
+[ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="31_0hnr4"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="PackedScene" uid="uid://di8xavhbkadj0" path="res://scenes/hazard.tscn" id="hz"]
 [ext_resource type="Script" uid="uid://d4b1q0ostqkbm" path="res://scripts/rune_mural.gd" id="rm_s"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_satyr.tscn" id="x85772_Pa"]
+[ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="mp_ret"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ejgog"]
 size = Vector2(32, 1408)
@@ -383,7 +384,7 @@ z_index = -2
 position = Vector2(1672, 576)
 script = ExtResource("15_if6oa")
 key = "cripta"
-loot = "maxpotion,coin:20,essence:0:3"
+loot = "maxpotion,coin:20,essence:4:3"
 
 [node name="Pinchos1" parent="Puzzle" unique_id=1290906731 instance=ExtResource("hz")]
 position = Vector2(952, 512)
@@ -396,13 +397,13 @@ script = ExtResource("rm_s")
 z_index = -2
 position = Vector2(712, 400)
 script = ExtResource("15_if6oa")
-loot = "coin:10,essence:0:2"
+loot = "coin:10,essence:4:2"
 
 [node name="ArcaCristal" type="Node2D" parent="Puzzle" unique_id=1361583581]
 z_index = -2
 position = Vector2(1336, 320)
 script = ExtResource("15_if6oa")
-loot = "maxpotion,coin:15,essence:0:3"
+loot = "maxpotion,coin:15,essence:4:3"
 
 [node name="Decor" type="Node2D" parent="." unique_id=1783911184]
 
@@ -834,6 +835,7 @@ texture = ExtResource("30_afust")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=1201454146]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 
@@ -865,3 +867,24 @@ position = Vector2(1672, 552)
 script = ExtResource("hint_s")
 text_key = "HINT_D3"
 size = Vector2(160, 110)
+
+[node name="Regreso" type="Node2D" parent="."]
+
+[node name="IslaRegreso1" parent="Regreso" instance=ExtResource("mp_ret")]
+z_index = 2
+position = Vector2(1424, 528)
+tile_set = ExtResource("2_4ntce")
+travel = Vector2(0, 0)
+
+[node name="IslaRegreso2" parent="Regreso" instance=ExtResource("mp_ret")]
+z_index = 2
+position = Vector2(448, 528)
+tile_set = ExtResource("2_4ntce")
+travel = Vector2(0, 0)
+
+[node name="IslaRegreso3" parent="Regreso" instance=ExtResource("mp_ret")]
+z_index = 2
+position = Vector2(432, 480)
+tile_set = ExtResource("2_4ntce")
+travel = Vector2(0, 0)
+

@@ -25,9 +25,9 @@
 [ext_resource type="Texture2D" uid="uid://cs0k3cm875s8y" path="res://art/Decorations/Tronco.png" id="29_n4pbr"]
 [ext_resource type="Texture2D" uid="uid://dvus5a3847770" path="res://art/Decorations/Small Plant.png" id="30_qvqr2"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="31_5syni"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="32_m33a7"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="33_hki87"]
-[ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_edl17"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="32_m33a7"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="33_hki87"]
+[ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="34_edl17"]
 [ext_resource type="PackedScene" path="res://scenes/elemental_torch.tscn" id="tc"]
 [ext_resource type="PackedScene" path="res://scenes/dam_shelf.tscn" id="shelf_d1"]
 [ext_resource type="Script" path="res://scripts/zone_prop.gd" id="zone_s"]
@@ -744,6 +744,7 @@ texture = ExtResource("33_hki87")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=1287342619]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 
@@ -802,7 +803,7 @@ speed = 36.0
 z_index = -2
 position = Vector2(272, 352)
 script = ExtResource("18_7e6o1")
-loot = "coin:10,essence:0:2"
+loot = "coin:10,essence:4:2"
 
 [node name="Mandrake3" parent="Enemies" instance=ExtResource("6_f67nn")]
 position = Vector2(384, 350)

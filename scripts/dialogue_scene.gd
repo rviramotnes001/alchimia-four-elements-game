@@ -27,6 +27,8 @@ var _typed := 0.0
 var _typed_chars := 0
 var _was_pressed := true
 var _skip := false
+var _more: Control  # flechita ▼ que late cuando la línea terminó y se puede seguir
+var _t := 0.0
 
 
 static func play(parent: Node, id: StringName) -> DialogueScene:
@@ -53,6 +55,14 @@ func _ready() -> void:
 	_name = _label(NAME_COLOR)
 	_text = _label(TEXT_COLOR)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_more = Control.new()
+	_more.size = Vector2(10, 8)
+	_more.position = Vector2(640.0 - 22.0, BAR_BOTTOM - 16.0)
+	_more.visible = false
+	_more.draw.connect(func() -> void:
+		var y := 0.0 if int(_t * 3.0) % 2 == 0 else 1.0
+		_more.draw_colored_polygon(PackedVector2Array([Vector2(0, y), Vector2(9, y), Vector2(4.5, y + 5)]), NAME_COLOR))
+	_bottom.add_child(_more)
 	_run()
 
 
@@ -86,8 +96,11 @@ func _run() -> void:
 		_show_line(i)
 		while _typing and not _skip:
 			await get_tree().process_frame
+		_more.visible = true
 		while not _skip and not _advance_edge():
 			await get_tree().process_frame
+		_more.visible = false
+		AudioManager.play_sfx(&"ui_move", -12.0)
 	_text.text = ""
 	_name.text = ""
 	_frame.modulate.a = 0.0
@@ -149,6 +162,9 @@ func _show_line(i: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_t += delta
+	if _more != null and _more.visible:
+		_more.queue_redraw()
 	if not _typing:
 		return
 	var total := _text.text.length()

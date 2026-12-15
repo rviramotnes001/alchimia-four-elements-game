@@ -17,7 +17,8 @@ const HD_POS := Vector2(1, -16)        # lienzo 64 a escala 0.5: pies abajo, cue
 const HD_SWING_POS := Vector2(1, -32)  # lienzo 128 a escala 0.5
 ## Cuerpo (64): nombre -> [velocidad, loop]
 const HD_BODY := {&"idle": [6.0, true], &"run": [12.0, true], &"jump": [8.0, false], &"apex": [8.0, false],
-	&"fall": [8.0, true], &"land": [16.0, false], &"hurt": [10.0, false], &"dead": [8.0, false], &"swim": [10.0, true]}
+	&"fall": [8.0, true], &"land": [16.0, false], &"hurt": [10.0, false], &"dead": [8.0, false], &"swim": [10.0, true],
+	&"interact": [14.0, false], &"crouch": [14.0, false], &"cast": [14.0, false], &"item_get": [12.0, false]}
 ## Golpes HD: cuadros con daño y duración relativa de cada cuadro (el tajo del dibujo nuevo está en el cuadro 5).
 const HD_SWINGS := {
 	&"swing1": {"active": Vector2i(5, 6), "dur": [1, 0.8, 0.8, 0.8, 0.6, 3.0, 2.0, 1, 1, 1, 1, 1]},

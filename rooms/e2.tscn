@@ -20,10 +20,10 @@
 [ext_resource type="Texture2D" uid="uid://38mkrt1io26o" path="res://art/Decorations/Big Rock.png" id="22_jd0np"]
 [ext_resource type="Texture2D" uid="uid://dvus5a3847770" path="res://art/Decorations/Small Plant.png" id="23_dofuo"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="24_p0cta"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="25_7de8x"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="25_7de8x"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_slime.tscn" id="26_iuwkn"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="26_o06tn"]
-[ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="27_ar3lb"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="26_o06tn"]
+[ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="27_ar3lb"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="Script" uid="uid://d4h22k663eir6" path="res://scripts/offering_stone.gd" id="off_s"]
 
@@ -290,13 +290,13 @@ script = ExtResource("11_nj2t3")
 z_index = -2
 position = Vector2(1368, 384)
 script = ExtResource("7_yhwh3")
-loot = "coin:12,essence:0:2"
+loot = "coin:12,essence:4:2"
 
 [node name="ArcaNicho" type="Node2D" parent="Puzzle" unique_id=1232019487]
 z_index = -2
 position = Vector2(104, 336)
 script = ExtResource("7_yhwh3")
-loot = "maxpotion,essence:0:3"
+loot = "maxpotion,essence:4:3"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=1236010770]
 z_index = -2
@@ -671,6 +671,7 @@ texture = ExtResource("26_o06tn")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=234203180]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 

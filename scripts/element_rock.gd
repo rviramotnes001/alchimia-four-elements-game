@@ -3,9 +3,9 @@ class_name ElementRock
 extends Node2D
 ## Gran roca elemental (vacía). Pulsa E cerca con esencias del elemento: las absorbe y la roca se va
 ## llenando y brillando. Cuando se llena abre `targets` y deja una marca en la partida.
-## Esencias azules (agua) = elemento del Capítulo 1; las sueltan los enemigos del bosque.
+## En el Capítulo 1 pide esencias de alquimia (doradas, sin elemento); las sueltan los enemigos y los cofres.
 
-@export var element: int = 0
+@export var element: int = Pickup.ALCHEMY_ESSENCE  # 4 = alquimia (Capítulo 1); 0-3 = elementos
 @export var required: int = 4
 @export var targets: Array[NodePath] = []
 ## Llave que se entrega (una sola vez) cuando TODAS las rocas hermanas con la misma `reward_key` están llenas.
@@ -32,7 +32,9 @@ func _ready() -> void:
 	_empty.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_empty)
 	_full = Sprite2D.new()
-	_full.texture = load("res://art/Decorations/Big Element Rock.png")
+	# Runas doradas si pide esencia de alquimia; turquesa (dibujo original) para la de Agua.
+	_full.texture = load("res://art/Decorations/Big Element Rock Gold.png" if element == Pickup.ALCHEMY_ESSENCE \
+		else "res://art/Decorations/Big Element Rock.png")
 	_full.centered = false
 	_full.offset = Vector2(-16, -61)
 	_full.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -43,11 +45,11 @@ func _ready() -> void:
 	_halo.material = TreeArt.additive()
 	_halo.position = Vector2(0, -30)
 	_halo.scale = Vector2.ONE * 1.6
-	_halo.modulate = Color(0.3, 0.8, 1.0, 0.0)
+	_halo.modulate = Color(_col().r, _col().g, _col().b, 0.0)
 	add_child(_halo)
 	_light = PointLight2D.new()
 	_light.texture = TreeArt.soft_glow_texture(128)
-	_light.color = Color(0.35, 0.85, 1.0)
+	_light.color = _col()
 	_light.texture_scale = 1.9
 	_light.energy = 0.0
 	_light.position = Vector2(0, -30)
@@ -88,7 +90,7 @@ func _process(_delta: float) -> void:
 		return
 	var near := _player != null and filled < required and not _depositing
 	var sym := "!" if (_player != null and _player.essence_counts[element] > 0) else "?"
-	_bubble.show_bubble(near, sym, "Depositar esencia" if sym == "!" else "Falta esencia")
+	_bubble.show_bubble(near, sym)
 
 
 func is_full() -> bool:
@@ -100,9 +102,7 @@ func interact(player: Player) -> void:
 		return
 	var have: int = player.essence_counts[element]
 	if have <= 0:
-		var w := TreeArt.world_of(self)
-		if w != null and w.has_method("show_toast"):
-			w.show_toast("Necesitas esencias azules (las sueltan los enemigos del bosque)")
+		player.say(tr("SAY_NEED_ESSENCE"))
 		return
 	_depositing = true
 	var n := mini(have, required - filled)
@@ -131,7 +131,7 @@ func _refresh(animate: bool) -> void:
 		var f := Sprite2D.new()
 		f.texture = TreeArt.soft_glow_texture(32)
 		f.material = TreeArt.additive()
-		f.modulate = Color(0.4, 0.9, 1.0, 0.9)
+		f.modulate = Color(_col().r, _col().g, _col().b, 0.9)
 		f.position = Vector2(0, -34)
 		add_child(f)
 		var t2 := create_tween().set_parallel(true)
@@ -157,11 +157,9 @@ func _grant_reward() -> void:
 	if int(w.get_flag(flag, 0)) > 0:
 		return
 	w.set_flag(flag, 1)
-	var k := KeyDB.flag(reward_key)
-	AudioManager.play_sfx(&"key_pickup", 0.0)
-	w.set_flag(k, int(w.get_flag(k, 0)) + 1)
-	if w.has_method("show_toast"):
-		w.show_toast("%s — abre algo que ya viste" % KeyDB.key_name(reward_key))
+	# La llave sale de la roca y cae al suelo: al recogerla, Erek la levanta (efecto de objeto importante).
+	AudioManager.play_sfx_or(&"puzzle_solved", -6.0, &"gate_open", -8.0)
+	Pickup.spawn(get_parent(), global_position + Vector2(0, -40), Pickup.Kind.KEY, 1, reward_key)
 
 
 func _open_targets() -> void:
@@ -177,3 +175,8 @@ func _open_targets() -> void:
 				all_full = false
 		if all_full:
 			t.set_open(true)
+
+
+## Color del brillo: el de la esencia que pide (dorado para la de alquimia).
+func _col() -> Color:
+	return Pickup.ESSENCE_GLOW[clampi(element, 0, Pickup.ESSENCE_GLOW.size() - 1)]

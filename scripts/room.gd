@@ -37,6 +37,8 @@ func _ready() -> void:
 	_add_foreground()
 	_tint_background()
 	_add_river()
+	_add_lake_life()
+	_river_fill()
 	_add_grass()
 	_fit_background()
 	get_viewport().size_changed.connect(_on_viewport_resized)
@@ -62,6 +64,7 @@ func _add_grass() -> void:
 		return
 	var g := GrassLayer.new()
 	g.name = "Grass"
+	g.z_index = 5  # delante de enemigos (z 4) y de Erek (z -1): les cubre los pies
 	add_child(g)
 	# Donde hay agua no crece pasto (el del fondo de una poza se vería delante del agua).
 	var waters: Array[Rect2] = []
@@ -70,6 +73,9 @@ func _add_grass() -> void:
 		if cs and cs.shape is RectangleShape2D:
 			var sz := (cs.shape as RectangleShape2D).size
 			waters.append(Rect2(to_local(cs.global_position) - sz * 0.5, sz))
+	# Ni sobre los picos: el pasto (z 5) los tapaba y se volvían una sorpresa.
+	for hz in find_children("*", "Hazard", true, false):
+		waters.append(Rect2(to_local((hz as Node2D).global_position) + Vector2(-22, -18), Vector2(44, 22)))
 	g.build(fg, hash(String(room_id)), waters)
 
 
@@ -79,11 +85,29 @@ func _apply_darkness() -> void:
 		return
 	var cm := CanvasModulate.new()
 	cm.name = "Ambient"
+	cm.color = ambient_color()
+	add_child(cm)
+
+
+## Color de la penumbra de la sala (el del CanvasModulate). Se puede pedir antes de que la sala esté lista.
+func ambient_color() -> Color:
+	if darkness <= 0.01:
+		return Color.WHITE
 	var dark_col := Color(0.30, 0.30, 0.56)
 	if SectorLook.has_look(_sector()):
 		dark_col = SectorLook.get_look(_sector()).get("ambient_dark", dark_col)
-	cm.color = Color(1, 1, 1).lerp(dark_col, darkness)
-	add_child(cm)
+	return Color(1, 1, 1).lerp(dark_col, darkness)
+
+
+## Lo que hay que leer siempre (enemigos, picos) no se apaga con la penumbra: self_modulate = 1 / penumbra,
+## así se ve con sus colores reales en todas las zonas. `n` es cualquier nodo dentro de la sala.
+static func unlit_color(n: Node) -> Color:
+	while n != null and not (n is Room):
+		n = n.get_parent()
+	if n == null:
+		return Color.WHITE
+	var c := (n as Room).ambient_color()
+	return Color(1.0 / maxf(c.r, 0.05), 1.0 / maxf(c.g, 0.05), 1.0 / maxf(c.b, 0.05))
 
 
 ## El cielo (CanvasLayer "Sky" del mundo) vira a azul-violeta noche según la oscuridad de la sala.
@@ -915,7 +939,92 @@ func _cover_below() -> void:
 					fg.set_cell(Vector2i(cd[1], y), ref_src, Vector2i(cd[3], k))
 
 
-const RIVER_TEXTURE := "res://art/Background/Forest/BGWater.png"
+const RIVER_TEXTURE := "res://art/Background/Forest/nuevo/BGWater.png"
+
+# ---------------------------------------------------------------- Fondo (decidido por el creador, 14 dic)
+## Fondo de Pixellab (art/Background/Forest/nuevo/): solo nubes, bosque del fondo y el río delante de él. La fila
+## de árboles cercanos (Layer2_BG01) está apagada en las salas: no quedaba bien con el arte nuevo.
+## Bajo el río sigue el agua hasta abajo (para que nunca se vea el cielo debajo): las últimas filas del dibujo del
+## agua repetidas hacia abajo, con la misma corriente, oscureciéndose a escalones. Antes era un rectángulo de un
+## solo color y se veía como una franja plana con un corte recto.
+const DEEP_ROWS := 36  # filas de abajo de nuevo/BGWater.png que se repiten
+
+
+## Lago vivo (reflejo del bosque, bruma y orilla, BgLake) y nubes que avanzan solas.
+func _add_lake_life() -> void:
+	if Engine.is_editor_hint():
+		return
+	for bg in find_children("*", "ParallaxBackground", false, false):
+		BgLake.apply(bg as ParallaxBackground, _sector())
+		var clouds := (bg as ParallaxBackground).get_node_or_null("Layer0_BGClouds") as ParallaxLayer
+		if clouds != null and get_node_or_null("CloudDrift") == null:
+			var d := BgLake.CloudDrift.new()
+			d.name = "CloudDrift"
+			d.layer = clouds
+			add_child(d)
+
+
+func _river_fill() -> void:
+	for bg in find_children("*", "ParallaxBackground", false, false):
+		var river := (bg as ParallaxBackground).get_node_or_null("LayerRiver") as ParallaxLayer
+		if river == null or river.get_node_or_null("Deep") != null:
+			continue
+		var img: Sprite2D = null
+		for c in river.get_children():
+			if c is Sprite2D:
+				img = c
+				break
+		if img == null or img.texture == null:
+			continue
+		var src := img.texture.get_image()
+		if src == null:
+			continue
+		if src.is_compressed():
+			src.decompress()
+		var rows := mini(DEEP_ROWS, src.get_height())
+		var band := src.get_region(Rect2i(0, src.get_height() - rows, src.get_width(), rows))
+		var deep := Sprite2D.new()
+		deep.name = "Deep"
+		deep.texture = ImageTexture.create_from_image(band)
+		deep.centered = false
+		deep.region_enabled = true
+		deep.region_rect = Rect2(0, 0, src.get_width(), 600)
+		deep.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		deep.modulate = img.modulate
+		deep.material = _deep_material()
+		# Empieza donde acaba el dibujo del agua (el agua ya no se funde por abajo: sigue en esta capa).
+		deep.position = Vector2(img.position.x, img.position.y + src.get_height() * img.scale.y)
+		river.add_child(deep)
+		river.move_child(deep, img.get_index() + 1)
+
+
+static var _deep_mat: ShaderMaterial = null
+
+static func _deep_material() -> ShaderMaterial:
+	if _deep_mat == null:
+		var sh := Shader.new()
+		sh.code = """shader_type canvas_item;
+// Agua honda: la misma corriente lenta que el río y más oscura hacia abajo, a escalones (pixel art, sin degradado).
+void fragment() {
+	vec2 px = TEXTURE_PIXEL_SIZE;
+	float row = floor(UV.y / px.y);
+	vec2 uv = UV;
+	uv.x += TIME * 0.012 + floor(sin(row * 0.5 + TIME * 0.9) + 0.5) * px.x;
+	vec4 c = texture(TEXTURE, uv);
+	float luma = dot(c.rgb, vec3(0.3, 0.59, 0.11));
+	vec3 teal = vec3(0.14, 0.80, 0.74) * (0.55 + luma * 0.55);
+	c.rgb = mix(c.rgb * 0.78, teal, 0.45);
+	float dark = floor(clamp(row / 90.0, 0.0, 1.0) * 4.0) / 4.0;
+	c.rgb *= 1.0 - dark * 0.35;
+	c.a *= 0.85;
+	COLOR = c * COLOR;
+}
+"""
+		_deep_mat = ShaderMaterial.new()
+		_deep_mat.shader = sh
+	return _deep_mat
+
+
 const RIVER_Y := 214.0        # altura (en pantalla, antes del parallax vertical) de la parte alta del río
 const RIVER_SCALE_Y := 0.8    # alto del río respecto al arte
 
@@ -981,7 +1090,7 @@ void fragment() {
 	vec3 teal = vec3(0.14, 0.80, 0.74) * (0.55 + luma * 0.55);
 	c.rgb = mix(c.rgb * 0.78, teal, 0.45);
 	c.rgb += vec3(0.30, 0.42, 0.42) * glint * 0.6;
-	float edge = smoothstep(0.0, 0.28, UV.y) * smoothstep(1.0, 0.55, UV.y);
+	float edge = smoothstep(0.0, 0.28, UV.y);  // solo se funde arriba (orilla); abajo sigue el agua honda
 	c.a *= edge * 0.85;
 	COLOR = c * COLOR;
 }
@@ -1041,7 +1150,8 @@ func _widen_layer(pl: ParallaxLayer) -> void:
 		return
 	# La capa con relleno verde (árboles cercanos) se agranda para que el arte cubra hasta abajo (fosos, bajo las
 	# colinas) y no se vea el relleno plano. Se ancla arriba, así la copa de los árboles queda a la misma altura.
-	if pl.get_children().any(func(n): return n is ColorRect):
+	# Solo la fila de árboles cercanos (su relleno se llama "Fill"); el agua honda del río también es un ColorRect.
+	if pl.get_node_or_null("Fill") is ColorRect:
 		for c in pl.get_children():
 			if c is Sprite2D:
 				(c as Sprite2D).scale *= BG_NEAR_SCALE

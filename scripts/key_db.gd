@@ -18,8 +18,25 @@ static func info(id: String) -> Dictionary:
 	return KEYS.get(id, KEYS["silver"])
 
 
+## Nombre traducido (translations/texts.csv: KEY_<ID>); si falta la clave, el nombre en español de la tabla.
 static func key_name(id: String) -> String:
-	return String(info(id)["name"])
+	var k := "KEY_%s" % id.to_upper()
+	var t := TranslationServer.translate(k)
+	return String(info(id)["name"]) if t == k else t
+
+
+## Pista corta de dónde está la llave (inventario). KEY_<ID>_HINT en texts.csv.
+static func hint(id: String) -> String:
+	var k := "KEY_%s_HINT" % id.to_upper()
+	var t := TranslationServer.translate(k)
+	return String(info(id)["hint"]) if t == k else t
+
+
+## Lo que dice Erek ante un cofre/puerta con esta cerradura sin tener la llave (KEY_<ID>_LOCK, con pista).
+static func lock_line(id: String) -> String:
+	var k := "KEY_%s_LOCK" % id.to_upper()
+	var t := TranslationServer.translate(k)
+	return TranslationServer.translate("SAY_LOCKED") % key_name(id) if t == k else t
 
 
 static func color(id: String) -> Color:

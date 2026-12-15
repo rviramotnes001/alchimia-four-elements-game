@@ -104,10 +104,10 @@ func _build_body() -> void:
 	body.sync_to_physics = false
 	var cs := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(_piece().size.x, 6)
+	rect.size = Vector2(_piece().size.x, 12)  # 12 px de grueso: con 6 Erek las atravesaba al caer rápido
 	cs.shape = rect
 	cs.one_way_collision = true
-	cs.position = Vector2(_piece().size.x * 0.5, 3)
+	cs.position = Vector2(_piece().size.x * 0.5, 6)
 	body.add_child(cs)
 	add_child(body)
 

@@ -1,3 +1,4 @@
+@tool
 class_name RuneMural
 extends Node2D
 ## Mural de pista: muestra los colores (en orden) que hay que golpear en una cerradura de runas de OTRA sala.
@@ -9,33 +10,67 @@ extends Node2D
 
 func _ready() -> void:
 	z_index = -2
-	PuzzleSpace.clear_decor(self, 40.0)
-	RuneMural.add_stand(self, height)  # pedestal de piedra hasta el suelo: el mural no flota
-	var s := Sprite2D.new()
-	s.texture = load("res://art/Puzzle/mural_frame.png")
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	s.position = Vector2(0, -height)
-	s.z_index = 0
-	add_child(s)
+	if not Engine.is_editor_hint():  # en el editor solo se dibuja (se ve la losa), no se esconde nada
+		PuzzleSpace.clear_decor(self, 40.0)
+	var compact := RuneMural.has_stone()
+	height = RuneMural.add_body(self, height)
 	var n := colors.size()
 	for i in n:
 		var g := Sprite2D.new()
-		g.texture = _gem(colors[i])
+		g.texture = _gem(colors[i], 10 if compact else 14)
 		g.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		g.position = Vector2((i - (n - 1) * 0.5) * 22.0, -height)
+		g.position = Vector2((i - (n - 1) * 0.5) * (13.0 if compact else 22.0), -height)
 		g.z_index = 1
 		add_child(g)
 
 
+## Losas de piedra tallada (Pixellab, 14 dic), apoyadas en el suelo; se alterna entre las dos según el nombre.
+## Cada una: [ruta, centro de la cara lisa en x respecto al centro del dibujo, alto de ese centro sobre el suelo].
+## La cara lisa mide ~39×20 px: los símbolos van compactos. Sin las losas se usa el marco viejo con pedestal.
+const STONES := [
+	["res://art/Decorations/alchemy/stone_tablet_00.png", 4.5, 45.5],
+	["res://art/Decorations/alchemy/stone_tablet_01.png", 4.0, 45.5],
+]
+
+
+static func has_stone() -> bool:
+	return ResourceLoader.exists(STONES[0][0])
+
+
+## Pone el cuerpo del mural (losa nueva o marco + pedestal) y devuelve la altura a la que van los símbolos.
+static func add_body(parent: Node2D, height: float) -> float:
+	if has_stone():
+		var st: Array = STONES[absi(hash(String(parent.name) + str(parent.position))) % STONES.size()]
+		if not ResourceLoader.exists(st[0]):
+			st = STONES[0]
+		var t: Texture2D = load(st[0])
+		var s := Sprite2D.new()
+		s.texture = t
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		s.centered = false
+		# La cara lisa queda centrada en x = 0; +2 px: la base se hunde en el pasto.
+		s.offset = Vector2(-roundf(t.get_width() / 2.0 + float(st[1])), -t.get_height() + 2.0)
+		parent.add_child(s)
+		return roundf(float(st[2]) - 2.0)
+	RuneMural.add_stand(parent, height)  # pedestal de piedra hasta el suelo: el mural no flota
+	var f := Sprite2D.new()
+	f.texture = load("res://art/Puzzle/mural_frame.png")
+	f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	f.position = Vector2(0, -height)
+	parent.add_child(f)
+	return height
+
+
 ## Gema redonda de 14 px con brillo, dibujada a mano (sin arte nuevo).
-static func _gem(c: Color) -> ImageTexture:
-	var img := Image.create(14, 14, false, Image.FORMAT_RGBA8)
-	for y in 14:
-		for x in 14:
-			var d := Vector2(x - 6.5, y - 6.5).length()
-			if d <= 6.5:
-				var col := c.darkened(0.25) if d > 5.0 else c
-				if x + y < 11 and d < 4.0:
+static func _gem(c: Color, size := 14) -> ImageTexture:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var r := (size - 1) * 0.5
+	for y in size:
+		for x in size:
+			var d := Vector2(x - r, y - r).length()
+			if d <= r:
+				var col := c.darkened(0.25) if d > r - 1.5 else c
+				if x + y < size * 0.8 and d < r * 0.6:
 					col = c.lightened(0.45)
 				img.set_pixel(x, y, col)
 	return ImageTexture.create_from_image(img)

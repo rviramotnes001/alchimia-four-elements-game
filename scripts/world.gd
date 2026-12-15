@@ -115,9 +115,9 @@ func _ready() -> void:
 		flags = new_game_flags.duplicate()
 		new_game_flags = {}
 	if _test_mode:
-		# Prueba de sala: todos los elementos desbloqueados y nada se guarda.
-		player.elemental.debug_unlock_all()  # elementos + chorro, respiración acuática y riego
-		show_toast("PRUEBA DE SALA (no se guarda)")
+		# Prueba de sala: nada se guarda. Erek empieza SIN elementos, como en el Capítulo 1 de verdad (antes se
+		# desbloqueaban todos y eso escondía cosas que pedían un elemento); F6 los desbloquea si hacen falta.
+		show_toast(tr("ROOM_TEST_MODE"))
 	_enter_room(checkpoint_room, start_spawn if checkpoint_id == &"" else &"default")
 	_move_to_checkpoint()
 	await get_tree().physics_frame
@@ -242,12 +242,12 @@ func _play_room_music(room_id: StringName) -> void:
 		AudioManager.play_music(&"bosque", 1.5, -6.0)
 
 
-## Al vencer al jefe: fanfarria corta y luego vuelve la música del bosque.
+## Al vencer al jefe: fanfarria corta y luego vuelve la música de la zona (zona_e en la arena).
 func play_victory_music() -> void:
 	AudioManager.play_music(&"victoria", 0.4, -4.0, false)
 	await get_tree().create_timer(15.5).timeout
 	if current_room != null and str(current_room.room_id) == "golem":
-		AudioManager.play_music(&"bosque", 2.0, -6.0)
+		_play_room_music(current_room.room_id)
 
 
 func _track_enemies(room_id: StringName) -> void:
@@ -412,6 +412,64 @@ func play_cutscene(id: StringName, once: bool = true, save_after: bool = false) 
 
 
 ## Diálogo cinemático con retratos (barras arriba/abajo). El jugador y el jefe se quedan quietos hasta que termine.
+# ------------------------------------------------------------------ Conversación (Erek quieto, sin HUD)
+## Mientras se lee o se habla (estelas, diálogos con retrato): Erek se queda en idle sin control, el HUD se
+## oculta, los enemigos esperan (Player.is_frozen) y el texto avanza solo cuando el jugador pulsa. Al terminar,
+## el control vuelve cuando se sueltan los botones, para que la pulsación que cierra no haga saltar ni atacar.
+## Las reacciones cortas ("me falta la llave") NO usan esto: son globos que no detienen a Erek.
+const TALK_BUTTONS: Array[StringName] = [&"jump", &"attack", &"interact", &"ui_accept", &"dash"]
+var _talks := 0
+var _hud_tween: Tween
+
+
+func begin_talk() -> void:
+	_talks += 1
+	if _talks > 1:
+		return
+	player.input_locked = true
+	player.velocity.x = 0.0
+	_fade_hud(false)
+
+
+func end_talk() -> void:
+	_talks = maxi(_talks - 1, 0)
+	if _talks > 0:
+		return
+	# Espera a que suelte los botones (como mucho medio segundo) antes de devolver el control.
+	var t := 0.0
+	while t < 0.5 and TALK_BUTTONS.any(func(a): return InputMap.has_action(a) and Input.is_action_pressed(a)):
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	if _talks == 0:
+		player.input_locked = false
+		_fade_hud(true)
+
+
+func is_talking() -> bool:
+	return _talks > 0
+
+
+## Conversación con globo (estelas, personajes del mundo): bloquea hasta que el jugador la cierra.
+func talk(speaker: Node2D, text: String, offset := Vector2(0, -40)) -> void:
+	begin_talk()
+	var b := SpeechBubble.talk(speaker, text, offset)
+	if b != null:
+		await b.closed
+	await end_talk()
+
+
+func _fade_hud(show: bool) -> void:
+	var hud := get_node_or_null("Hud") as CanvasLayer
+	if hud == null:
+		return
+	if _hud_tween:
+		_hud_tween.kill()
+	_hud_tween = create_tween().set_parallel(true)
+	for c in hud.get_children():
+		if c is CanvasItem:
+			_hud_tween.tween_property(c, "modulate:a", 1.0 if show else 0.0, 0.25)
+
+
 func play_dialogue(id: StringName, once: bool = true) -> void:
 	var flag := "dialogue_" + String(id)
 	if once and get_flag(flag, false):
@@ -422,10 +480,10 @@ func play_dialogue(id: StringName, once: bool = true) -> void:
 		push_warning("World: el diálogo '%s' no está registrado en Dialogues.LIST." % id)
 		return
 	_in_cutscene = true
-	player.input_locked = true  # el mundo sigue en marcha; solo se quedan quietos
+	begin_talk()  # el mundo sigue en marcha; Erek quieto en idle y sin HUD
 	var d := DialogueScene.play(self, id)
 	await d.finished
-	player.input_locked = false
+	await end_talk()
 	set_flag(flag, true)
 	_in_cutscene = false
 
@@ -494,8 +552,12 @@ func _apply_save(data: Dictionary) -> void:
 	checkpoint_id = StringName(str(data.get("checkpoint", "")))
 	player.coins = int(data.get("coins", 0))
 	var essences: Array = data.get("essences", [])
-	for i in mini(essences.size(), 4):
+	for i in mini(essences.size(), player.essence_counts.size()):
 		player.essence_counts[i] = int(essences[i])
+	# Partida de antes de la esencia de alquimia (4 valores): las "azules" del Capítulo 1 eran las del capítulo.
+	if essences.size() < player.essence_counts.size() and player.elemental.unlocked.is_empty():
+		player.essence_counts[Pickup.ALCHEMY_ESSENCE] += player.essence_counts[0]
+		player.essence_counts[0] = 0
 	var saved_hp := int(data.get("max_health", player.max_health))
 	if saved_hp < 50:  # partida vieja en medios corazones (6 = 100 puntos, +2 por contenedor = +20)
 		saved_hp = 100 + (saved_hp - 6) * Player.HP_UNIT
@@ -600,6 +662,13 @@ func _build_toast() -> void:
 	_hint.offset_top = 68.0
 	_hint.modulate.a = 0.0
 	layer.add_child(_hint)
+
+
+## Erek lo dice en un globo sobre su cabeza ("me falta la llave", "ya no hay fruta"...). Preferir esto a
+## show_toast para todo lo que sea una reacción a algo que el jugador intentó.
+func say(text: String, hold := -1.0) -> void:
+	if player != null and is_instance_valid(player):
+		player.say(text, hold)
 
 
 ## Texto breve arriba de la pantalla (checkpoint guardado, monedas recuperadas...).

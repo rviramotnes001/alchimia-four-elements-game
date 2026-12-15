@@ -15,9 +15,9 @@
 [ext_resource type="Texture2D" uid="uid://dcf3mw8nqd3ij" path="res://art/Decorations/Bigger Light.png" id="16_3uuho"]
 [ext_resource type="Texture2D" uid="uid://jecp3jttjxfm" path="res://art/Decorations/alchemy/alchemy_stele_01.png" id="19_6vgcu"]
 [ext_resource type="Texture2D" uid="uid://de1udxvbe2ypm" path="res://art/Decorations/Orange Flowers.png" id="19_rchwb"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="21_4krsj"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="21_4krsj"]
 [ext_resource type="Texture2D" uid="uid://dfes07qydfofu" path="res://art/Decorations/alchemy/alchemy_pedestal_00.png" id="21_e0b1b"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="22_fiww2"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="22_fiww2"]
 [ext_resource type="Script" uid="uid://bx47eycgq3y1u" path="res://scripts/pickup.gd" id="98_pickup"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="99_hint"]
 [ext_resource type="Script" uid="uid://bu5273u670arf" path="res://scripts/alchemy_prop.gd" id="alchemy_s"]
@@ -136,7 +136,7 @@ shape = SubResource("RectangleShape2D_e0b1b")
 [node name="Enemies" type="Node2D" parent="." unique_id=1713088175]
 
 [node name="Rat1" parent="Enemies" unique_id=1678757508 instance=ExtResource("4_ewvu0")]
-z_index = -1
+z_index = 4
 position = Vector2(344, 254)
 collision_layer = 4
 floor_max_angle = 0.87266463
@@ -151,7 +151,7 @@ drop_weight_essence = 1.0
 sprite_faces = 1
 
 [node name="Rat2" parent="Enemies" unique_id=1900999750 instance=ExtResource("4_ewvu0")]
-z_index = -1
+z_index = 4
 position = Vector2(760, 318)
 collision_layer = 4
 floor_max_angle = 0.87266463
@@ -287,6 +287,7 @@ texture = ExtResource("22_fiww2")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=1465933342]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 

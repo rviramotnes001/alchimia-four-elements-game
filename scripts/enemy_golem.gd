@@ -147,7 +147,7 @@ func take_damage(amount: int, from_x: float) -> void:
 		AudioManager.play_sfx(&"golem_roar", -3.0)
 		var w := get_tree().get_first_node_in_group("world")
 		if w != null and w.has_method("show_toast"):
-			w.show_toast("El Gólem se enfurece" if phase == 3 else "El agua empieza a brotar")
+			w.show_toast(tr("GOLEM_PHASE3") if phase == 3 else tr("GOLEM_PHASE2"))
 
 
 func _think(delta: float) -> void:
@@ -590,7 +590,7 @@ func _grant_water() -> void:
 		e.select(Elements.Type.WATER)
 	w.save_game()
 	if w.has_method("show_toast"):
-		w.show_toast("¡Obtuviste el elemento Agua!")
+		w.show_toast(tr("GOT_WATER"))
 		await get_tree().create_timer(3.2).timeout
 		if is_instance_valid(w):
-			w.show_toast("Capítulo 1 completado")
+			w.show_toast(tr("CHAPTER1_DONE"))

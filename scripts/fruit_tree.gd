@@ -81,8 +81,8 @@ func on_plain_hit(_source: Node) -> void:
 	# Probabilidad de que caiga una fruta (si aún quedan).
 	if _taken >= count:
 		var w0 := TreeArt.world_of(self)
-		if w0 != null and w0.has_method("show_toast"):
-			w0.show_toast("Este árbol ya no tiene fruta")
+		if w0 != null and w0.has_method("say"):
+			w0.say(tr("SAY_NO_FRUIT"))
 		return
 	if randf() > drop_chance:
 		return

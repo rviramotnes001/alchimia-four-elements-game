@@ -20,9 +20,9 @@
 [ext_resource type="Texture2D" uid="uid://7wsqfwjnloai" path="res://art/Decorations/Trees/Trees TileSet.png" id="25_i5f33"]
 [ext_resource type="Texture2D" uid="uid://db36j40r7a7xm" path="res://art/Decorations/Bushes.png" id="26_ycbkw"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="27_3cel6"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="28_j2cbm"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="29_4086y"]
-[ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="30_sa0i2"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="28_j2cbm"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="29_4086y"]
+[ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="30_sa0i2"]
 [ext_resource type="Script" uid="uid://n4abpyac0flv" path="res://scripts/platform_puzzle.gd" id="dam_s"]
 [ext_resource type="PackedScene" path="res://scenes/lift_platform.tscn" id="float_sc"]
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="gate_dm"]
@@ -425,7 +425,7 @@ open_height = 52.0
 z_index = -2
 position = Vector2(1440, 400)
 script = ExtResource("zb_chest")
-loot = "coin:10,essence:0:2"
+loot = "coin:10,essence:4:2"
 
 [node name="Decor" type="Node2D" parent="." unique_id=1029393572]
 
@@ -831,6 +831,7 @@ texture = ExtResource("29_4086y")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=1998584920]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 

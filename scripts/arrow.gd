@@ -39,8 +39,8 @@ func _physics_process(delta: float) -> void:
 
 func _on_area_entered(area: Area2D) -> void:
 	var target := area.get_parent()
-	if target == null:
-		return
+	if target == null or Usable.is_hit_blocked(target):
+		return  # las piezas de puzzle (palancas, válvulas, runas...) se usan con E; la flecha pasa de largo
 	var hit := false
 	var passes_through := false
 	if target.has_method("take_damage"):

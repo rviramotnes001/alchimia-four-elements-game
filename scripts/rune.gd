@@ -37,6 +37,18 @@ func _ready() -> void:
 	hb.add_child(cs)
 	add_child(hb)
 	set_lit(false)
+	if not Engine.is_editor_hint():
+		Usable.register(self, Vector2(0, -40))
+
+
+func use(player: Node) -> void:
+	on_plain_hit(player)
+
+
+## Con la cerradura ya resuelta no se muestra la tecla.
+func can_use(_player: Node) -> bool:
+	var l := get_node_or_null(lock)
+	return not (l != null and bool(l.get("solved")))
 
 
 func _show(name: String) -> void:

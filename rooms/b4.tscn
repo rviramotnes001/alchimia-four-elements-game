@@ -23,9 +23,9 @@
 [ext_resource type="Texture2D" uid="uid://db36j40r7a7xm" path="res://art/Decorations/Bushes.png" id="24_2338b"]
 [ext_resource type="Texture2D" uid="uid://cs0k3cm875s8y" path="res://art/Decorations/Tronco.png" id="25_rs88q"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="26_xnaoq"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="27_n5ibe"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="28_5jl44"]
-[ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="29_l5x2k"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="27_n5ibe"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="28_5jl44"]
+[ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="29_l5x2k"]
 [ext_resource type="Texture2D" uid="uid://dlfgb6wd2iyve" path="res://art/Decorations/zones/b_column_00.png" id="31_ki4mj"]
 [ext_resource type="Texture2D" uid="uid://b5p0xdk0niqeq" path="res://art/Decorations/zones/b_statue_00.png" id="33_rxilq"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
@@ -287,10 +287,10 @@ speed = 36.0
 z_index = -2
 position = Vector2(440, 352)
 script = ExtResource("14_xft0d")
-loot = "essence:0:3,coin:10"
+loot = "essence:4:3,coin:10"
 
 [node name="MuralOfrenda" type="Node2D" parent="Puzzle" unique_id=782513826]
-position = Vector2(440, 352)
+position = Vector2(440, 464)
 script = ExtResource("nm_s")
 symbol = 2
 count = 3
@@ -299,7 +299,7 @@ count = 3
 z_index = -2
 position = Vector2(1504, 384)
 script = ExtResource("14_xft0d")
-loot = "maxpotion,essence:0:3"
+loot = "maxpotion,essence:4:3"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=968692533]
 z_index = -2
@@ -574,6 +574,7 @@ texture = ExtResource("28_5jl44")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=1791318632]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 

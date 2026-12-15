@@ -24,9 +24,9 @@
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="29_0aprj"]
 [ext_resource type="Texture2D" uid="uid://db36j40r7a7xm" path="res://art/Decorations/Bushes.png" id="29_epsp4"]
 [ext_resource type="Texture2D" uid="uid://cs0k3cm875s8y" path="res://art/Decorations/Tronco.png" id="30_7euye"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="30_llq7n"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="31_qqo8o"]
-[ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_3djan"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="30_llq7n"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="31_qqo8o"]
+[ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="34_3djan"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="Script" uid="uid://0wu8v5p1htma" path="res://scripts/number_mural.gd" id="nm_s"]
 [ext_resource type="Script" uid="uid://cjbjhipun2jk5" path="res://scripts/secret_door.gd" id="sd_door"]
@@ -326,7 +326,7 @@ z_index = -2
 position = Vector2(1160, 416)
 script = ExtResource("19_kt3hh")
 key = "cascada"
-loot = "heart:2,essence:0:3"
+loot = "heart:2,essence:4:3"
 
 [node name="MuralOfrenda" type="Node2D" parent="Puzzle" unique_id=1860571466]
 position = Vector2(790, 512)
@@ -349,7 +349,7 @@ loot = "maxpotion,coin:10"
 z_index = -2
 position = Vector2(56, 416)
 script = ExtResource("19_kt3hh")
-loot = "maxpotion,essence:0:3"
+loot = "maxpotion,essence:4:3"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=1035474406]
 z_index = -2
@@ -667,6 +667,7 @@ texture = ExtResource("31_qqo8o")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=354780610]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 

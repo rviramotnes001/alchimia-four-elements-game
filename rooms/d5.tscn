@@ -21,13 +21,14 @@
 [ext_resource type="Texture2D" uid="uid://db36j40r7a7xm" path="res://art/Decorations/Bushes.png" id="21_fheba"]
 [ext_resource type="Texture2D" uid="uid://cs0k3cm875s8y" path="res://art/Decorations/Tronco.png" id="22_3k05j"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="23_ve8af"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="24_x48p8"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="25_7nab0"]
-[ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="26_k347i"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="24_x48p8"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="25_7nab0"]
+[ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="26_k347i"]
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="gate_pl"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_guardian.tscn" id="guardian_s"]
 [ext_resource type="Script" uid="uid://dw6qgjlc8jvdp" path="res://scripts/pillar_puzzle.gd" id="pil_s"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_mandrake.tscn" id="x9000_Pa"]
+[ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="mp_ret"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a64ew"]
 size = Vector2(32, 1280)
@@ -329,7 +330,7 @@ targets = Array[NodePath]([NodePath("../PuertaPilares")])
 z_index = -2
 position = Vector2(568, 432)
 script = ExtResource("11_7e56o")
-loot = "coin:12,essence:0:2"
+loot = "coin:12,essence:4:2"
 
 [node name="Decor" type="Node2D" parent="." unique_id=394077723]
 
@@ -710,6 +711,7 @@ texture = ExtResource("25_7nab0")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=1826980763]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 
@@ -733,3 +735,12 @@ motion_mirroring = Vector2(400, 0)
 position = Vector2(0, 196)
 texture = ExtResource("26_k347i")
 centered = false
+
+[node name="Regreso" type="Node2D" parent="."]
+
+[node name="IslaRegreso1" parent="Regreso" instance=ExtResource("mp_ret")]
+z_index = 2
+position = Vector2(352, 512)
+tile_set = ExtResource("2_mjcda")
+travel = Vector2(0, 0)
+

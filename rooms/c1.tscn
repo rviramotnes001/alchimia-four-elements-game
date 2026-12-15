@@ -28,10 +28,10 @@
 [ext_resource type="Texture2D" uid="uid://dvus5a3847770" path="res://art/Decorations/Small Plant.png" id="31_gskfh"]
 [ext_resource type="Texture2D" uid="uid://dh2c6b1vlalyh" path="res://art/Decorations/zones/c_waterwheel_00.png" id="32_5n3x3"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="32_itmyq"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="33_88utv"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="34_c5n7t"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="33_88utv"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="34_c5n7t"]
 [ext_resource type="Texture2D" uid="uid://bb3ptlbpp3by1" path="res://art/Decorations/zones/c_leafpile_00.png" id="34_v8opn"]
-[ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="35_d7tqv"]
+[ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="35_d7tqv"]
 [ext_resource type="PackedScene" uid="uid://di8xavhbkadj0" path="res://scenes/hazard.tscn" id="hz"]
 [ext_resource type="Script" uid="uid://bihsbyoi16yid" path="res://scripts/zone_prop.gd" id="zone_s"]
 
@@ -219,7 +219,7 @@ shape = SubResource("RectangleShape2D_gx5i4")
 [node name="Enemies" type="Node2D" parent="." unique_id=246383148]
 
 [node name="Wolf1" parent="Enemies" unique_id=934950990 instance=ExtResource("5_1a0ng")]
-z_index = -1
+z_index = 4
 position = Vector2(520, 622)
 collision_layer = 4
 floor_max_angle = 0.87266463
@@ -233,7 +233,7 @@ drop_weight_food = 3.0
 sprite_faces = 1
 
 [node name="Rat2" parent="Enemies" unique_id=30529271 instance=ExtResource("7_pr1ki")]
-z_index = -1
+z_index = 4
 position = Vector2(968, 542)
 collision_layer = 4
 floor_max_angle = 0.87266463
@@ -248,7 +248,7 @@ drop_weight_essence = 1.0
 sprite_faces = 1
 
 [node name="Rat3" parent="Enemies" unique_id=1920924989 instance=ExtResource("7_pr1ki")]
-z_index = -1
+z_index = 4
 position = Vector2(1416, 574)
 collision_layer = 4
 floor_max_angle = 0.87266463
@@ -263,7 +263,7 @@ drop_weight_essence = 1.0
 sprite_faces = 1
 
 [node name="Rat4" parent="Enemies" unique_id=1518936391 instance=ExtResource("7_pr1ki")]
-z_index = -1
+z_index = 4
 position = Vector2(328, 622)
 collision_layer = 4
 floor_max_angle = 0.87266463
@@ -325,7 +325,7 @@ z_index = -2
 position = Vector2(408, 576)
 script = ExtResource("17_nk5ra")
 key = "raiz"
-loot = "potion,essence:0:2"
+loot = "potion,essence:4:2"
 
 [node name="Pinchos1" parent="Puzzle" unique_id=646596241 instance=ExtResource("hz")]
 position = Vector2(833, 624)
@@ -334,6 +334,15 @@ position = Vector2(833, 624)
 z_index = 2
 position = Vector2(1360, 448)
 tile_set = ExtResource("2_chl31")
+width_tiles = 2
+travel = Vector2(0, 0)
+crumble = true
+
+[node name="TroncoB2" parent="Puzzle" unique_id=1010504799 instance=ExtResource("13_ley2k")]
+z_index = 2
+position = Vector2(1303.28, 466.93)
+tile_set = ExtResource("2_chl31")
+width_tiles = 2
 travel = Vector2(0, 0)
 crumble = true
 
@@ -341,7 +350,7 @@ crumble = true
 z_index = -2
 position = Vector2(1584, 416)
 script = ExtResource("17_nk5ra")
-loot = "coin:10,essence:0:2"
+loot = "coin:10,essence:4:2"
 
 [node name="Decor" type="Node2D" parent="." unique_id=1896144357]
 
@@ -635,6 +644,7 @@ texture = ExtResource("34_c5n7t")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=578201766]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 

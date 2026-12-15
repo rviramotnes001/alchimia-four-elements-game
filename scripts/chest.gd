@@ -39,14 +39,14 @@ func _ready() -> void:
 	if key != "":
 		var g := Sprite2D.new()
 		g.name = "KeyGlow"
-		g.texture = TreeArt.soft_glow_texture(32)
+		g.texture = TreeArt.soft_glow_texture(12)  # antes 32: el halo se veía como una luz grande sobre el cofre
 		g.material = TreeArt.additive()
-		g.modulate = Color(KeyDB.color(key), 0.55)
+		g.modulate = Color(KeyDB.color(key), 0.35)
 		g.position = Vector2(0, -17)
 		add_child(g)
 		var tw := create_tween().set_loops()
-		tw.tween_property(g, "modulate:a", 0.2, 0.9).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(g, "modulate:a", 0.6, 0.9).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(g, "modulate:a", 0.1, 1.1).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(g, "modulate:a", 0.35, 1.1).set_trans(Tween.TRANS_SINE)
 	var area := Area2D.new()
 	area.collision_layer = 0
 	area.collision_mask = 2
@@ -82,13 +82,11 @@ func _process(_delta: float) -> void:
 		return
 	var near := _player != null and not opened and not _busy
 	var sym := "!"
-	var txt := "Abrir"
 	if near and key != "":
 		var w := TreeArt.world_of(self)
 		if w == null or int(w.get_flag(_key_flag(), 0)) <= 0:
-			sym = "?"  # falta la llave
-			txt = "Falta: %s" % KeyDB.key_name(key)
-	_bubble.show_bubble(near, sym, txt)
+			sym = "?"  # falta la llave (al intentarlo, Erek dice cuál)
+	_bubble.show_bubble(near, sym)
 
 
 func _key_flag() -> String:
@@ -103,8 +101,8 @@ func interact(player: Player) -> void:
 		var have := int(w.get_flag(_key_flag(), 0)) if w != null else 0
 		if have <= 0:
 			_shake()
-			if w != null and w.has_method("show_toast"):
-				w.show_toast("Necesitas la %s" % KeyDB.key_name(key) + (" — " + String(KeyDB.info(key)["hint"]) if String(KeyDB.info(key)["hint"]) != "" else ""))
+			AudioManager.play_sfx_or(&"puzzle_wrong", -14.0, &"rune_hit", -10.0)
+			player.say(KeyDB.lock_line(key))
 			return
 		w.set_flag(_key_flag(), have - 1)
 	_open()
@@ -197,6 +195,5 @@ func _rise_item(kind: int, value: int, key_id := "silver") -> void:
 	var tw := create_tween()
 	tw.tween_property(s, "position:y", -42.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func():
-		var pk := Pickup.spawn(get_parent(), s.global_position + Vector2(0, 6), kind, value)
-		pk.key_id = key_id
+		Pickup.spawn(get_parent(), s.global_position + Vector2(0, 6), kind, value, key_id)
 		s.queue_free())

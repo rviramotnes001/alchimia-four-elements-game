@@ -7,11 +7,12 @@ const CREAM := Color("fff4dc")
 const GOLD := Color("ffd27a")
 const DIM := Color(1, 1, 1, 0.5)
 const OUTLINE := Color(0.06, 0.04, 0.03, 0.95)
-const ESSENCE_NAMES_ES := ["Esencia de agua", "Esencia de tierra", "Esencia de fuego", "Esencia de aire"]
-const ESSENCE_NAMES_EN := ["Water essence", "Earth essence", "Fire essence", "Air essence"]
+const ESSENCE_NAMES_ES := ["Esencia de agua", "Esencia de tierra", "Esencia de fuego", "Esencia de aire", "Esencia de alquimia"]
+const ESSENCE_NAMES_EN := ["Water essence", "Earth essence", "Fire essence", "Air essence", "Alchemy essence"]
 const ESSENCE_ICONS := [
 	"res://art/UI/hud/essence_agua.png", "res://art/UI/hud/essence_tierra.png",
 	"res://art/UI/hud/essence_fuego.png", "res://art/UI/hud/essence_aire.png",
+	"res://art/UI/hud/essence_alquimia.png",
 ]
 
 var _root: Control
@@ -141,9 +142,9 @@ func _collect() -> void:
 		var n := int(world.get_flag(KeyDB.flag(id), 0)) if world != null else 0
 		if n > 0:
 			var info := KeyDB.info(id)
-			_items.append({"section": _t("Llaves", "Keys"), "name": info["name"], "icon": KeyDB.texture_path(id),
+			_items.append({"section": _t("Llaves", "Keys"), "name": KeyDB.key_name(id), "icon": KeyDB.texture_path(id),
 					"tint": KeyDB.color(id).lerp(Color.WHITE, 0.4), "count": n, "rot": true,
-					"desc": String(info["hint"]) if String(info["hint"]) != "" else _t("Abre un cofre concreto. Se gasta al usarla.", "Opens one specific chest. Used up on opening.")})
+					"desc": KeyDB.hint(id) if KeyDB.hint(id) != "" else _t("Abre un cofre concreto. Se gasta al usarla.", "Opens one specific chest. Used up on opening.")})
 	if player != null:
 		for cid in player.consumables:
 			var cd := ConsumableDB.info(String(cid))
@@ -152,11 +153,11 @@ func _collect() -> void:
 					"icon": cd["icon"], "tint": Color.WHITE, "count": player.consumables[cid], "id": String(cid),
 					"desc": ConsumableDB.desc(String(cid)) + _t("\n\nAceptar: equipar\nY / E: usar ahora\nEn juego: %s\n(%s cambia de elemento)" % [InputGlyphs.action_text(&"use_item"), InputGlyphs.action_text(&"element_wheel")], "\n\nAccept: equip\nY / E: use now\nIn game: %s\n(%s switches element)" % [InputGlyphs.action_text(&"use_item"), InputGlyphs.action_text(&"element_wheel")])})
 		var names: Array = ESSENCE_NAMES_ES if Localization.language == "es" else ESSENCE_NAMES_EN
-		for i in 4:
+		for i in player.essence_counts.size():
 			if player.essence_counts[i] > 0:
 				_items.append({"section": _t("Esencias", "Essences"), "name": names[i], "icon": ESSENCE_ICONS[i],
 						"tint": Color.WHITE, "count": player.essence_counts[i],
-						"desc": _t("Deposítala en una piedra elemental de su color.", "Place it in a matching elemental stone.")})
+						"desc": _t("Deposítala en una piedra elemental de su color.", "Place it in a matching elemental stone.") if i != Pickup.ALCHEMY_ESSENCE else _t("Esencia sin elemento. Las rocas y piedras antiguas del bosque la absorben.", "Essence with no element. The forest's ancient rocks and stones absorb it.")})
 		_items.append({"section": _t("Cartera", "Wallet"), "name": _t("Monedas", "Coins"),
 				"icon": "res://art/UI/hud/coin.png", "tint": Color.WHITE, "count": player.coins,
 				"desc": _t("Para comprar en tiendas.", "To buy in shops.")})

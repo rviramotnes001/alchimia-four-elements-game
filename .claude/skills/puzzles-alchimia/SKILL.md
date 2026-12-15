@@ -51,10 +51,13 @@ Números para calcular alcances (revisa `scripts/player.gd` por si cambiaron):
 - Objetivo alto "solo con flecha": su caja debe quedar por encima de lo que alcanza la espada saltando y
   dentro de la altura de flecha desde el punto de disparo pensado.
 
-Piezas (escenas en `scenes/`, scripts en `scripts/`):
+Piezas (escenas en `scenes/`, scripts en `scripts/`). Desde el 14 dic palancas, válvulas, runas, árboles de color
+y pilares se usan con **E** (grupo `usable`, `use()`): Erek tiene que poder pararse a ≤26 px en horizontal y con la
+pieza a ≤64 px sobre sus pies. La espada y las flechas ya NO las activan (solo las dianas, con flecha). Al diseñar
+alcances, usa esa regla en vez de "golpe saltando":
 | Pieza | Script / escena | Uso |
 |---|---|---|
-| Palanca | `water_switch.tscn` | `one_shot`, `targets`, `inverse_targets`, `auto_reset_time` (cuenta atrás con aviso), `arrow_only` (= **diana**, símbolo rojo/blanco, la espada rebota) |
+| Palanca | `water_switch.tscn` | se usa con **E** de pie junto a ella; `one_shot`, `targets`, `inverse_targets`, `auto_reset_time` (cuenta atrás con aviso), `arrow_only` (= **diana**, símbolo rojo/blanco, solo flechas, la espada rebota) |
 | Grupo de palancas | `lever_group.gd` | abre cuando TODAS están activas a la vez (dianas con tiempo) |
 | Compuerta | `gate.tscn` | `height_tiles`, `open_height`, `closed_y`; recuerda su estado |
 | Placa de presión | `pressure_plate.tscn` | `latch_time` |

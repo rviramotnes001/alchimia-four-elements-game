@@ -25,9 +25,9 @@
 [ext_resource type="Texture2D" uid="uid://38mkrt1io26o" path="res://art/Decorations/Big Rock.png" id="29_4wbu6"]
 [ext_resource type="Texture2D" uid="uid://dvus5a3847770" path="res://art/Decorations/Small Plant.png" id="30_1krck"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="31_j63ns"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="32_e58kc"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="33_c12k7"]
-[ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_pxpdm"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="32_e58kc"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="33_c12k7"]
+[ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="34_pxpdm"]
 [ext_resource type="Script" uid="uid://cjbjhipun2jk5" path="res://scripts/secret_door.gd" id="sd_door"]
 [ext_resource type="PackedScene" path="res://scenes/irrigation_point.tscn" id="sd_irr"]
 [ext_resource type="Script" uid="uid://dwupskyefcb0" path="res://scripts/waterfall_anim.gd" id="wfanim_1"]
@@ -346,7 +346,7 @@ count = 2
 z_index = -2
 position = Vector2(744, 432)
 script = ExtResource("19_s5k04")
-loot = "key:raiz,essence:0:3"
+loot = "key:raiz,essence:4:3"
 
 [node name="Alta1" parent="Puzzle" unique_id=882499823 instance=ExtResource("13_u63nn")]
 z_index = 2
@@ -373,13 +373,13 @@ speed = 36.0
 z_index = -2
 position = Vector2(1144, 496)
 script = ExtResource("19_s5k04")
-loot = "potion,coin:10,essence:0:2"
+loot = "potion,coin:10,essence:4:2"
 
 [node name="ArcaNicho" type="Node2D" parent="Puzzle" unique_id=506308255]
 z_index = -2
 position = Vector2(40, 576)
 script = ExtResource("19_s5k04")
-loot = "maxpotion,essence:0:3"
+loot = "maxpotion,essence:4:3"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=1204089375]
 z_index = -2
@@ -609,6 +609,7 @@ texture = ExtResource("33_c12k7")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=1779023105]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 

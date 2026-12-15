@@ -5,6 +5,10 @@ extends Node
 ## Se dibuja en una capa propia que sigue la cámara, así la oscuridad de la sala (CanvasModulate) no lo apaga.
 ## Uso: var b := PromptBubble.attach(self, Vector2(0, -46)); b.show_bubble(true, "!")
 
+const FONT := preload("res://art/Font/Kenney Mini.ttf")
+## Botones del mando en texto corto (la tecla se dibuja pequeña; los íconos del atlas eran muy grandes).
+const PAD_SHAPES := ["Triangle", "Square", "Circle", "Cross"]
+
 var symbol := "!"
 var label := ""
 var _layer: CanvasLayer
@@ -41,6 +45,9 @@ func _process(delta: float) -> void:
 	if _owner2d == null or _node == null:
 		return
 	_node.global_position = _owner2d.global_position + _offset + Vector2(0, roundf(sin(_t * 3.0)))
+	# Erek sin control (diálogo, cámara mostrando una puerta, levantando un objeto): sin avisos.
+	var p := get_tree().get_first_node_in_group("player")
+	_node.visible = not (p != null and p.has_method("is_frozen") and p.is_frozen())
 	if _node.scale.x > 0.0:
 		_node.queue_redraw()
 
@@ -64,29 +71,56 @@ func show_bubble(value: bool, sym := "!", text := "") -> void:
 
 
 func _draw_bubble() -> void:
-	# Solo la tecla/botón de interactuar (según el dispositivo activo) y el texto de la acción.
-	# symbol "?" = falta algo: se dibuja atenuado.
-	var cream := Color(0.97, 0.9, 0.66)
+	# Tecla pequeña y plana (11 px, sin brillo) con la letra/botón de interactuar según el dispositivo.
+	# Antes se dibujaba la tecla del atlas (26x27 px, casi la altura de Erek) con una etiqueta: se veía enorme.
+	# symbol "?" = falta algo: se dibuja atenuada (el porqué lo dice Erek en un globo al intentarlo).
 	var dim := symbol == "?"
-	var tint := Color(1, 1, 1, 0.55) if dim else Color.WHITE
-	var font := ThemeDB.fallback_font
-	var tex := InputGlyphs.action_glyph(&"interact")
-	var gw := 0.0
-	if tex != null:
-		gw = tex.get_size().x
-	elif InputMap.has_action(&"interact"):
-		gw = InputGlyphs.action_text(&"interact").length() * 6.0 + 4.0
-	var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x if label != "" else 0.0
-	var total := gw + (4.0 + tw if label != "" else 0.0)
-	var x := -total * 0.5
-	var mid := -8.0
-	if tex != null:
-		_node.draw_texture(tex, Vector2(x, mid - tex.get_size().y * 0.5), tint)
-	elif InputMap.has_action(&"interact"):
-		var txt := InputGlyphs.action_text(&"interact")
-		_node.draw_string(font, Vector2(x + 1, mid + 5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.6))
-		_node.draw_string(font, Vector2(x, mid + 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, cream * tint)
-	if label != "":
-		var lx := x + gw + 4.0
-		_node.draw_string(font, Vector2(lx + 1, mid + 5), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.75))
-		_node.draw_string(font, Vector2(lx, mid + 4), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, cream * tint)
+	var a := 0.5 if dim else 1.0
+	var font: Font = FONT
+	var txt := InputGlyphs.action_text(&"interact") if InputMap.has_action(&"interact") else "E"
+	var pad := InputGlyphs.using_gamepad
+	var shape := txt if pad and txt in PAD_SHAPES else ""
+	var tw := 5.0 if shape != "" else font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	var w := maxf(11.0, ceilf(tw) + 5.0)
+	var r := Rect2(-floorf(w * 0.5), -12, w, 11)
+	var edge := Color(0.13, 0.09, 0.08, 0.9 * a)
+	var face := Color(0.27, 0.21, 0.19, a)
+	var low := Color(0.18, 0.13, 0.12, a)
+	var ink := Color(0.97, 0.9, 0.66, a)
+	if pad:
+		# Botón redondo (8 lados en píxeles).
+		_node.draw_rect(Rect2(r.position + Vector2(2, 0), Vector2(r.size.x - 4, r.size.y)), edge)
+		_node.draw_rect(Rect2(r.position + Vector2(0, 2), Vector2(r.size.x, r.size.y - 4)), edge)
+		_node.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2, r.size.y - 2)), edge)
+		_node.draw_rect(Rect2(r.position + Vector2(2, 1), Vector2(r.size.x - 4, r.size.y - 2)), face)
+		_node.draw_rect(Rect2(r.position + Vector2(1, 2), Vector2(r.size.x - 2, r.size.y - 4)), face)
+	else:
+		_node.draw_rect(Rect2(r.position + Vector2(1, 0), Vector2(r.size.x - 2, r.size.y)), edge)
+		_node.draw_rect(Rect2(r.position + Vector2(0, 1), Vector2(r.size.x, r.size.y - 2)), edge)
+		_node.draw_rect(r.grow(-1), face)
+		_node.draw_rect(Rect2(r.position.x + 1, r.end.y - 3, r.size.x - 2, 2), low)  # borde inferior de la tecla
+	if shape != "":
+		_draw_pad_shape(shape, r.position + Vector2(floorf(w * 0.5) - 2.0, 3.0), ink)
+		return
+	_node.draw_string(font, Vector2(r.position.x + floorf((w - tw) * 0.5), r.position.y + 8), txt,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 8, ink)
+
+
+## Símbolos de PlayStation en 5x5 píxeles (esquina superior izquierda en `o`).
+func _draw_pad_shape(shape: String, o: Vector2, c: Color) -> void:
+	var px := []
+	match shape:
+		"Triangle":
+			px = [Vector2(2, 0), Vector2(1, 1), Vector2(3, 1), Vector2(1, 2), Vector2(3, 2), Vector2(0, 3), Vector2(4, 3),
+				Vector2(0, 4), Vector2(1, 4), Vector2(2, 4), Vector2(3, 4), Vector2(4, 4)]
+		"Square":
+			for i in 5:
+				px.append_array([Vector2(i, 0), Vector2(i, 4), Vector2(0, i), Vector2(4, i)])
+		"Circle":
+			px = [Vector2(1, 0), Vector2(2, 0), Vector2(3, 0), Vector2(0, 1), Vector2(4, 1), Vector2(0, 2), Vector2(4, 2),
+				Vector2(0, 3), Vector2(4, 3), Vector2(1, 4), Vector2(2, 4), Vector2(3, 4)]
+		"Cross":
+			for i in 5:
+				px.append_array([Vector2(i, i), Vector2(4 - i, i)])
+	for p in px:
+		_node.draw_rect(Rect2(o + p, Vector2.ONE), c)

@@ -25,10 +25,10 @@
 [ext_resource type="Texture2D" uid="uid://7wsqfwjnloai" path="res://art/Decorations/Trees/Trees TileSet.png" id="29_q2pan"]
 [ext_resource type="Texture2D" uid="uid://db36j40r7a7xm" path="res://art/Decorations/Bushes.png" id="30_k1ljl"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="31_evb2q"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="32_hx28j"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="33_6o5ug"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="32_hx28j"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="33_6o5ug"]
 [ext_resource type="Texture2D" uid="uid://bhp7rddohrp1p" path="res://art/Decorations/zones/d_mushroom_giant_00.png" id="34_1g32g"]
-[ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="34_u7taw"]
+[ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="34_u7taw"]
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="gate_lp"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="Script" uid="uid://c6lkmibboth8f" path="res://scripts/lamp_puzzle.gd" id="lamp_s"]
@@ -367,7 +367,7 @@ speed = 36.0
 
 [node name="Runa2" type="Node2D" parent="Puzzle" unique_id=890942569]
 z_index = -2
-position = Vector2(320, 500)
+position = Vector2(320, 580)
 script = ExtResource("9_g4w6q")
 tree_kind = "pine_s"
 tree_col = 2
@@ -427,7 +427,7 @@ script = ExtResource("lamp_s")
 targets = Array[NodePath]([NodePath("../PuertaLamparas")])
 
 [node name="RepisaRuna" parent="Puzzle" unique_id=68253847 instance=ExtResource("shelf_d4")]
-position = Vector2(320, 500)
+position = Vector2(320, 580)
 
 [node name="Decor" type="Node2D" parent="." unique_id=451395142]
 
@@ -888,6 +888,7 @@ texture = ExtResource("33_6o5ug")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=1719512922]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 

@@ -35,6 +35,7 @@ func _ready() -> void:
 	_show(false)
 	if Engine.is_editor_hint():
 		return
+	Usable.register(self, Vector2(0, -40))
 	if get_node_or_null("Hurtbox") == null:
 		var hb := Area2D.new()
 		hb.name = "Hurtbox"
@@ -57,6 +58,10 @@ func _show(on: bool) -> void:
 
 func on_element_hit(_element: int, source: Node) -> void:
 	on_plain_hit(source)
+
+
+func use(player: Node) -> void:
+	on_plain_hit(player)
 
 
 func on_plain_hit(_source: Node) -> void:

@@ -25,10 +25,10 @@
 [ext_resource type="Texture2D" uid="uid://db36j40r7a7xm" path="res://art/Decorations/Bushes.png" id="28_y7ugt"]
 [ext_resource type="Texture2D" uid="uid://38mkrt1io26o" path="res://art/Decorations/Big Rock.png" id="29_hoq7w"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="30_j8o0w"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="31_r1qjd"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="32_dmmdn"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="31_r1qjd"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="32_dmmdn"]
 [ext_resource type="Texture2D" uid="uid://djashlbhp36gr" path="res://art/Decorations/zones/e_shrine_00.png" id="32_prp2i"]
-[ext_resource type="Texture2D" uid="uid://pjnx5dmtnfwl" path="res://art/Background/Forest/BGWater.png" id="33_uafim"]
+[ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="33_uafim"]
 [ext_resource type="Texture2D" uid="uid://cq3pga1c1bra3" path="res://art/Decorations/zones/e_reeds_00.png" id="34_jdv71"]
 [ext_resource type="PackedScene" uid="uid://di8xavhbkadj0" path="res://scenes/hazard.tscn" id="hz"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_satyr.tscn" id="x85772_Pa"]
@@ -447,7 +447,7 @@ travel = Vector2(192, 0)
 z_index = -2
 position = Vector2(1616, 448)
 script = ExtResource("zb_chest")
-loot = "coin:10,essence:0:2"
+loot = "coin:10,essence:4:2"
 
 [node name="Decor" type="Node2D" parent="." unique_id=66026252]
 
@@ -891,6 +891,7 @@ texture = ExtResource("32_dmmdn")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=762063037]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 

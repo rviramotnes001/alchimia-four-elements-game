@@ -15,7 +15,7 @@ signal arrows_changed(current: int, maximum: int)
 signal arrows_empty
 signal consumables_changed
 
-enum State { NORMAL, ATTACK, HURT, DEAD }
+enum State { NORMAL, ATTACK, HURT, DEAD, USE }
 enum Weapon { SWORD, BOW }
 
 @export_group("Movimiento")
@@ -151,6 +151,17 @@ func _ready() -> void:
 
 ## Sin control (diálogos): no se mueve ni actúa, pero el mundo sigue vivo.
 var input_locked := false
+## Animación fija mientras dure un momento especial (p. ej. &"item_get"); vacía = animación normal.
+var pose: StringName = &""
+
+
+## Erek está quieto sin control: diálogo, la cámara enseñando una puerta, o levantando un objeto importante.
+## Mientras tanto los enemigos esperan y no le hacen daño.
+func is_frozen() -> bool:
+	if input_locked:
+		return true
+	var cam := PixelCamera.current(self) if is_inside_tree() else null
+	return cam != null and cam.is_showing()
 
 
 func _physics_process(delta: float) -> void:
@@ -166,8 +177,7 @@ func _physics_process(delta: float) -> void:
 
 	match state:
 		State.NORMAL, State.ATTACK:
-			var cam := PixelCamera.current(self)
-			if input_locked or (cam != null and cam.is_showing()):
+			if is_frozen():
 				_apply_gravity(delta)  # diálogo: sin control, se queda quieto en idle
 				velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta)
 			else:
@@ -181,7 +191,12 @@ func _physics_process(delta: float) -> void:
 		State.DEAD:
 			_apply_gravity(delta)
 			velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta)
+		State.USE:
+			_apply_gravity(delta)
+			velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta)
+			_use_tick(delta)
 
+	_update_usable()
 	_prev_vy = velocity.y
 	_try_step_up(delta)
 	var was_floor := _grounded()
@@ -310,17 +325,19 @@ func _move(delta: float) -> void:
 		var fric := ground_friction if on_floor else air_friction
 		velocity.x = move_toward(velocity.x, 0.0, fric * delta)
 
-	# Interactuar (E)
-	if state == State.NORMAL and interactable != null and Input.is_action_just_pressed("interact"):
-		if interactable.has_method("interact"):
+	# Interactuar (E): primero lo que tiene su propia zona (cofres, estelas...), si no, la pieza de puzzle más cercana.
+	if state == State.NORMAL and Input.is_action_just_pressed("interact"):
+		if interactable != null and interactable.has_method("interact"):
 			interactable.interact(self)
+		elif _usable != null and on_floor and not swimming:
+			_start_use(_usable)
 
 	# Usar el consumible equipado (Q / cruceta arriba)
 	if state == State.NORMAL and Input.is_action_just_pressed("use_item") and equipped_consumable != "":
 		if not use_consumable(equipped_consumable):
 			var w := get_tree().get_first_node_in_group("world")
-			if w != null and w.has_method("show_toast"):
-				w.show_toast("Ya tienes la vida llena")
+			if w != null and w.has_method("say"):
+				w.say(tr("SAY_FULL_HEALTH"))
 
 	# Cambiar de arma (espada <-> arco)
 	if state == State.NORMAL and Input.is_action_just_pressed("weapon_swap"):
@@ -525,7 +542,10 @@ func _start_cast(element: int) -> void:
 	_arrow_fired = false
 	_swing_element = Elements.NONE
 	_cast_element = element
-	sprite.play("bow_attack" if _grounded() else "bow_attack_air")
+	if _grounded() and sprite.sprite_frames.has_animation(&"cast"):
+		sprite.play(&"cast")  # empuja con la palma; el poder sale en CAST_RELEASE_FRAME
+	else:
+		sprite.play("bow_attack" if _grounded() else "bow_attack_air")
 	attack_started.emit()
 
 
@@ -542,7 +562,7 @@ func _tint_weapon(element: int) -> void:
 
 func _on_animation_finished() -> void:
 	if state == State.ATTACK and (sprite.animation in PlayerCombo.anims() \
-			or sprite.animation in ["bow_attack", "bow_attack_air"]):
+			or sprite.animation in ["bow_attack", "bow_attack_air", "cast"]):
 		if _combo_queued and sprite.animation in PlayerCombo.anims() and _combo_step < PlayerCombo.SWINGS.size() - 1:
 			_start_attack(_combo_step + 1)
 		else:
@@ -598,7 +618,8 @@ func _on_frame_changed() -> void:
 		AudioManager.play_sfx(step_id, -26.0 if step_id == &"step_water" else 4.0, 0.1)
 	if state == State.ATTACK and not _arrow_fired:
 		if (sprite.animation == "bow_attack" and sprite.frame >= bow_release_frame) \
-				or (sprite.animation == "bow_attack_air" and sprite.frame >= bow_release_frame_air):
+				or (sprite.animation == "bow_attack_air" and sprite.frame >= bow_release_frame_air) \
+				or (sprite.animation == "cast" and sprite.frame >= CAST_RELEASE_FRAME):
 			_fire_arrow()
 	if not sprite.animation in PlayerCombo.anims() or state != State.ATTACK:
 		return
@@ -618,6 +639,8 @@ func _on_sword_hit(area: Area2D) -> void:
 	var target := area.get_parent()
 	if target == null or target in _hit_targets:
 		return
+	if Usable.is_hit_blocked(target):
+		return  # las piezas de puzzle se usan con E, no con la espada
 	var reacts := target.has_method("on_element_hit") and _swing_element != Elements.NONE
 	var plain := target.has_method("on_plain_hit") and _swing_element == Elements.NONE
 	if not target.has_method("take_damage") and not reacts and not plain:
@@ -667,6 +690,8 @@ func _hit_stop() -> void:
 func take_hit(from_x: float, damage: int = 1, with_knockback: bool = true) -> void:
 	if state == State.DEAD or _invulnerable > 0.0 or _dash_t > 0.0:
 		return
+	if is_frozen() and with_knockback:
+		return  # quieto mirando una puerta, un diálogo o un objeto: nadie le hace daño (el ahogo sí cuenta)
 	health = maxi(health - damage * HP_UNIT, 0)
 	health_changed.emit(health, max_health)
 	var cam := PixelCamera.current(self)
@@ -700,7 +725,7 @@ const REST_ARROWS := 5
 ## Píxeles que se hunde el dibujo en una pendiente de 45°.
 const SLOPE_SINK := 3.0
 ## Esencias por elemento (índice = Elements.Type: agua, tierra, fuego, aire).
-var essence_counts: Array[int] = [0, 0, 0, 0]
+var essence_counts: Array[int] = [0, 0, 0, 0, 0]  # agua, tierra, fuego, aire, alquimia (Pickup.ALCHEMY_ESSENCE)
 ## Consumibles guardados {id: cantidad} y el equipado (se usa con la acción `use_item`).
 var consumables: Dictionary = {}
 var equipped_consumable := ""
@@ -738,14 +763,17 @@ func add_coins(amount: int) -> void:
 
 
 func add_essence(element: int, amount: int = 1) -> void:
-	essence_counts[clampi(element, 0, 3)] += amount
+	essence_counts[clampi(element, 0, essence_counts.size() - 1)] += amount
 	if amount > 0:
 		AudioManager.play_sfx(&"essence_pickup", -7.0, 0.04)
 	essences_changed.emit(essences_total())
 
 
 func essences_total() -> int:
-	return essence_counts[0] + essence_counts[1] + essence_counts[2] + essence_counts[3]
+	var t := 0
+	for n in essence_counts:
+		t += n
+	return t
 
 
 func add_consumable(id: String, amount: int = 1) -> void:
@@ -862,6 +890,11 @@ func _update_animation() -> void:
 
 	if state != State.NORMAL:
 		return
+	# Pose fija pedida desde fuera (levantar un objeto importante): manda sobre todo lo demás.
+	if pose != &"":
+		if sprite.animation != pose and sprite.sprite_frames.has_animation(pose):
+			sprite.play(pose)
+		return
 
 	var anim := "idle"
 	if not _grounded():
@@ -873,6 +906,9 @@ func _update_animation() -> void:
 			anim = "fall"
 	elif _land_timer > 0.0 and absf(velocity.x) < 10.0:
 		anim = "land"
+	elif absf(velocity.x) <= 12.0 and not is_frozen() and Input.is_action_pressed("move_down") \
+			and sprite.sprite_frames.has_animation(&"crouch"):
+		anim = "crouch"  # quieto con abajo: se agacha (la cámara también mira hacia abajo); solo dibujo
 	elif absf(velocity.x) > 12.0:
 		anim = "run"
 
@@ -903,3 +939,82 @@ func set_lantern(darkness: float) -> void:
 	l.visible = darkness > 0.01
 	l.energy = 0.25 + 0.35 * darkness
 	l.texture_scale = 2.4 + 1.0 * darkness
+
+
+# ---------------------------------------------------------------- Usar piezas de puzzle (E)
+## Palancas, válvulas, runas, árboles de color y pilares ya NO se activan con la espada (al pelear cerca de un
+## puzzle se activaban sin querer): Erek se acerca, pulsa E y hace la animación "use". Las dianas siguen siendo
+## solo de flecha. Las piezas se apuntan al grupo "usable" y tienen use(player).
+
+const CAST_RELEASE_FRAME := 3  # cuadro de "cast" con la palma extendida: sale el poder
+const USE_REACH_X := 26.0     # distancia horizontal máxima a la pieza (desde los pies)
+const USE_REACH_UP := 64.0    # la pieza puede estar hasta aquí por encima de los pies (palanca en la pared)
+const USE_REACH_DOWN := 14.0
+const USE_TIME := 0.42        # duración de la acción
+const USE_HIT_AT := 0.18      # momento en que la pieza reacciona
+
+var _usable: Node2D = null
+var _use_target: Node2D = null
+var _use_t := 0.0
+var _use_done := false
+
+
+func _update_usable() -> void:
+	var best: Node2D = null
+	if state == State.NORMAL and interactable == null and not input_locked and _grounded() and not is_swimming():
+		var best_d := INF
+		for n in get_tree().get_nodes_in_group("usable"):
+			var u := n as Node2D
+			if u == null or not u.is_visible_in_tree():
+				continue
+			if u.has_method("can_use") and not u.can_use(self):
+				continue
+			var d: Vector2 = u.global_position - global_position
+			if absf(d.x) > USE_REACH_X or d.y < -USE_REACH_UP or d.y > USE_REACH_DOWN:
+				continue
+			if absf(d.x) < best_d:
+				best_d = absf(d.x)
+				best = u
+	if best != _usable:
+		if _usable != null and is_instance_valid(_usable):
+			Usable.show_prompt(_usable, false)
+		_usable = best
+	if _usable != null:
+		Usable.show_prompt(_usable, true)
+
+
+func _start_use(target: Node2D) -> void:
+	state = State.USE
+	_use_target = target
+	_use_t = 0.0
+	_use_done = false
+	Usable.show_prompt(target, false)
+	if absf(target.global_position.x - global_position.x) > 2.0:
+		facing = 1 if target.global_position.x > global_position.x else -1
+	visual.scale.x = float(facing)
+	if sprite.sprite_frames.has_animation(&"interact"):
+		sprite.play(&"interact")
+	else:
+		# Sin arte todavía: pose de reposo y un pequeño impulso del cuerpo hacia la pieza.
+		sprite.play(&"idle")
+		var tw := create_tween()
+		tw.tween_property(sprite, "offset:x", 3.0, 0.1)
+		tw.tween_interval(0.12)
+		tw.tween_property(sprite, "offset:x", 0.0, 0.16)
+
+
+func _use_tick(delta: float) -> void:
+	_use_t += delta
+	if not _use_done and _use_t >= USE_HIT_AT:
+		_use_done = true
+		if _use_target != null and is_instance_valid(_use_target) and _use_target.has_method("use"):
+			_use_target.use(self)
+	if _use_t >= USE_TIME:
+		state = State.NORMAL
+		_use_target = null
+		sprite.offset.x = 0.0
+
+
+## Lo que Erek dice en voz alta (globo sobre su cabeza).
+func say(text: String, hold := -1.0) -> void:
+	SpeechBubble.say(self, text, Vector2(0, -38), hold)

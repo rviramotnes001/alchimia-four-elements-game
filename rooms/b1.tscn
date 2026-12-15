@@ -15,8 +15,8 @@
 [ext_resource type="Texture2D" uid="uid://orn4j8ifch4t" path="res://art/Decorations/Small Rock.png" id="14_3p0ce"]
 [ext_resource type="Texture2D" uid="uid://de1udxvbe2ypm" path="res://art/Decorations/Orange Flowers.png" id="15_odgxq"]
 [ext_resource type="Texture2D" uid="uid://dvus5a3847770" path="res://art/Decorations/Small Plant.png" id="16_f6acv"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="17_jvfdo"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="18_uj4l6"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="17_jvfdo"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="18_uj4l6"]
 [ext_resource type="Script" uid="uid://ki6qj1s0dxp3" path="res://scripts/chest.gd" id="21_mvac4"]
 [ext_resource type="Script" uid="uid://byi1mj5x12pch" path="res://scripts/kill_zone.gd" id="21_opcvy"]
 [ext_resource type="Texture2D" uid="uid://dlfgb6wd2iyve" path="res://art/Decorations/zones/b_column_00.png" id="22_2mrx7"]
@@ -27,6 +27,7 @@
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="b1_hint"]
 [ext_resource type="PackedScene" path="res://scenes/water_switch.tscn" id="b1_switch"]
 [ext_resource type="Script" uid="uid://bihsbyoi16yid" path="res://scripts/zone_prop.gd" id="zone_s"]
+[ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="mp_ret"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6eslt"]
 size = Vector2(32, 768)
@@ -321,6 +322,7 @@ texture = ExtResource("18_uj4l6")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=195222697]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 
@@ -358,13 +360,13 @@ open_height = 132.0
 z_index = -2
 position = Vector2(832, 144)
 script = ExtResource("21_mvac4")
-loot = "coin:10,essence:0:2"
+loot = "coin:10,essence:4:2"
 
 [node name="ArcaNicho" type="Node2D" parent="Puzzle" unique_id=54709687]
 z_index = -2
 position = Vector2(152, 80)
 script = ExtResource("21_mvac4")
-loot = "maxpotion,essence:0:3"
+loot = "maxpotion,essence:4:3"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=1788601145]
 z_index = -2
@@ -414,3 +416,18 @@ texture = ExtResource("24_xtu8l")
 centered = false
 script = ExtResource("zone_s")
 piece = 1
+
+[node name="Regreso" type="Node2D" parent="."]
+
+[node name="IslaRegreso1" parent="Regreso" instance=ExtResource("mp_ret")]
+z_index = 2
+position = Vector2(944, 224)
+tile_set = ExtResource("2_1xqma")
+travel = Vector2(0, 0)
+
+[node name="IslaRegreso2" parent="Regreso" instance=ExtResource("mp_ret")]
+z_index = 2
+position = Vector2(880, 176)
+tile_set = ExtResource("2_1xqma")
+travel = Vector2(0, 0)
+

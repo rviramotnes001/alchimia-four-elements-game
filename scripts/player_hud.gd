@@ -25,7 +25,7 @@ var _t := {}
 var _weapon_icon: Texture2D
 var _consumable_icon: Texture2D
 var _consumable_count := 0
-var _essence_counts: Array[int] = [0, 0, 0, 0]
+var _essence_counts: Array[int] = [0, 0, 0, 0, 0]
 var _arrows_label: Label
 var _arrow_icon: TextureRect
 var _arrows_flash: Tween
@@ -52,16 +52,18 @@ func _ready() -> void:
 	for n in ["medallon", "health_frame", "health_back", "health_fill", "health_fill_low", "health_ghost", "health_gem",
 			"energy_frame", "energy_back", "energy_fill_agua", "energy_fill_tierra", "energy_fill_fuego",
 			"energy_fill_aire", "energy_fill_none", "item_slot", "item_slot_selected", "essence_agua",
-			"essence_tierra", "essence_fuego", "essence_aire", "arrow_icon"]:
+			"essence_tierra", "essence_fuego", "essence_aire", "essence_alquimia", "arrow_icon"]:
 		_t[n] = load(DIR + n + ".png")
 	# Contador de cada esencia (números pequeños con contorno).
-	for i in 4:
+	# 0-3 = elementos, 4 = alquimia (sin elemento: siempre visible, va primero).
+	for i in 5:
 		var l := _make_label(8)
 		l.position = POS_ESSENCE + Vector2(i * 28 + 16, 2)
 		add_child(l)
 		l.text = "0"
 		l.visible = false
 		_essence_labels.append(l)
+	_essence_labels[4].visible = true  # alquimia: siempre se ve
 	_count_label = _make_label(8)
 	_count_label.position = POS_SLOT + Vector2(14, 15)
 	_count_label.visible = false
@@ -140,7 +142,9 @@ func set_element(value: int) -> void:
 ## Qué elementos ya se tienen: solo esos muestran esencia, y la barra de energía aparece con el primero.
 func set_unlocked(flags: Array[bool]) -> void:
 	_unlocked = flags.duplicate()
-	var slot := 0
+	var slot := 1  # la ranura 0 es la esencia de alquimia
+	_essence_labels[4].visible = true
+	_essence_labels[4].position = POS_ESSENCE + Vector2(16, 2)
 	for i in 4:
 		_essence_labels[i].visible = _unlocked[i]
 		if _unlocked[i]:
@@ -159,7 +163,7 @@ func flash_energy_empty() -> void:
 
 func set_essences(counts: Array[int]) -> void:
 	_essence_counts = counts.duplicate()
-	for i in 4:
+	for i in mini(_essence_counts.size(), _essence_labels.size()):
 		_essence_labels[i].text = str(_essence_counts[i])
 
 
@@ -257,7 +261,10 @@ func _draw() -> void:
 	# Esencias de los elementos que ya se tienen (agua, tierra, fuego, aire). El activo va brillante,
 	# con un subrayado de su color y una flechita que late; los demás se ven apagados.
 	var keys := ["essence_agua", "essence_tierra", "essence_fuego", "essence_aire"]
-	var n := 0
+	# Esencia de alquimia (sin elemento), siempre a la izquierda.
+	draw_texture(_t["essence_alquimia"], POS_ESSENCE)
+	_essence_labels[4].modulate = Color.WHITE
+	var n := 1
 	for i in 4:
 		if not _unlocked[i]:
 			continue

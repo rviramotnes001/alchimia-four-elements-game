@@ -15,14 +15,15 @@
 [ext_resource type="Texture2D" uid="uid://s28euji8i6hq" path="res://art/Decorations/Pink Tall Flower.png" id="16_u7k2s"]
 [ext_resource type="Texture2D" uid="uid://dvus5a3847770" path="res://art/Decorations/Small Plant.png" id="17_fsgp1"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="18_a6233"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="18_qruln"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="19_w1622"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="18_qruln"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="19_w1622"]
 [ext_resource type="Texture2D" uid="uid://dmfnguvoy5s3u" path="res://art/Decorations/alchemy/apagado/alchemy_pedestal_00.png" id="20_3y5y5"]
 [ext_resource type="Texture2D" uid="uid://ddvh3xsbclcpe" path="res://art/Decorations/alchemy/apagado/alchemy_circle_floor_00.png" id="22_0kxy6"]
 [ext_resource type="Texture2D" uid="uid://bh3vc6ramfm2x" path="res://art/Decorations/alchemy/apagado/alchemy_alembic_00.png" id="23_ax1h7"]
 [ext_resource type="Script" uid="uid://ki6qj1s0dxp3" path="res://scripts/chest.gd" id="30_chest"]
 [ext_resource type="Script" uid="uid://bu5273u670arf" path="res://scripts/alchemy_prop.gd" id="alchemy_s"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
+[ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="mp_ret"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_aoekb"]
 size = Vector2(32, 1280)
@@ -381,6 +382,7 @@ texture = ExtResource("19_w1622")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=1246172623]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 
@@ -408,7 +410,7 @@ z_index = -2
 position = Vector2(648, 672)
 script = ExtResource("30_chest")
 key = "santuario"
-loot = "essence:0:3,heart:2"
+loot = "essence:4:3,heart:2"
 
 [node name="Hints" type="Node2D" parent="." unique_id=884728790]
 position = Vector2(22.39, -239.94)
@@ -452,3 +454,24 @@ flip_h = true
 script = ExtResource("alchemy_s")
 piece = 5
 flip = true
+
+[node name="Regreso" type="Node2D" parent="."]
+
+[node name="IslaRegreso1" parent="Regreso" instance=ExtResource("mp_ret")]
+z_index = 2
+position = Vector2(912, 464)
+tile_set = ExtResource("2_5idx2")
+travel = Vector2(0, 0)
+
+[node name="IslaRegreso2" parent="Regreso" instance=ExtResource("mp_ret")]
+z_index = 2
+position = Vector2(816, 448)
+tile_set = ExtResource("2_5idx2")
+travel = Vector2(0, 0)
+
+[node name="IslaRegreso3" parent="Regreso" instance=ExtResource("mp_ret")]
+z_index = 2
+position = Vector2(736, 432)
+tile_set = ExtResource("2_5idx2")
+travel = Vector2(0, 0)
+

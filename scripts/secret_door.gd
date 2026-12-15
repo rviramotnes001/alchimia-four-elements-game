@@ -13,7 +13,7 @@ extends Area2D
 @export var door_size := Vector2(20, 30)
 ## Punto de riego que debe haber crecido para que la entrada se abra (vacío = siempre abierta).
 @export var opens_with: NodePath = NodePath("")
-@export var prompt_text := "Entrar"
+@export var prompt_text := "Entrar"  # ya no se muestra (el aviso es solo la tecla); se deja por las salas guardadas
 
 var _player: Player = null
 var _bubble: PromptBubble
@@ -67,9 +67,9 @@ func _process(delta: float) -> void:
 		return
 	var near := _player != null and _stands(_player) and _is_open()
 	if near and not _unlocked(_player):
-		_bubble.show_bubble(true, "?", "Respiración acuática")
+		_bubble.show_bubble(true, "?")
 	else:
-		_bubble.show_bubble(near, "!", prompt_text)
+		_bubble.show_bubble(near, "!")
 
 
 ## Lo llama el jugador al pulsar E dentro del área.
@@ -79,9 +79,7 @@ func interact(player: Player) -> void:
 	if not _stands(player):
 		return  # saltando junto a la puerta no cuenta: hay que estar apoyado
 	if not _unlocked(player):
-		var w := TreeArt.world_of(self)
-		if w != null and w.has_method("show_toast"):
-			w.show_toast("Algo se oculta aquí... aún no puedes respirar bajo el agua.")
+		player.say(tr("SAY_SECRET_BREATHING"))
 		return
 	var world := get_tree().get_first_node_in_group("world")
 	if world and world.has_method("change_room"):

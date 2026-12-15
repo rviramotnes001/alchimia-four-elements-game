@@ -43,9 +43,26 @@ func _ready() -> void:
 	if auto_reset_time <= 0.0 and world != null and key != "" and world.flags.has(key):
 		active = bool(world.flags[key])
 	_apply(false)
+	# Palanca normal: se usa con E (la espada y las flechas ya no la mueven). Diana y palanca de Agua: igual que antes.
+	if not needs_water and not arrow_only:
+		Usable.register(self, Vector2(0, -48))
 
 
-func on_element_hit(element: int, _source: Node) -> void:
+func use(player: Node) -> void:
+	on_plain_hit(player)
+
+
+## Una palanca de un solo uso ya activada no se puede volver a usar: no se muestra la tecla.
+func can_use(_player: Node) -> bool:
+	return not (one_shot and active)
+
+
+func on_element_hit(element: int, source: Node) -> void:
+	# Palanca normal (Capítulo 1): el elemento que lleve Erek no importa, cuenta como un golpe normal. Antes
+	# una diana solo respondía a flechas sin elemento o de Agua: con otro elemento equipado no se abría.
+	if not needs_water:
+		on_plain_hit(source)
+		return
 	if element != Elements.Type.WATER:
 		return
 	_toggle()

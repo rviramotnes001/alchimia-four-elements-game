@@ -1,7 +1,7 @@
 class_name LorePlaque
 extends Node2D
 ## Estela de piedra con una frase de lore (pista dentro del mundo, nunca la solución).
-## Cerca: aparece "Leer"; con interactuar se muestra el texto unos segundos. `text` es una clave de
+## Cerca: aparece la tecla de interactuar; al pulsarla la estela "habla" en un globo encima de ella. `text` es una clave de
 ## translations/texts.csv (o texto directo si no existe la clave).
 
 @export_multiline var text: String = ""
@@ -43,10 +43,15 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if _bubble:
-		_bubble.show_bubble(_player != null, "!", "Leer")
+		var talking := get_node_or_null("SpeechBubble") != null
+		_bubble.show_bubble(_player != null and not talking, "!")
 
 
 func interact(_p: Player) -> void:
+	var h := (get_child(0) as Sprite2D).texture.get_height() if get_child_count() > 0 and get_child(0) is Sprite2D else 24
+	# Se lee como conversación: Erek quieto, sin HUD, y avanza/cierra el jugador (World.talk).
 	var w := TreeArt.world_of(self)
-	if w != null and w.has_method("show_toast"):
-		w.show_toast(tr(text), hold)
+	if w != null and w.has_method("talk"):
+		w.talk(self, tr(text), Vector2(0, -h - 4))
+	else:
+		SpeechBubble.say(self, tr(text), Vector2(0, -h - 4), maxf(hold, 2.0 + tr(text).length() * 0.06))

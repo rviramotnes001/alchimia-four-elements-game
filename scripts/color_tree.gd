@@ -37,6 +37,8 @@ func _ready() -> void:
 	hb.add_child(cs)
 	add_child(hb)
 	set_lit(false)
+	if not Engine.is_editor_hint():
+		Usable.register(self, Vector2(0, -_spr.texture.get_height() * 0.5))
 
 
 func set_lit(value: bool) -> void:

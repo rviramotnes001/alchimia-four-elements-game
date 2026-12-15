@@ -25,8 +25,8 @@
 [ext_resource type="Texture2D" uid="uid://d01v72g2044jb" path="res://art/Decorations/Red Flowers.png" id="31_day6w"]
 [ext_resource type="Texture2D" uid="uid://dhn5ee302w5hv" path="res://art/Decorations/Yellow Tall Fruit.png" id="32_50d4g"]
 [ext_resource type="Texture2D" uid="uid://7wsqfwjnloai" path="res://art/Decorations/Trees/Trees TileSet.png" id="33_835cs"]
-[ext_resource type="Texture2D" uid="uid://hb3fhyyfak3h" path="res://art/Background/Forest/BGClouds.png" id="34_ku2tc"]
-[ext_resource type="Texture2D" uid="uid://wdpdvlw0h88d" path="res://art/Background/Forest/BG01.png" id="35_5fejv"]
+[ext_resource type="Texture2D" uid="uid://cfmk1tda7b51g" path="res://art/Background/Forest/nuevo/BGClouds.png" id="34_ku2tc"]
+[ext_resource type="Texture2D" uid="uid://cy4bemjg2o3bw" path="res://art/Background/Forest/nuevo/BG01.png" id="35_5fejv"]
 [ext_resource type="Script" uid="uid://ki6qj1s0dxp3" path="res://scripts/chest.gd" id="zb_chest"]
 [ext_resource type="Script" uid="uid://d2ou2twce2t5u" path="res://scripts/water_seed.gd" id="zb_water_seed"]
 
@@ -300,13 +300,13 @@ size = Vector2(520, 400)
 z_index = -2
 position = Vector2(2233.52, 576)
 script = ExtResource("zb_chest")
-loot = "coin:10,essence:0:2"
+loot = "coin:10,essence:4:2"
 
 [node name="ArcaNicho" type="Node2D" parent="Puzzle" unique_id=1222293955]
 z_index = -2
 position = Vector2(72, 576)
 script = ExtResource("zb_chest")
-loot = "maxpotion,essence:0:3"
+loot = "maxpotion,essence:4:3"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=974359098]
 z_index = -2
@@ -487,6 +487,7 @@ texture = ExtResource("35_5fejv")
 centered = false
 
 [node name="Layer2_BG01" type="ParallaxLayer" parent="Background" unique_id=635791889]
+visible = false
 motion_scale = Vector2(0.25, 0)
 motion_mirroring = Vector2(400, 0)
 
@@ -510,3 +511,12 @@ script = ExtResource("27_axle2")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="KillZone" unique_id=359394592]
 shape = SubResource("RectangleShape2D_ajdjf")
+
+[node name="Regreso" type="Node2D" parent="."]
+
+[node name="IslaRegreso1" parent="Regreso" instance=ExtResource("10_u7j8n")]
+z_index = 2
+position = Vector2(2016, 688)
+tile_set = ExtResource("2_2xjql")
+travel = Vector2(0, 0)
+

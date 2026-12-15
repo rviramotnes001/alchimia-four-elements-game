@@ -49,6 +49,7 @@ var touch_hurts := false
 @export var drop_count := Vector2i(1, 2)
 ## Probabilidad extra de soltar 2 flechas.
 const ARROW_DROP_CHANCE := 0.12
+const ENEMY_Z := 4
 ## Secuaz de jefe: siempre suelta flechas o un corazón (para seguir peleando).
 var boss_loot := false
 ## Los enemigos que ya se vencieron reaparecen pasado un rato (ver World._track_enemies); los jefes no.
@@ -100,7 +101,9 @@ var _body_shape: CollisionShape2D
 
 
 func _ready() -> void:
-	z_index = -1  # como Erek: el pasto procedural (z 0) se dibuja por delante y les cubre los pies
+	# Siempre delante de la decoración (Props_f z 3, adornos "delante" z 2, Props_m z -1) para que nunca se
+	# pierdan detrás de un arbusto o un farol. El pasto (z 5) les sigue cubriendo los pies.
+	z_index = ENEMY_Z
 	collision_layer = 4
 	collision_mask = 1
 	# Pendientes de 45° exactos cuentan como suelo (con el límite por defecto se tratan como pared
@@ -145,14 +148,9 @@ func _build_body() -> void:
 		_sprite.position = Vector2(-_sprite_anchor().x, -_sprite_anchor().y) * _sprite_scale() + Vector2(0.0, _ground_sink()) if tex else Vector2.ZERO
 		if not Engine.is_editor_hint():
 			_sprite.material = Enemy.outline_material(1.0 / maxf(_sprite_scale(), 0.01))
-			# En zonas oscuras la penumbra apaga todo por igual: el enemigo se compensa un poco (como Erek con su
-			# linterna) para leerse por encima de la decoración.
-			var n := get_parent()
-			while n != null and not (n is Room):
-				n = n.get_parent()
-			if n != null:
-				var dk: float = (n as Room).darkness
-				_sprite.self_modulate = Color(1.0 + 0.55 * dk, 1.0 + 0.55 * dk, 1.0 + 0.5 * dk)
+			# La penumbra de la sala no apaga a los enemigos: se ven con sus colores reales en todas las zonas
+			# (la sala sigue oscura alrededor), así siempre se leen por encima de la decoración.
+			_sprite.self_modulate = Room.unlit_color(self)
 		var holder := Node2D.new()
 		holder.add_child(_sprite)
 		visual = holder
@@ -262,9 +260,15 @@ func _physics_process(delta: float) -> void:
 	if _flash > 0.0:
 		_flash -= delta
 		visual.modulate = Color(3, 3, 3) if _flash > 0.0 else Color.WHITE
+	var hold := _player_frozen()
 	if _stun > 0.0:
 		_stun -= delta
 		velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
+	elif hold:
+		# Erek está quieto sin control (la cámara enseña una puerta, diálogo, objeto importante): esperan.
+		velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
+		if not _uses_gravity():
+			velocity.y = move_toward(velocity.y, 0.0, 600.0 * delta)
 	else:
 		_think(delta)
 	_guard_zone(delta)
@@ -272,8 +276,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y += gravity * delta
 	move_and_slide()
 	_apply_facing()
-	_play("hurt" if _stun > 0.0 and _has_anim("hurt") else _pick_anim())
-	_check_contact()
+	_play("hurt" if _stun > 0.0 and _has_anim("hurt") else ("idle" if hold and _has_anim("idle") else _pick_anim()))
+	if not hold:
+		_check_contact()
 
 
 ## Enemigos de tierra que salen de su zona: si caen al agua (no saben nadar) o se quedan lejos de su zona sin poder
@@ -551,10 +556,28 @@ func _spawn_loot(parent: Node, pos: Vector2) -> void:
 			Pickup.spawn(parent, pos, Pickup.Kind.HEART, 1)
 		return
 	# Un solo objeto por enemigo: moneda o esencia (sin corazones); las flechas solo si no cayó nada más.
+	# Esencias del capítulo: en el Capítulo 1 son de alquimia (sin elemento). Si algún día son de un elemento, solo
+	# las suelta si Erek ya lo tiene.
+	var w_ess := drop_weight_essence if _essence_unlocked() else 0.0
 	var dropped := Pickup.roll_loot(parent, pos, drop_chance * drop_scale, drop_weight_coin, 0.0,
-		drop_weight_essence, Vector2i(1, 1))
+		w_ess, Vector2i(1, 1))
 	if not dropped and randf() < ARROW_DROP_CHANCE * drop_scale:
 		Pickup.spawn(parent, pos, Pickup.Kind.ARROW, 2)
+
+
+## Los jefes llevan su propio guion (el Gólem espera a su diálogo): a ellos no se les detiene.
+func _player_frozen() -> bool:
+	if get_script().get_global_name() in [&"EnemyGolem", &"EnemyGuardian"]:
+		return false
+	return player != null and is_instance_valid(player) and player.has_method("is_frozen") and player.is_frozen()
+
+
+func _essence_unlocked() -> bool:
+	if Pickup.CHAPTER_ESSENCE == Pickup.ALCHEMY_ESSENCE:
+		return true  # la esencia de alquimia no es de ningún elemento: siempre se puede soltar
+	var p := get_tree().get_first_node_in_group("player")
+	var el := p.get_node_or_null("Elemental") as ElementalPower if p != null else null
+	return el != null and el.is_unlocked(Pickup.CHAPTER_ESSENCE)
 
 
 func dx_to_player() -> float:

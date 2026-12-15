@@ -72,8 +72,12 @@ func _die() -> void:
 	if int(w.get_flag(flag, 0)) > 0:
 		return
 	w.set_flag(flag, 1)
-	var k := KeyDB.flag(reward_key)
-	AudioManager.play_sfx(&"key_pickup", 0.0)
-	w.set_flag(k, int(w.get_flag(k, 0)) + 1)
-	if w.has_method("show_toast"):
-		w.show_toast("%s — abre algo que ya viste" % KeyDB.key_name(reward_key))
+	# Suelta la llave: al recogerla, Erek la levanta (efecto de objeto importante).
+	_drop_key.call_deferred(get_parent(), global_position + Vector2(0, -20))
+
+
+## En diferido: la muerte llega desde una señal de colisión (no se pueden crear cuerpos ahí).
+func _drop_key(parent: Node, pos: Vector2) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	Pickup.spawn(parent, pos, Pickup.Kind.KEY, 1, reward_key)

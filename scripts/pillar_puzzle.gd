@@ -29,6 +29,12 @@ class PillarNode extends Node2D:
 	func on_plain_hit(_source: Node) -> void:
 		owner_puzzle.hit(idx)
 
+	func use(_player: Node) -> void:
+		owner_puzzle.hit(idx)
+
+	func can_use(_player: Node) -> bool:
+		return not owner_puzzle.solved
+
 	func on_element_hit(_element: int, _source: Node) -> void:
 		owner_puzzle.hit(idx)
 
@@ -90,6 +96,7 @@ func _build() -> void:
 		hb.add_child(cs)
 		p.add_child(hb)
 		add_child(p)
+		Usable.register(p, Vector2(0, -64))
 		_pillars.append(p)
 		var lamp := Sprite2D.new()
 		lamp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

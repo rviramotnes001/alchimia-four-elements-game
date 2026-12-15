@@ -733,7 +733,7 @@ Se recrean los enemigos del bosque con el estilo de Erek (arte en `art/Enemies/_
 - **Ambiente en bucle por zona** (`amb_a`..`amb_e`, `amb_golem`) con fundido cruzado; salas secretas en silencio.
 - **Sonidos nuevos (ElevenLabs)** en `audio/sfx/Chapter 1/`: avisos de ataque (gruñido del lobo, grito del sátiro, tierra de la mandrágora, zumbido de avispa, chillido de rata), válvula, arco, dash, disparo de la gota, farol, plataforma, puzzle resuelto/fallido. Volumen por distancia en enemigos (`AudioManager.play_sfx_at`) y respaldo si falta un archivo (`play_sfx_or`).
 - Arreglo: el disparo de la gota fallaba por un error en una función estática.
-- **Pendiente**: canciones de Suno por zona (`zona_a`..`zona_e`); los prompts ya están hechos.
+- ~~Pendiente: canciones de Suno por zona~~ (hechas y conectadas el 14 dic: `audio/music/zona_a … zona_e.mp3`).
 
 ## Salas con más niveles: dos caminos (12 dic, rama `niveles`)
 - Reglas nuevas (en `.claude/skills/diseno-alchimia`): Erek no tiene poderes en el Capítulo 1 (solo salto, dash, espada y arco); el Agua se obtiene al vencer al Gólem y se usa sobre todo en el Capítulo 2. Salto: 3 tiles solo pegado a la pared; con hueco, máximo 2.
@@ -790,19 +790,23 @@ Lista completa y estado en `docs/LISTA_BUGS.md`. Resumen:
 - Punto 9 resuelto (14 dic): las palancas normales aceptan golpes con cualquier elemento (antes solo sin elemento o de Agua) y la prueba de sala ya no desbloquea los elementos. Regla: en el Capítulo 1 nada del camino pide elementos.
 - Punto 11 arreglado a mano por el creador; punto 12: C5 se queda como está. **Lista de bugs completa** (quedan las ideas para después en `docs/LISTA_BUGS.md`).
 
-## Qué sigue (al 13 dic)
-Forma de trabajo: **una conversación nueva por tarea**.
-1. ~~Revisar a mano las salas nuevas, commit de la zona E y unir con `main`~~ (hecho: `8cb3a11` en `main`).
-2. ~~Lista de bugs y mejoras~~ (hecha en la rama `bugs-lista`, 14 dic; quedan las ideas en `docs/LISTA_BUGS.md`).
-3. **Revisión de decoraciones**: recorrer cada sala y quitar o cambiar lo que esté "nomás porque sí"; cada adorno debe tener razón de estar (identidad de la zona, guiar la vista, contar algo).
-4. **Arte nuevo con Pixellab**: rehacer el **fondo (background)** y el **agua** para que combinen con el arte nuevo.
-5. **Mapa estilo metroidvania** (cuando sea su momento): que muestre dónde está Erek y cuánto falta para el final del capítulo. Tiene que verse **bonito**, no un esquema de cajas: diseñarlo con cuidado (arte propio, salas visitadas/no visitadas, marcas de cofres o lugares del Agua por decidir).
-6. **Arena del Gólem**: suelo y decoración propios para la pelea final.
-7. **Regreso al Capítulo 1 con el Agua** (decidido 13 dic): algunos cofres de los lugares del Agua guardarán **piezas clave para el Capítulo 2** (los demás, premios normales). Lugares: nichos con planta seca en A2, B1, B2, B3, B4, C3, C4, D2, E2, E4; salas secretas S4 (riego en B3) y S1 (Respiración acuática en C3); antorchas que el Agua apaga en C4, D1, E1, E4 (hoy no abren nada). Falta: decidir qué cofres llevan pieza y de qué puzzle; programar que la planta seca (`water_seed.gd`) crezca con el Agua (hoy no hace nada); comprobar que tras vencer al Gólem se pueda volver a las salas del Capítulo 1. Hoy los cofres de los nichos traen premio provisional (poción máxima + esencias).
-8. **Música de Suno** por zona cuando haya tiempo (prompts listos).
-9. **Pendientes menores**: objetos viejos (pociones, carcaj, frutas) más simples que el arte nuevo; letrero y farol repetidos; `audio/CREDITOS.txt`; ataque nadando; escena de fin de capítulo.
+## Qué sigue (al 15 dic)
+Forma de trabajo: **una conversación nueva por tarea**. Estado: todo lo de las listas de bugs quedó en `main` (commit `4679ca2`, local; falta subirlo a GitHub cuando el creador quiera).
+1. ~~Revisar a mano las salas nuevas y unir con `main`~~ (hecho).
+2. ~~Lista de bugs y mejoras~~ (hecha: 12 puntos + segunda lista de 10; quedan las ideas en `docs/LISTA_BUGS.md`).
+3. **Revisar jugando lo último** (lo probé por partes, no recorrido completo): las islas de regreso nuevas de A3, B2, D3 y D5 (solo vi B1 en el juego; mirar que no tapen decoración); si los enemigos ya sin penumbra contrastan demasiado en las zonas oscuras (se puede dejar un punto intermedio); que la música de cada zona suene en su sala y el volumen esté bien.
+4. **Esencias doradas**: hay 88 en 35 cofres + las de enemigos; el camino necesita 6 (rocas de B4 y E2). El creador dijo que así está bien; si se siente regalado, bajar a 1–2 por cofre.
+5. **Revisión de decoraciones**: recorrer cada sala y quitar o cambiar lo que esté "nomás porque sí"; cada adorno debe tener razón de estar.
+6. ~~Fondo nuevo~~ (hecho 14 dic: nubes → bosque → lago, con variación por zona). **Agua nueva** sigue pendiente (opcional, sección 4 de `PIXELLAB_PROMPTS.md`).
+7. **Mapa estilo metroidvania** (cuando sea su momento): que muestre dónde está Erek y cuánto falta para el final del capítulo; tiene que verse bonito, con salas visitadas/no visitadas.
+8. **Arena del Gólem**: el arte ya está generado (`art/Decorations/golem/`) pero sin conectar; en la arena el lago casi no se ve.
+9. **Regreso al Capítulo 1 con el Agua** (decidido 13 dic): algunos cofres de los lugares del Agua guardarán piezas clave para el Capítulo 2. Lugares: nichos con planta seca en A2, B1, B2, B3, B4, C3, C4, D2, E2, E4; salas secretas S4 y S1; antorchas que el Agua apaga en C4, D1, E1, E4 (hoy no abren nada). Falta decidir qué cofres llevan piezas clave.
+10. **Arte opcional** (el creador decide): agua nueva, objetos más detallados, variantes de letrero y farol (`docs/PIXELLAB_PROMPTS.md`, secciones 4, 6 y 7). Ya generado y sin conectar: `swim_slash_v2` (ataque nadando, Capítulo 2).
+11. **Pendientes menores**: `audio/CREDITOS.txt`; escena de fin de capítulo; el arco no usa el combo de Erek.
+12. **Herramientas nuevas**: `tools/revisar_regreso.py` (comprueba que cada sala se pueda cruzar en los dos sentidos; correrlo tras mover suelos o plataformas) y `tools/tile_cells.py` (lector de tiles que usa).
+13. **Git en este entorno**: sin identidad configurada (el commit se hizo con el autor de los commits anteriores) y deja archivos `.lock` que se apartan con `mv .git/<x>.lock .git/stale-<n>-<x>.lock`.
 
-### 14 dic (noche) · Segunda lista del creador (10 puntos), sin commit
+### 14 dic (noche) · Segunda lista del creador (10 puntos) — commit `4679ca2` en `main` y `bugs-lista`
 1. **Enemigos oscuros:** la penumbra de la sala (CanvasModulate) ya no los apaga: `Room.ambient_color()` + `Room.unlit_color(n)` (self_modulate = 1/penumbra). Se ven con sus colores reales en todas las zonas.
 2. **Cofres con esencias de elemento:** las salas ya daban `essence:4`; el generador `tools/chapter1_rooms.gd` aún tenía `essence:0` (7) → corregido.
 3. **Plataformas pequeñas:** las repisas de A2 coinciden con el dibujo; el fallo era el grosor (6 px, Erek cae a ~6.3 px/cuadro y podía atravesarlas). Repisas (BackLedges), `dam_shelf` y `moving_platform` ahora miden 12 px (misma superficie).

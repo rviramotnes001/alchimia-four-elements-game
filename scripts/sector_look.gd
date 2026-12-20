@@ -54,6 +54,14 @@ const LOOKS := {
 		"ground_tint": Color(1.04, 1.1, 1.22),
 		"ambient_dark": Color(0.26, 0.36, 0.62),
 	},
+	"t": {  # Cuevas (Capítulo 2): roca terracota, luz cálida de brasas lejanas, sin sol ni cielo
+		"earth_col": Color(0.6, 0.34, 0.2),
+		"sun_pos": Vector2(0.5, 0.5), "sun_col": Color(1.0, 0.55, 0.3), "sun_str": 0.0,
+		"haze_col": Color(0.8, 0.35, 0.25), "haze_str": 0.06, "haze_y": 0.8,
+		"bg_tint": Color(0.7, 0.5, 0.45), "props_b_tint": Color(0.8, 0.6, 0.55), "sky_tint": Color(0.5, 0.35, 0.35),
+		"ground_tint": Color(1.05, 1.0, 0.98),
+		"ambient_dark": Color(0.62, 0.45, 0.44),
+	},
 	"golem": {
 		"earth_col": Color(0.5, 0.24, 0.2),
 		"sun_pos": Vector2(0.5, 0.28), "sun_col": Color(1.0, 0.55, 0.25), "sun_str": 0.3,

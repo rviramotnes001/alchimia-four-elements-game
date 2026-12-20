@@ -790,8 +790,64 @@ Lista completa y estado en `docs/LISTA_BUGS.md`. Resumen:
 - Punto 9 resuelto (14 dic): las palancas normales aceptan golpes con cualquier elemento (antes solo sin elemento o de Agua) y la prueba de sala ya no desbloquea los elementos. Regla: en el Capítulo 1 nada del camino pide elementos.
 - Punto 11 arreglado a mano por el creador; punto 12: C5 se queda como está. **Lista de bugs completa** (quedan las ideas para después en `docs/LISTA_BUGS.md`).
 
+## Revisión del GDD con el creador (15 dic)
+Se revisó `docs/GDD.md` completo, sección por sección, y se quitó o cambió lo que ya no quería el creador o ya no coincidía con el juego.
+- **Nombre y duración:** el título es *Alchimia and the Four Elements*; el juego completo son 4 capítulos (Agua, Tierra, Fuego, Aire), empezando por el Capítulo 1. Pilares sin cambio.
+- **Personajes:** el Rey Chris **ya no es narrador**; es un personaje de cutscenes y diálogos. La revelación de que Claytor es su hermano llega **hacia el final** (Capítulo 4). Más personajes quedan como expansión futura.
+- **Esencias:** se agregó la **esencia de alquimia** dorada (Capítulo 1). **Ya no hay mejora de poderes por niveles ni con esencias**: las habilidades se desbloquean al obtener el elemento de cada jefe. La barra de energía elemental se queda y se activa conforme se obtienen los elementos. Las esencias sirven para puzzles y puertas elementales.
+- **Poderes:** el Aire da **doble salto, planeo y ráfaga** (el dash y el salto ya son base de Erek). Tierra y Fuego quedan **por rediseñar** al llegar a esos capítulos. El chorro de agua ya no sale de un Altar de la Chispa: llega al vencer al Gólem.
+- **Piezas de puzzle:** conviven dos ideas: mecánicas del mapa con **E** (palancas, válvulas, runas, pilares) y piezas coleccionables de zona (nombre por definir).
+- **Mundo:** **sin castillo hub y sin viajes rápidos por portales**. Se guarda conforme se avanza, con puntos automáticos y otros manuales (cuáles, por definir). Quizá el Aire dé otra forma de moverse. Hay **tienda en el camino** (dónde y qué vende, por definir). Muerte igual: ~25 % de monedas recuperables donde se murió.
+- **Capítulo 1:** tamaño real escrito (22 salas, arena del Gólem, 4 secretas, salas con dos caminos); el **mapa en pantalla se hace en este capítulo**; catálogo de puzzles separado en antes y después del jefe; tras vencer al Gólem el jugador **sigue explorando** (sin regresar al castillo); fases del Gólem detalladas según `enemy_golem.gd` (patrón fijo por fase).
+- **Cutscenes:** quedan 4 en el Capítulo 1: apertura, despedida del Rey y Erek afuera del castillo, antes del jefe (diálogo con retratos, ya hecho) y tras el jefe. Arte fijo con Google Flow, solo texto. Música por zona con Suno y sonidos con ElevenLabs. Sección 7 (progresión) reescrita con el orden real.
+- **Controles:** se dejan como están pero marcados **por revisar**, para que funcionen bien en teclado y en mando de consola.
+- **Por definir:** dónde está la tienda y qué vende, qué puntos de guardado son manuales, nombre de las piezas de puzzle, qué da el Aire para moverse por el mundo, estilo final de las cutscenes.
+- Pendiente de git: `docs/GDD.md` modificado, sin commit.
+
+## Enemigos oscuros y fundido de música (16 dic)
+- **Enemigos y Gólem oscuros:** la causa era el shader del contorno (`Enemy.outline_material`): `COLOR = c * COLOR` multiplicaba la textura dos veces. Ahora usa el tinte guardado en `vertex()`. Comprobado en la arena del Gólem y en E1.
+- **Gólem, ajuste tras probarlo:** con colores puros desentonaba con el paisaje. Toma parte de la penumbra de la arena (`SCENERY_BLEND = 0.55` en `enemy_golem.gd`; 0 = puro, 1 = como el paisaje). Los demás enemigos no cambian.
+- **Música:** el fundido entre canciones usa amplitud con potencia constante (las dos se oyen a la vez) y dura 3 s entre zonas y 2.5 s para jefe y salas secretas. Comprobado midiendo los volúmenes; falta que el creador lo escuche.
+- Las islas de regreso (A3, B2, D3, D5) las revisa el creador al jugar. Sin commit.
+
+## Arena del Gólem conectada (16 dic)
+- Nodo `Santuario` (z -4) en `rooms/golem.tscn`: muro con arco al centro, dos restos laterales, dos pilares con runa y adornos de suelo. `arena_wall.png` y `arena_ruin.png` son recortes de `arena_back.png` con el borde superior roto.
+- Para que la pelea se lea: se quitaron los árboles, flores y troncos de dentro de la arena y se apagó el pasto de la sala (tapaba avisos del suelo y lo que sueltan las gotas).
+- Comprobado en juego: géiseres, gotas y onda se ven sobre el fondo. Falta que el creador pelee la pelea completa. El lago sigue sin verse en la arena.
+- No volver a correr `tools/golem_build.py`: regeneraría la sala y borraría esto.
+
+## Tileset de las Cuevas, Capítulo 2 (16 dic)
+- `tiles/cave_tileset.tres` + `art/Tiles/Cave/` (Main Cave, Small Cave, Cave Back, cave_pillars). Colores tomados de la puerta (`art/Decorations/zones/sanctuary_cave_wall.png`).
+- Misma distribución y colisiones que el del bosque: sirven `room_carver.gd` y el pintado a mano. En salas de cueva poner `grass_enabled = false`.
+- Las piezas salen de recolorear y repintar las del bosque; falta que el creador las apruebe y probarlas en una sala.
+- Pendiente: conectar la puerta nueva en la arena y la losa que la sella (`cave_seal.png`, sin generar).
+
+## Puerta de las Cuevas y fin del Gólem (19 dic)
+- La arena usa `sanctuary_cave_wall.png` (la puerta del creador). `scripts/cave_gate.gd` (nodo `CaveGate` en `rooms/golem.tscn`): losa provisional `art/Decorations/golem/cave_seal.png` (hecha con código, se cambia por la de Pixellab cuando exista, mismo hueco de 88×112) que sella la puerta mientras el Gólem viva. Al vencerlo, 5 s después (tras los avisos de Agua y capítulo) tiembla la cámara, la losa se hunde y la entrada se activa. Si el Gólem ya fue vencido, la puerta nace abierta. Erek puede volver (spawn `cave` en la arena).
+- Sala nueva `t1` (Las Cuevas, `rooms/t1.tscn`): corredor corto con el tileset de cueva y una zona de luz propia `t` en `sector_look.gd` (cálida). Primera vez que se entra sale "Las Cuevas te esperan..." (`cave_entry.gd`, bandera `cave_peek`). Aún sin enemigos ni puzzles: es el inicio provisional del Capítulo 2.
+- Hallazgo: el Gólem se borra al terminar de morir, así que lo que espere dentro de su propio código (`await`) se pierde; por eso la puerta espera sola. El aviso `CHAPTER1_DONE` puede no salir por lo mismo (sin comprobar).
+- Probado: muerte simulada del Gólem, apertura, paso a t1. Falta pelea real completa y revisar a mano los restos del muro (oscuros junto al muro nuevo).
+
+## Balance del Gólem, primera pasada (19 dic)
+El creador no podía vencerlo: 300 de vida (~30 golpes) contra 5 golpes recibidos, y sin ventana para atacar (recuperación de 0.45-0.75 s).
+- Vida 300 → 200 (`HP_TABLE` en `enemy.gd`, entrada 24).
+- Tras la onda, géiseres, escupitajo, marea, salto y embestida fallida el Gólem queda expuesto 1.6-1.8 s (la onda: 1.7 / 1.5 / 1.3 s según la fase) con la pose `stun` (cristal apagado) como señal de "ya puedes atacar". Tras su golpe de defensa solo 1.0 s.
+- Contraataque por spam: de 3 a 5 golpes seguidos.
+- Géiseres hacen 1 de daño en fases 1-2 (2 en la 3). Onda ya era 1.
+- Sin probar jugando: lo prueba el creador. Si sigue duro, bajar vida a ~160 o alargar ventanas; si queda fácil, subir a 240. Copias: `/tmp` no se conserva; el cambio es chico y está en `git diff`.
+
+## Cinemática final del Gólem y sala ampliada (19 dic)
+- **Sala `golem` ampliada** de 64 a 128 columnas (2048 px): la **puerta de la cueva queda al inicio** (plaza con muro, ruinas y pilares, x≈420), luego un pasillo con árboles y al final la **arena** (`arena_rect` 1344..1984; el Gólem nace en x=1916 y su intro se activa al acercarse). Checkpoint `arena_golem` movido a x=1180. Marcador `cave` (regreso desde t1) en x=420. Arena con fondo oscuro (`arena_wall.png`), ruinas y pilares propios. Copia de seguridad previa: no persistente (`/tmp`).
+- **Puerta** (`CaveGate`) siempre con E, tres estados: (1) sin el Agua, Erek la examina y dice `ERK_DOOR_LOOK` (tiene forma de elemento); (2) con el Agua (`golem_defeated`), ceremonia: Erek alza las manos, el icono del Agua nace en su pecho, sube, vuela al hueco y encaja; destello y temblor; la losa se hunde (flag `cave_gate_open`, se guarda) mientras el **elemento se despega del hueco y regresa a Erek** (se lo queda: lo devolverá a su lugar en el castillo); (3) abierta: E entra a `t1`.
+- `cave_seal.png` rehecho: el hueco ya no es una gota sino la **silueta del icono del elemento Agua** (icono de 32x32 en (28,41) de la losa; `SOCKET_CENTER` en `cave_gate.gd`).
+- **Gólem al morir** (tres pasos, el jugador decide): diálogo `golem_end` (`DLG_GOLEM_07..11`, textos provisionales) → se derrumba y queda brillando (z -2, hundido 3 px) → **E sobre el cuerpo**: Erek recibe el Agua con `ItemGet` (panel de varias líneas: `GOT_WATER_DESC1/2`, K y 1/Q) → sala abierta, toasts `CHAPTER1_DONE` y `CAVE_HINT` (regresa a la puerta).
+- `Player.walk_to(x)` / `auto_walk_x` para cinemáticas. Al volver con `golem_defeated` el cuerpo ya no aparece.
+
+### Gestos de interacción (19 dic)
+- Regla: la animación `interact` (mano al frente) solo se usa en lo que se **toca o acciona con la mano**: válvulas y palancas (grupo `usable`, ya lo hacían), y ahora también **cofres, punto de riego, piedra de ofrenda y roca elemental** (`Player.hand_gesture(target)`). Lo que se **lee o examina** (letreros, placas, la puerta de las Cuevas, el cuerpo del Gólem) no mueve a Erek: queda quieto. La animación `touch` que probé se quitó.
+
 ## Qué sigue (al 15 dic)
-Forma de trabajo: **una conversación nueva por tarea**. Estado: todo lo de las listas de bugs quedó en `main` (commit `4679ca2`, local; falta subirlo a GitHub cuando el creador quiera).
+Forma de trabajo: **una conversación nueva por tarea**. GDD ya revisado y actualizado (ver arriba). Estado: todo lo de las listas de bugs quedó en `main` (commit `4679ca2`, local; falta subirlo a GitHub cuando el creador quiera).
 1. ~~Revisar a mano las salas nuevas y unir con `main`~~ (hecho).
 2. ~~Lista de bugs y mejoras~~ (hecha: 12 puntos + segunda lista de 10; quedan las ideas en `docs/LISTA_BUGS.md`).
 3. **Revisar jugando lo último** (lo probé por partes, no recorrido completo): las islas de regreso nuevas de A3, B2, D3 y D5 (solo vi B1 en el juego; mirar que no tapen decoración); si los enemigos ya sin penumbra contrastan demasiado en las zonas oscuras (se puede dejar un punto intermedio); que la música de cada zona suene en su sala y el volumen esté bien.
@@ -799,7 +855,7 @@ Forma de trabajo: **una conversación nueva por tarea**. Estado: todo lo de las 
 5. **Revisión de decoraciones**: recorrer cada sala y quitar o cambiar lo que esté "nomás porque sí"; cada adorno debe tener razón de estar.
 6. ~~Fondo nuevo~~ (hecho 14 dic: nubes → bosque → lago, con variación por zona). **Agua nueva** sigue pendiente (opcional, sección 4 de `PIXELLAB_PROMPTS.md`).
 7. **Mapa estilo metroidvania** (cuando sea su momento): que muestre dónde está Erek y cuánto falta para el final del capítulo; tiene que verse bonito, con salas visitadas/no visitadas.
-8. **Arena del Gólem**: el arte ya está generado (`art/Decorations/golem/`) pero sin conectar; en la arena el lago casi no se ve.
+8. ~~Arena del Gólem~~ (arte conectado 16 dic); pendiente si se quiere: que el lago se vea en la arena.
 9. **Regreso al Capítulo 1 con el Agua** (decidido 13 dic): algunos cofres de los lugares del Agua guardarán piezas clave para el Capítulo 2. Lugares: nichos con planta seca en A2, B1, B2, B3, B4, C3, C4, D2, E2, E4; salas secretas S4 y S1; antorchas que el Agua apaga en C4, D1, E1, E4 (hoy no abren nada). Falta decidir qué cofres llevan piezas clave.
 10. **Arte opcional** (el creador decide): agua nueva, objetos más detallados, variantes de letrero y farol (`docs/PIXELLAB_PROMPTS.md`, secciones 4, 6 y 7). Ya generado y sin conectar: `swim_slash_v2` (ataque nadando, Capítulo 2).
 11. **Pendientes menores**: `audio/CREDITOS.txt`; escena de fin de capítulo; el arco no usa el combo de Erek.

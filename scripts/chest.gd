@@ -105,6 +105,7 @@ func interact(player: Player) -> void:
 			player.say(KeyDB.lock_line(key))
 			return
 		w.set_flag(_key_flag(), have - 1)
+	player.hand_gesture(self)
 	_open()
 
 

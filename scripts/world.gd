@@ -38,6 +38,7 @@ const ROOMS := {
 	&"e4": "res://rooms/e4.tscn",
 	&"e5": "res://rooms/e5.tscn",
 	&"golem": "res://rooms/golem.tscn",
+	&"t1": "res://rooms/t1.tscn",
 	&"s1": "res://rooms/s1.tscn",
 	&"s4": "res://rooms/s4.tscn",
 }
@@ -223,23 +224,23 @@ func _play_room_music(room_id: StringName) -> void:
 		var amb := "amb_golem" if id == "golem" else "amb_" + id.left(1)
 		AudioManager.play_ambience(StringName(amb), 2.0, AMB_DB.get(amb, -6.0))
 	if id == "golem" and not bool(get_flag("golem_defeated", false)):
-		AudioManager.play_music(&"jefe_golem", 1.0, -6.0)
+		AudioManager.play_music(&"jefe_golem", 2.5, -6.0)
 		return
 	if id == "s1":
-		AudioManager.play_music(&"secreto_1", 1.0, -6.0)
+		AudioManager.play_music(&"secreto_1", 2.5, -6.0)
 		return
 	if id == "s4":
-		AudioManager.play_music(&"secreto_2", 1.0, -6.0)
+		AudioManager.play_music(&"secreto_2", 2.5, -6.0)
 		return
 	var zone := "e" if id == "golem" else id.left(1)
 	for cand in [StringName("sala_" + id), StringName("zona_" + zone)]:
 		if AudioManager.has_music(cand):
-			AudioManager.play_music(cand, 1.5, -6.0)
+			AudioManager.play_music(cand, 3.0, -6.0)
 			return
 	if id.length() == 2 and id.begins_with("d"):
-		AudioManager.play_music(&"bosque_oscuro", 1.5, -6.0)  # zona D: raíces
+		AudioManager.play_music(&"bosque_oscuro", 3.0, -6.0)  # zona D: raíces
 	else:
-		AudioManager.play_music(&"bosque", 1.5, -6.0)
+		AudioManager.play_music(&"bosque", 3.0, -6.0)
 
 
 ## Al vencer al jefe: fanfarria corta y luego vuelve la música de la zona (zona_e en la arena).

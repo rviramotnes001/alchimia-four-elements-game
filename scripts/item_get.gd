@@ -33,9 +33,12 @@ var _ready_to_close := false
 var _held := true
 
 
-static func play(player: Player, tex: Texture2D, item_name: String, tint := Color.WHITE, desc := "") -> void:
+signal closed
+
+
+static func play(player: Player, tex: Texture2D, item_name: String, tint := Color.WHITE, desc := "") -> ItemGet:
 	if player == null or not player.is_inside_tree():
-		return
+		return null
 	var fx := ItemGet.new()
 	fx._player = player
 	fx._tex = tex
@@ -43,6 +46,7 @@ static func play(player: Player, tex: Texture2D, item_name: String, tint := Colo
 	fx._desc = desc
 	fx._tint = tint
 	player.get_parent().add_child(fx)
+	return fx
 
 
 func _ready() -> void:
@@ -150,6 +154,7 @@ func _finish() -> void:
 	elif is_instance_valid(_player):
 		_player.input_locked = false
 	_layer.queue_free()
+	closed.emit()
 	queue_free()
 
 
@@ -209,9 +214,12 @@ const GOLD := Color8(150, 96, 28)
 func _draw_panel() -> void:
 	var vw := _panel.size.x
 	var name_w := FONT.get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	var desc_w := FONT.get_string_size(_desc, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x if _desc != "" else 0.0
+	var lines: PackedStringArray = _desc.split("\n") if _desc != "" else PackedStringArray()
+	var desc_w := 0.0
+	for l in lines:
+		desc_w = maxf(desc_w, FONT.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x)
 	var w := ceilf(maxf(maxf(name_w, desc_w) + 28.0, 140.0))
-	var h := 44.0 if _desc != "" else 30.0
+	var h := 30.0 if lines.is_empty() else 34.0 + 10.0 * lines.size()
 	var r := Rect2(floorf((vw - w) * 0.5), _panel.size.y - h - 22.0, w, h)
 	# Marco: borde oscuro con esquinas recortadas, línea de cobre por dentro, relleno crema.
 	_panel.draw_rect(Rect2(r.position + Vector2(1, 0), Vector2(r.size.x - 2, r.size.y)), INK)
@@ -227,8 +235,9 @@ func _draw_panel() -> void:
 	# Nombre (dorado) y qué hace (tinta).
 	_panel.draw_string(FONT, Vector2(r.position.x + floorf((w - name_w) * 0.5), r.position.y + 17.0), _name,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, GOLD)
-	if _desc != "":
-		_panel.draw_string(FONT, Vector2(r.position.x + floorf((w - desc_w) * 0.5), r.position.y + 33.0), _desc,
+	for i in lines.size():
+		var lw := FONT.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		_panel.draw_string(FONT, Vector2(r.position.x + floorf((w - lw) * 0.5), r.position.y + 33.0 + 10.0 * i), lines[i],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 8, INK)
 	# Flechita ▼ que late: ya se puede seguir.
 	if _ready_to_close:

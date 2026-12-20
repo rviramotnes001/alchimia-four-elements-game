@@ -86,7 +86,7 @@ Pendiente:
   palanca; pasos (step_grass/step_stone/step_water existen) sin usar; música "combate" sin usar; sin volumen
   por distancia.
 - Comportamiento: enemigos débiles no huyen; ratas/avispas sin reacción especial.
-- Arena del Gólem (sala `golem`): falta suelo/decoración propia. Tierra con color (`earth_shade`): apagada,
+- Arena del Gólem (sala `golem`): decoración propia puesta el 16 dic (nodo `Santuario`, sin pasto ni árboles dentro). Tierra con color (`earth_shade`): apagada,
   no convenció. Ataque nadando: para más adelante (necesita animación swim_attack).
 - Objetos viejos (pociones, carcaj, frutas) más simples que el arte nuevo; repetición de letrero/farol.
 

@@ -104,6 +104,7 @@ func interact(player: Player) -> void:
 	if have <= 0:
 		player.say(tr("SAY_NEED_ESSENCE"))
 		return
+	player.hand_gesture(self)
 	_depositing = true
 	var n := mini(have, required - filled)
 	for i in n:

@@ -105,6 +105,7 @@ func interact(player: Player) -> void:
 		if pending == 0:
 			player.say(tr("SAY_NEED_ESSENCE"))
 		return
+	player.hand_gesture(self)
 	player.add_essence(element, -1)
 	pending += 1
 	_judge_t = JUDGE_DELAY

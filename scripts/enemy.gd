@@ -68,7 +68,7 @@ var health: int = 0
 ## La vida y el daño se manejan en puntos: un golpe de espada normal quita DMG_UNIT (10) y las vidas van de 40 a 300.
 const DMG_UNIT := 10
 ## Vida base (la que pone cada enemigo en _setup, en "golpes viejos") -> puntos de vida.
-const HP_TABLE := {1: 40, 2: 50, 3: 70, 4: 100, 14: 180, 24: 300}
+const HP_TABLE := {1: 40, 2: 50, 3: 70, 4: 100, 14: 180, 24: 200}
 ## Un pisotón cuenta como 2 golpes de espada.
 const STOMP_HITS := 2
 var _stomp_cd := 0.0
@@ -669,6 +669,12 @@ static func outline_material(w: float) -> ShaderMaterial:
 shader_type canvas_item;
 uniform float w = 1.0;
 uniform vec4 oc : source_color;
+// Tinte del nodo (modulate/self_modulate). En fragment(), COLOR ya trae la textura multiplicada:
+// usarlo ahí elevaba los colores al cuadrado y los enemigos se veían oscuros.
+varying vec4 tint;
+void vertex() {
+	tint = COLOR;
+}
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	if (c.a < 0.1) {
@@ -679,7 +685,7 @@ void fragment() {
 			c = oc;
 		}
 	}
-	COLOR = c * COLOR;
+	COLOR = c * tint;
 }"""
 	var m := ShaderMaterial.new()
 	m.shader = sh

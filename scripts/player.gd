@@ -151,6 +151,18 @@ func _ready() -> void:
 
 ## Sin control (diálogos): no se mueve ni actúa, pero el mundo sigue vivo.
 var input_locked := false
+## Meta de una caminata automática (cinemáticas); NAN = ninguna. Solo avanza mientras Erek está sin control.
+var auto_walk_x := NAN
+
+
+## Camina solo hasta la posición x (el jugador debe estar sin control, p. ej. World.begin_talk). Espera a llegar.
+func walk_to(x: float, timeout := 8.0) -> void:
+	auto_walk_x = x
+	var t := 0.0
+	while not is_nan(auto_walk_x) and t < timeout:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	auto_walk_x = NAN
 ## Animación fija mientras dure un momento especial (p. ej. &"item_get"); vacía = animación normal.
 var pose: StringName = &""
 
@@ -179,7 +191,17 @@ func _physics_process(delta: float) -> void:
 		State.NORMAL, State.ATTACK:
 			if is_frozen():
 				_apply_gravity(delta)  # diálogo: sin control, se queda quieto en idle
-				velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta)
+				if not is_nan(auto_walk_x):
+					# Cinemática: camina solo hasta auto_walk_x (ver walk_to).
+					var dx := auto_walk_x - global_position.x
+					if absf(dx) < 3.0:
+						auto_walk_x = NAN
+						velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta)
+					else:
+						facing = 1 if dx > 0.0 else -1
+						velocity.x = move_toward(velocity.x, signf(dx) * run_speed * 0.6, ground_accel * delta)
+				else:
+					velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta)
 			else:
 				_move(delta)
 		State.HURT:
@@ -981,6 +1003,13 @@ func _update_usable() -> void:
 		_usable = best
 	if _usable != null:
 		Usable.show_prompt(_usable, true)
+
+
+## Gesto de mano (animación "interact") para lo que se toca o acciona con la mano: cofres, piedras de ofrenda...
+## Lo que se lee o se examina (letreros, placas, puertas) no lo usa: ahí Erek solo se queda quieto.
+func hand_gesture(target: Node2D) -> void:
+	if state == State.NORMAL and _grounded() and not is_swimming():
+		_start_use(target)
 
 
 func _start_use(target: Node2D) -> void:

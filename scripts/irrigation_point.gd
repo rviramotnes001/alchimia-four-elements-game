@@ -84,6 +84,7 @@ func interact(player: Player) -> void:
 	if not player.elemental.spend_energy(player.elemental.irrigation_cost):
 		player.elemental.power_failed.emit()
 		return
+	player.hand_gesture(self)
 	grow()
 
 

@@ -155,3 +155,20 @@ el objeto encima de ellas (a unos 28 px sobre los pies en el dibujo de 64). El �
 > up at his hands, cape flowing slightly. Sword stays sheathed on his back. Feet planted on the bottom row, centered.
 > 6 frames, not looping; the last frame is the held pose (hands up) and must look good held for several seconds.
 
+
+----------------------------------------------------------------------------------------------------------
+## 8. Puerta del Gólem = entrada a las Cuevas (16 dic) · escala 1
+Usar `art/Decorations/golem/arena_back.png` como referencia de estilo, para que la piedra combine.
+
+### 8.1 Muro con la entrada a la cueva · `art/Decorations/golem/cave_gate.png` · 320×160
+> Ruined ancient stone sanctuary wall with a large open archway in the exact center leading into a cave. The
+> opening is 96 px wide and 112 px tall and touches the bottom edge. Inside the opening: deep darkness with a soft
+> warm terracotta-orange and magenta glow far away, rough cave rock, hanging roots and a few stone steps going
+> down. Natural brown rock breaks through the masonry around the arch. Blue-grey carved stone, moss and thin
+> waterfalls on the sides, broken jagged top edge. Dark and muted so characters in front stand out. Side view,
+> pixel art, transparent background above the broken wall, flat bottom.
+
+### 8.2 Losa que sella la puerta · `art/Decorations/golem/cave_seal.png` · 96×112
+> Massive arched stone slab door that exactly fills an archway, rounded top, flat bottom. Blue-grey carved stone
+> with copper bands and one large water-drop rune in the center glowing faintly turquoise, cracks and moss. Side
+> view, pixel art, crisp outline, transparent background.

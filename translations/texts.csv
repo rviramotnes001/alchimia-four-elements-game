@@ -64,6 +64,16 @@ DLG_GOLEM_03,Claytor... that name echoes again. But the water is not given to th
 DLG_GOLEM_04,Then tell me what I must do.,Entonces dime qué debo hacer.
 DLG_GOLEM_05,"Prove your heart can hold the current. Fight, young one.","Demuestra que tu corazón puede contener la corriente. Pelea, joven."
 DLG_GOLEM_06,If that's what it takes... I'm ready.,Si es lo que hace falta... estoy listo.
+DLG_GOLEM_07,"Impossible... the current has chosen you.","Imposible... la corriente te ha elegido."
+DLG_GOLEM_08,Did I... win?,¿Gané...?
+DLG_GOLEM_09,"You held the current. You are stronger than I thought.","Contuviste la corriente. Eres más fuerte de lo que pensé."
+DLG_GOLEM_10,"My current fades... but the water never forgets one who deserves it.","Mi corriente se apaga... pero el agua no olvida a quien la merece."
+DLG_GOLEM_11,"Thank you... for the fight.","Gracias... por el combate."
+ERK_DOOR_LOOK,"It has the shape of one of the elements... something is missing to wake it.","Tiene la forma de uno de los elementos... algo falta para despertarla."
+ERK_DOOR_USE,"Water... wake it up!","Agua... ¡despiértala!"
+CAVE_HINT,"Return to the cave door with the Water.","Regresa a la puerta de la cueva con el Agua."
+GOT_WATER_DESC1,"K casts the Water Jet; your sword and arrows carry water.","K lanza el Chorro de Agua; tu espada y flechas se cargan de agua."
+GOT_WATER_DESC2,"Equip it with 1, or hold Q for the wheel.","Equípala con 1, o mantén Q para la rueda."
 LORE_C5_DAM,"Three arms raise the dam. Each wheel moves them all at once: read its marks.","Tres brazos alzan la presa. Cada rueda los mueve a todos a la vez: lee sus marcas."
 LORE_E5_EYES,"Three eyes guard the giant's door. Open them all before they close.","Tres ojos guardan la puerta del gigante. Ábrelos todos antes de que se cierren."
 KEY_RAIZ,"Root Key","Llave de la Raíz"
@@ -93,3 +103,5 @@ ROOM_TEST_MODE,"ROOM TEST (not saved)","PRUEBA DE SALA (no se guarda)"
 ITEM_MAXPOTION,"Life Vessel","Vasija de vida"
 ITEMDESC_KEY,"Opens a lock with its same shape.","Abre una cerradura con su misma forma."
 ITEMDESC_MAXPOTION,"Your maximum health grows.","Tu vida máxima aumenta."
+ROOM_T1,"The Caves","Las Cuevas"
+CAVE_SOON,"The Caves await...","Las Cuevas te esperan..."

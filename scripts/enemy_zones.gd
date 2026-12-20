@@ -50,6 +50,7 @@ const ROOMS := {
 	&"e4": {"sector": "E", "budget": 8},
 	&"e5": {"sector": "E", "budget": 0},
 	&"golem": {"sector": "E", "budget": 99},
+	&"t1": {"sector": "E", "budget": 0},
 }
 
 ## Separación mínima entre enemigos de una misma sala, en tiles (que no haya "oleadas").

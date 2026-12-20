@@ -9,6 +9,8 @@ extends Enemy
 ## Fase 3 (<=33%): más rápido; onda de choque DOBLE, lluvia de rocas más densa y embestidas veloces.
 ## Al caer entrega el Agua y marca "golem_defeated".
 
+## 0 = colores puros; 1 = se oscurece igual que el paisaje.
+const SCENERY_BLEND := 0.55
 const DIR := "res://art/Enemies/Forest/Water Golem/"
 const SCALE_UP := 1.25
 const ANCHOR := Vector2(64, 90)  # pies del dibujo (lienzo de 128x96); el dibujo de Pixellab mira a la DERECHA
@@ -89,6 +91,14 @@ func _ga(sf: SpriteFrames, anim: String, folder: String, n: int, fps: float, loo
 		sf.add_frame(anim, load("%s%s/water_golem_%s_%02d.png" % [DIR, folder, folder, i]))
 
 
+## Color de la penumbra de la sala del Gólem (blanco si no está dentro de una sala).
+func _room_ambient() -> Color:
+	var n: Node = self
+	while n != null and not (n is Room):
+		n = n.get_parent()
+	return (n as Room).ambient_color() if n != null else Color.WHITE
+
+
 func _sprite_anchor() -> Vector2:
 	return ANCHOR
 
@@ -117,6 +127,10 @@ func _build_body() -> void:
 	if _sprite != null:
 		_sprite.scale = Vector2.ONE * SCALE_UP
 		_sprite.position = -ANCHOR * SCALE_UP
+		# El Gólem es enorme: con sus colores puros resalta demasiado sobre la arena. Toma parte de la penumbra.
+		if not Engine.is_editor_hint():
+			var shade := Color.WHITE.lerp(_room_ambient(), SCENERY_BLEND)
+			_sprite.self_modulate = Room.unlit_color(self) * shade
 	build_melee(66.0, 50.0)  # zona de golpe: llega hasta el puño
 
 
@@ -182,7 +196,7 @@ func _think(delta: float) -> void:
 			var close := absf(dx_to_player()) < attack_range and absf(dy_to_player()) < 40.0
 			if _special_cd <= 0.0:
 				_start_special()
-			elif close and (_atk_cd <= 0.0 or _press >= 3):
+			elif close and (_atk_cd <= 0.0 or _press >= 5):
 				# Ataque de defensa: el jugador está pegado o lo está golpeando mucho.
 				_press = 0
 				_start_wind(false)
@@ -213,28 +227,28 @@ func _think(delta: float) -> void:
 					_combo -= 1
 					_start_wind(true)  # segunda onda seguida (fase 3)
 				else:
-					_to_recover(0.9 - 0.15 * phase)
+					_to_recover(1.9 - 0.2 * phase if _wave_mode else 1.0)  # tras la onda queda expuesto; tras el golpe de defensa no
 		G.GEYSERS:
 			velocity.x = 0.0
 			if _sprite.frame >= 1 and not _wave_done:
 				_wave_done = true
 				_spawn_geysers()
 			if not _sprite.is_playing():
-				_to_recover(1.0)
+				_to_recover(1.8)  # géiseres: ventana para castigar
 		G.SPIT:
 			velocity.x = 0.0
 			if _sprite.frame >= 3 and not _wave_done:
 				_wave_done = true
 				_spit_droplets()
 			if not _sprite.is_playing():
-				_to_recover(0.8)
+				_to_recover(1.6)  # escupitajo: ventana
 		G.TIDE:
 			velocity.x = 0.0
 			if _sprite.frame >= 2 and not _wave_done:
 				_wave_done = true
 				_spawn_tide()
 			if not _sprite.is_playing():
-				_to_recover(1.3)
+				_to_recover(1.8)  # marea: ventana
 		G.STUN_IN:
 			velocity.x = 0.0
 			if not _sprite.is_playing():
@@ -270,7 +284,7 @@ func _think(delta: float) -> void:
 					_sprite.play("stun_in")
 					AudioManager.play_sfx(&"golem_shockwave", -6.0)
 				else:
-					_to_recover(1.3)  # falló: queda expuesto un instante
+					_to_recover(1.8)  # falló: queda expuesto
 		G.JUMP:
 			_jump_t -= delta
 			if _jump_t > 0.0:
@@ -293,7 +307,7 @@ func _think(delta: float) -> void:
 					_sprite.pause()
 					_sprite.frame = 4
 					_sprite.play("jump")  # aterriza: cuadros 4 a 6
-					_to_recover(0.9 - 0.1 * phase)
+					_to_recover(1.9 - 0.2 * phase)  # tras el salto: ventana
 				else:
 					_sprite.pause()
 					_sprite.frame = 2 if velocity.y < 0.0 else 3
@@ -453,7 +467,7 @@ func _spawn_geysers() -> void:
 		# Alterna entre dos formaciones fijas: una cae justo bajo el jugador y la otra queda a los lados.
 		var shift := 26.0 if _geyser_alt % 2 == 1 else 0.0
 		var x := player.global_position.x + (i - (n - 1) / 2.0) * 52.0 + shift
-		GolemGeyser.spawn(get_parent(), Vector2(clampf(x, 130.0, 930.0), global_position.y), warn, 2)
+		GolemGeyser.spawn(get_parent(), Vector2(clampf(x, 130.0, 930.0), global_position.y), warn, 1 if phase < 3 else 2)
 
 
 func _start_spit() -> void:
@@ -487,8 +501,12 @@ func _spawn_tide() -> void:
 	GolemTide.spawn(get_parent(), start, dir, 290.0)
 
 
+var _exposed := false  # recuperación larga: cristal apagado = ya puedes atacar
+
+
 func _to_recover(time: float) -> void:
 	g = G.RECOVER
+	_exposed = time >= 1.2
 	_t = maxf(time, 0.3)
 
 
@@ -517,6 +535,8 @@ func _pick_anim() -> String:
 		G.RECOVER:
 			if _sprite.animation == "jump" and _sprite.is_playing():
 				return "jump"  # termina de aterrizar
+			if _exposed:
+				return "stun"
 		G.CHARGE:
 			return "roar" if _charge_t > _charge_len() - 0.55 else "charge"
 	return "idle"
@@ -562,14 +582,136 @@ func _lock_room(on: bool) -> void:
 		_wall = null
 
 
+## Al llegar a 0 de vida NO desaparece: se arrodilla, habla, se derrumba y se queda ahí. Erek recibe el Agua
+## y la usa para abrir la puerta de las Cuevas (todo en una cinemática). El cuerpo se queda en la arena.
 func _die() -> void:
-	_lock_room(false)
+	dead = true
+	AudioManager.play_sfx_at(&"enemy_die", global_position, 0.0, 0.06)
+	visual.modulate = Color.WHITE
+	contact.set_deferred("monitoring", false)
+	hurtbox.set_deferred("monitorable", false)
+	collision_layer = 0
+	label.visible = false
 	for m in _minions:
 		if is_instance_valid(m):
 			m.queue_free()
 	melee_off()
-	super._die()
+	_drop_loot()
+	died.emit()
+	if _has_anim("stun"):
+		_sprite.play("stun")
+	_ending()
+
+
+func _wait(t: float) -> void:
+	await get_tree().create_timer(t).timeout
+
+
+var _glow: Sprite2D
+var _taken := false
+
+
+## Parte 1: despedida, se derrumba y queda brillando. Erek recupera el control y debe acercarse e interactuar.
+func _ending() -> void:
+	var w := get_tree().get_first_node_in_group("world")
+	var p := get_tree().get_first_node_in_group("player") as Player
+	if w == null or p == null:
+		_lock_room(false)
+		return
+	z_index = -2  # el cuerpo queda detrás de Erek (los enemigos se dibujan por delante)
+	w.begin_talk()
+	await _wait(0.9)
+	await w.play_dialogue(&"golem_end", false)
+	if _has_anim("die"):
+		_sprite.play("die")
+		var sf := _sprite.sprite_frames
+		await _wait(sf.get_frame_count("die") / maxf(sf.get_animation_speed("die"), 1.0) + 0.15)
+	_sprite.position.y += 3.0  # el cuerpo caído se hunde un poco: apoya en el suelo, no flota
+	var cam := get_viewport().get_camera_2d()
+	if cam != null and cam.has_method("shake"):
+		cam.shake(3.0, 0.4)
+	await _wait(0.8)
+	# Algo brilla en su pecho.
+	_glow = Sprite2D.new()
+	_glow.texture = TreeArt.soft_glow_texture(64)
+	_glow.material = TreeArt.additive()
+	_glow.modulate = Color(0.55, 1.5, 1.5)
+	_glow.position = Vector2(0, -22)
+	_glow.z_index = 6
+	_glow.scale = Vector2.ZERO
+	add_child(_glow)
+	var gt := _glow.create_tween()
+	gt.tween_property(_glow, "scale", Vector2.ONE * 1.3, 0.6)
+	gt.tween_callback(func():
+		var lt := _glow.create_tween().set_loops()
+		lt.tween_property(_glow, "scale", Vector2.ONE * 1.5, 0.7).set_trans(Tween.TRANS_SINE)
+		lt.tween_property(_glow, "scale", Vector2.ONE * 1.0, 0.7).set_trans(Tween.TRANS_SINE))
+	await _wait(0.8)
+	_make_interactable()
+	await w.end_talk()  # Erek vuelve a moverse; la sala sigue cerrada hasta que tome el Agua
+
+
+func _make_interactable() -> void:
+	set_meta(&"use_prompt_offset", Vector2(0, -62))
+	var a := Area2D.new()
+	a.collision_layer = 0
+	a.collision_mask = 2
+	var cs := CollisionShape2D.new()
+	var rs := RectangleShape2D.new()
+	rs.size = Vector2(190, 70)
+	cs.shape = rs
+	cs.position = Vector2(0, -30)
+	a.add_child(cs)
+	add_child(a)
+	a.body_entered.connect(func(b): if b is Player and not _taken: _offer(b))
+	a.body_exited.connect(func(b): if b is Player: _unoffer(b))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	for b in a.get_overlapping_bodies():
+		if b is Player and not _taken:
+			_offer(b)
+
+
+func _offer(b: Player) -> void:
+	b.interactable = self
+	Usable.show_prompt(self, true)
+
+
+func _unoffer(b: Player) -> void:
+	if b.interactable == self:
+		b.interactable = null
+	Usable.show_prompt(self, false)
+
+
+## Parte 2 (E sobre el cuerpo): toca el brillo y recibe el Agua con su explicación. Luego queda libre.
+func interact(p: Player) -> void:
+	if not dead or _taken:
+		return
+	_taken = true
+	_unoffer(p)
+	var w := get_tree().get_first_node_in_group("world")
+	if w == null:
+		return
+	w.begin_talk()
+	p.facing = 1 if global_position.x > p.global_position.x else -1
+	await _wait(0.5)
+	if _glow != null:
+		_glow.create_tween().tween_property(_glow, "modulate:a", 0.0, 0.5)
 	_grant_water()
+	var desc := tr("GOT_WATER_DESC1") + "\n" + tr("GOT_WATER_DESC2")
+	var ig := ItemGet.play(p, load("res://art/Elements/water_element.png"), tr("ELEMENT_WATER"),
+		Elements.primary(Elements.Type.WATER), desc)
+	if ig != null:
+		await ig.closed
+	if _glow != null:
+		_glow.queue_free()
+	_lock_room(false)
+	if w.has_method("show_toast"):
+		w.show_toast(tr("CHAPTER1_DONE"))
+	await w.end_talk()
+	await _wait(3.4)
+	if w.has_method("show_toast"):
+		w.show_toast(tr("CAVE_HINT"))
 
 
 func _grant_water() -> void:
@@ -589,8 +731,3 @@ func _grant_water() -> void:
 		e.unlock(Elements.Type.WATER)
 		e.select(Elements.Type.WATER)
 	w.save_game()
-	if w.has_method("show_toast"):
-		w.show_toast(tr("GOT_WATER"))
-		await get_tree().create_timer(3.2).timeout
-		if is_instance_valid(w):
-			w.show_toast(tr("CHAPTER1_DONE"))

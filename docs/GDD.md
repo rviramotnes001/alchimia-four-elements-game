@@ -1,17 +1,17 @@
 # Alchimia — Documento de Diseño del Juego (GDD)
 
 > Documento vivo. Se construye sección por sección entre el creador y Claude.
-> Estado: **en progreso**. Las secciones marcadas con *(pendiente)* aún no se han definido.
+> Estado: **revisado completo con el creador el 15 dic 2026**. Las secciones marcadas con *(por definir)* aún no se han definido.
 
 ---
 
 ## 1. Visión
 
-**Título de trabajo:** Alchimia: The Four Elements *(por decidir, ver "Nombre" abajo)*
+**Título:** Alchimia and the Four Elements *(decidido el 15 dic)*
 
 **Género:** Metroidvania ligero 2D de plataformas, vista lateral, un jugador, para PC.
 
-**Motor:** Godot 4.7.2 (GDScript).
+**Motor:** Godot 4.7 (GDScript).
 
 **Sensación buscada:** cálida, de cuento. El jugador acompaña a Erek en la recuperación de los elementos y disfruta de la historia. Las escenas cinemáticas (cutscenes) son parte central de la experiencia y de la ambientación.
 
@@ -24,13 +24,11 @@
 
 **Público y dificultad:** jóvenes y todo público, niños incluidos. Los puzzles pueden ser difíciles, pero el juego debe ser accesible.
 
-**Duración:** sin definir. Se empieza con el **Capítulo 1 (elemento del Agua)** como lanzamiento inicial y se decide el resto según la respuesta del público y los testers.
+**Duración:** juego completo de **4 capítulos** (Agua, Tierra, Fuego y Aire). Se empieza con el **Capítulo 1 (Agua)** como lanzamiento inicial y se ajusta el resto según la respuesta del público y los testers.
 
 **Tono del mundo:** empieza feliz y colorido. Se oscurece a medida que Claytor domina el reino y roba los elementos.
 
-### Nombre (opciones)
-| Opción | Nota |
-|---|---|
+---|---|
 | Alchimia Adventure | Nombre original del proyecto en Unity. Corto y claro. |
 | Alchimia and the Four Elements | Descriptivo, deja claro el tema. Largo. |
 | **Alchimia: The Four Elements** *(propuesta de Claude)* | Mezcla ambos. "Alchimia" es único (fácil de buscar) y encaja con un formato por capítulos, p. ej. *Capítulo 1: La Esencia del Agua*. |
@@ -72,31 +70,26 @@ Comienza con una **cutscene** que muestra el reino feliz y en paz, hasta que lle
 
 **Rey Chris** (en el arte original se llama *Darville*, es el mismo personaje; "Chris" es el nombre oficial)
 - Queda **herido pero a salvo en el castillo** tras el ataque.
-- Su papel en el juego es ser **el narrador**: es quien cuenta la historia al jugador.
+- **No es narrador.** Es un personaje más: aparece en cutscenes y diálogos con retrato (la despedida en la entrada del castillo, y quizá en otros capítulos) y hace avanzar la historia.
 - Es **hermano de Claytor** (secreto, ver abajo).
 
 **Claytor (antagonista)**
 - Brujo que vive en las afueras del reino.
 - **Es hermano del rey Chris**, o sea, **tío de Erek**.
-- **Revelación tardía:** la trama no lo anuncia al inicio. Sus padres lo **desterraron** por su intención de conquistar el reino y sus alrededores.
+- **Revelación hacia el final** (Capítulo 4, en el castillo de Claytor): la trama no lo anuncia antes. Sus padres lo **desterraron** por su intención de conquistar el reino y sus alrededores.
 - Motivación: poder, conquista y, en el fondo, el rechazo de su familia.
 
 **Súbditos de Claytor:** lo acompañan en el ataque.
 
-**Más personajes:** no hay otros por ahora. Posible expansión futura (aliados, comerciantes, compañero).
+**Más personajes:** no hay otros por ahora. Queda como expansión futura (aliados, comerciantes, compañero).
 
 ### Esencias
 - Cada elemento tiene sus **esencias**, que el jugador **recolecta**.
 - **Usos confirmados:**
   - Rellenar/llenar elementos en **puzzles**.
-  - **Potenciar los poderes** de Erek más adelante.
-  - **Abrir portales y puertas**.
+  - **Abrir puertas** elementales.
   - Otros usos por definir.
-
-### Preguntas abiertas de esta sección
-- Diferencia exacta entre un **elemento** (la fuente de poder de cada zona) y una **esencia** (el objeto coleccionable). *Ver Sección 3.*
-- Cómo es la narración de Chris: ¿voz en off, textos, escenas en el castillo entre zonas?
-- Fecha o momento de la revelación del parentesco entre Claytor y Chris.
+- **Esencia de alquimia (Capítulo 1):** dorada y sin elemento. La sueltan enemigos y cofres y se usa en las rocas y piedras de ofrenda del camino principal, para que nada del Capítulo 1 pida el Agua. Las esencias de cada elemento quedan para su capítulo.
 
 ## 3. Poderes y elementos
 
@@ -116,7 +109,7 @@ Prompts de arte de cada elemento en [`ARTE_PROMPTS.md`](ARTE_PROMPTS.md).
 ### Reglas generales (confirmadas por el creador)
 - **Elemento** = la fuente de poder de cada zona (lo que Erek recupera de cada jefe/zona). Cada elemento le da un **poder** a Erek.
 - **Esencia** = coleccionable de cada elemento. Se consigue de **todas** estas formas: enemigos, escondidas en el mapa y como recompensa de puzzles.
-- **Usos de las esencias:** llenar/activar cosas en puzzles, **potenciar** los poderes, **abrir puertas y portales**.
+- **Usos de las esencias:** llenar/activar cosas en puzzles, **abrir puertas**. Los poderes **no se mejoran con esencias**: se desbloquean al obtener el elemento de cada jefe.
 - **Los elementos NO se combinan entre sí.** Cada elemento sirve para **avanzar por el mapa según lo que pida cada obstáculo**.
 - **Selección de poder:** **rueda de elementos** con *toggle* para elegir cada uno. Solo aparecen los ya desbloqueados.
 - **Armas:** la espada y el arco **se combinan con los elementos** para hacerse más grandes y poderosos.
@@ -127,19 +120,19 @@ Principio de diseño: cada poder hace **dos cosas** al menos, una de **combate**
 #### Agua (Capítulo 1)
 | Poder | Combate | Exploración / puzzle |
 |---|---|---|
-| **Chorro de agua** (la chispa del Altar) | No es un disparo aparte: con el elemento Agua activado, el ataque del arma equipada usa agua. Espada: golpe que empuja. Arco: flecha de agua que empuja. Sin el elemento activado, todo es normal | Apaga antorchas y fuegos, activa interruptores (con la espada de cerca o con la flecha de lejos), hace crecer plantas |
+| **Chorro de agua** (se obtiene al vencer al Gólem) | No es un disparo aparte: con el elemento Agua activado, el ataque del arma equipada usa agua. Espada: golpe que empuja. Arco: flecha de agua que empuja. Sin el elemento activado, todo es normal | Apaga antorchas y fuegos, activa interruptores (con la espada de cerca o con la flecha de lejos), hace crecer plantas |
 | **Respiración acuática** | Pelear bajo el agua | Nadar y bucear: abre zonas sumergidas del bosque |
 | **Riego** | — | Hace brotar enredaderas/plataformas vegetales en puntos marcados |
 | *Espada/Flechas de agua* | Golpe que empuja, flecha que apaga y activa | Alcance largo para puzzles |
 
-#### Tierra (Cuevas)
+#### Tierra (Cuevas) — *propuesta por rediseñar al llegar al Capítulo 2*
 | Poder | Combate | Exploración / puzzle |
 |---|---|---|
 | **Escudo de roca** | Reduce el daño, golpe cargado | Rompe paredes agrietadas |
 | **Bloque de roca** | Bloquea proyectiles | Crea una plataforma, o pesa sobre un interruptor de presión |
 | **Excavar** | — | Atraviesa tierra blanda, abre atajos |
 
-#### Fuego (Volcán)
+#### Fuego (Volcán) — *propuesta por rediseñar al llegar al Capítulo 3*
 | Poder | Combate | Exploración / puzzle |
 |---|---|---|
 | **Llama** | Daño alto, quema enemigos | Quema telarañas, maderas y enredaderas; enciende antorchas |
@@ -150,26 +143,26 @@ Principio de diseño: cada poder hace **dos cosas** al menos, una de **combate**
 Claytor lo tiene desde el inicio, así que lo **usa contra Erek** en el jefe final.
 | Poder | Combate | Exploración / puzzle |
 |---|---|---|
-| **Doble salto / planeo** | Esquivar | Cruza vacíos grandes |
-| **Dash de viento** | Ataque rápido | Cruza trampas y corrientes |
-| **Ráfaga** | Empuja enemigos | Mueve molinos y plataformas, disipa niebla tóxica |
+| **Doble salto** | Esquivar | Alcanza repisas altas |
+| **Planeo** | Esquivar | Cruza vacíos grandes |
+| **Ráfaga** | Empuja enemigos | Mueve molinos, plataformas y objetos; disipa niebla tóxica |
 
-> Nota: el Aire como último poder es una decisión de **historia** (Claytor lo tiene). Si el movimiento (doble salto, dash) llega tan tarde, el diseño de niveles anteriores debe poder resolverse **sin** movimiento extra. Esto se revisará en la Sección 4.
+> Nota: el Aire como último poder es una decisión de **historia** (Claytor lo tiene). Erek ya tiene salto, dash, espada y arco desde el Capítulo 1 (el dash es base, no del Aire); el doble salto y el planeo llegan tarde, así que el diseño de los niveles anteriores debe poder resolverse **sin** ellos.
 
 ### Energía elemental (decidido)
-- Los poderes, golpes y flechas elementales **usan una barra propia de energía que se recarga**.
+- Los poderes, golpes y flechas elementales **usan una barra propia de energía que se recarga**. La barra y cada habilidad **se van activando conforme Erek obtiene cada elemento**: el Capítulo 1 no las usa hasta vencer al Gólem.
 - Las **esencias NO se gastan en disparar**; así el jugador nunca se queda sin poder en medio de un puzzle.
 
 ### Esencias (decidido)
 - Cada elemento tiene su tipo de esencia.
-- Las esencias se usan **solo para mejoras de poderes y para abrir puertas/portales elementales**.
-- **Mejora de poderes:** cada poder tiene niveles (1, 2, 3) que se desbloquean con esencias.
-- **Puertas y portales elementales:** piden cierta cantidad o tipo de esencia.
+- Las esencias se usan para **llenar y activar cosas en puzzles** y para **abrir puertas elementales**, que piden cierta cantidad o tipo de esencia.
+- **No hay mejora de poderes por niveles.** Las habilidades se desbloquean al obtener el elemento de cada jefe.
 - Se consiguen en enemigos, escondidas en el mapa y como recompensa de puzzles.
 
-### Piezas de puzzle (separadas de las esencias) — *nombre y detalle por definir*
-- Las cosas que se **usan dentro de un puzzle** (llenar un altar, activar una ranura) son **un sistema aparte**, para que gastar esencias en una mejora nunca deje al jugador atascado.
-- Idea inicial: son objetos que **se encuentran y se usan dentro de la misma sala o zona del puzzle** y no se guardan como moneda.
+### Piezas de puzzle y mecánicas del mapa
+Hay **dos ideas que conviven**:
+- **Mecánicas del mapa con E (ya en el juego):** palancas, válvulas, runas, árboles de color y pilares ya no se activan con la espada ni con flechas. Erek se acerca, sale una tecla pequeña sobre la pieza más cercana y pulsa **E**. Las dianas siguen siendo solo de flecha.
+- **Piezas coleccionables (nombre y detalle por definir):** objetos que se **encuentran y se usan dentro de la misma sala o zona del puzzle** (llenar un altar, activar una ranura) y no se guardan como moneda. Son un sistema aparte de las esencias, para que gastar esencias nunca deje al jugador atascado.
 
 ### Preguntas abiertas de esta sección
 - Nombre de las piezas de puzzle (ej.: "orbes", "gotas", "runas", "núcleos").
@@ -180,40 +173,28 @@ Claytor lo tiene desde el inicio, así que lo **usa contra Erek** en el jefe fin
 ### Decisiones del creador
 - **Metroidvania con regreso a zonas anteriores:** con cada poder nuevo, el jugador puede volver a zonas ya visitadas para abrir caminos y secretos.
 - **Castillo de Claytor:** está **pasando el Volcán** y **se abre al tener los 3 elementos** (Agua, Tierra, Fuego).
-- **Viajes rápidos:** se usarán más adelante, para volver al castillo y recoger mejoras.
+- **Sin viajes rápidos por portales.** Quizá el poder del Aire ofrezca otra forma de moverse por el mundo (por definir).
+- **Sin castillo hub.** Se guarda en checkpoints conforme se avanza; el Rey Chris puede aparecer en algunos capítulos.
 - **Tamaño:** se empieza por el Capítulo 1 y se expande según el desarrollo y la respuesta del público.
 
 ### Propuestas de Claude (**aprobadas por el creador**)
-
-**Hub central: el Castillo de Alchimia**
-Erek vuelve al castillo entre zonas. Allí:
-- Habla con el **rey Chris** (narración y avance de la historia, cutscenes).
-- **Guarda la partida.**
-- **Gasta esencias** en mejorar poderes.
-- Con el tiempo, el castillo "se llena" de cosas recuperadas (más color y vida cada vez que Erek devuelve un elemento), lo que refuerza el tono de cuento.
 
 **Orden de las zonas: guiado, con libertad dentro**
 Las zonas principales se visitan en orden fijo (**Agua → Tierra → Fuego → Castillo de Claytor**) porque la historia y los poderes dependen de ese orden. Dentro de cada zona y al volver a las anteriores, el jugador explora con libertad.
 Esto encaja con el plan de lanzar **por capítulos** y es más fácil de equilibrar.
 
 ```
-        [Bosque / Agua] ──┐
-                          │
-[Castillo de Alchimia] ───┼── [Cuevas / Tierra] ── [Volcán / Fuego] ── [Castillo de Claytor / Aire]
-        (hub)             │
-                          └── (portales de viaje rápido, se abren con esencias)
+[Bosque / Agua] ── [Cuevas / Tierra] ── [Volcán / Fuego] ── [Castillo de Claytor / Aire]
 ```
 
 **Diseño por salas modulares**
 Cada sala es una escena independiente con conexiones marcadas (puertas/salidas). Así el mapa **crece sin rehacer nada**: se añaden salas nuevas y se conectan.
 
-**Tamaño recomendado del Capítulo 1:** unas **15 a 20 salas** más la arena del jefe. Es lo bastante grande para sentirse Metroidvania y lo bastante pequeño para terminarlo con un equipo de uno. Si funciona bien con el público, cada zona siguiente puede ser igual o un poco más grande.
+**Tamaño del Capítulo 1:** **22 salas principales**, la **arena del Gólem** y **4 salas secretas**. Las salas planas tienen **dos caminos**: el de siempre, con su puzzle, y un camino alto con cofre de premio. Cada sala tiene algo propio de su zona. Si funciona con el público, cada zona siguiente puede ser igual o un poco más grande.
 
 **Bloqueos para el futuro:** en cada zona se dejan **puertas y caminos marcados con el símbolo de un elemento** que aún no se tiene. Esto da pistas visuales y motiva el regreso.
 
-**Viajes rápidos:** **portales** que se abren con esencias y conectan las zonas con el castillo. Se implementan después del Capítulo 1.
-
-**Mapa en pantalla:** un mapa que **se revela al explorar** salas (estilo *Hollow Knight*, pero simple). Es muy útil para que el jugador se ubique y vea qué salas tienen puertas de elementos aún cerradas. Se agrega después del prototipo del Capítulo 1.
+**Mapa en pantalla:** un mapa que **se revela al explorar** salas (estilo *Hollow Knight*, pero simple). Muestra dónde está Erek, las salas visitadas y no visitadas, cuánto falta para el final del capítulo y qué salas tienen puertas de elementos aún cerradas. **Se hace en el Capítulo 1** para ir dándole forma al juego.
 
 ---
 
@@ -232,10 +213,7 @@ Cada sala es una escena independiente con conexiones marcadas (puertas/salidas).
 | Mini elemento de agua | Espíritu del agua que dispara proyectiles |
 
 **Jefe: Gólem de Agua**
-Gólem azul grande, con **3 fases** de pelea (**aprobado**; se podrá ampliar si funciona bien). Diseño:
-1. **Fase 1:** golpes pesados y ataques a ras de suelo; el jugador aprende los patrones.
-2. **Fase 2:** invoca olas o proyectiles de agua; la arena cambia.
-3. **Fase 3:** más rápido y agresivo; el jugador debe usar lo aprendido (y el poder del Agua en un puzzle de combate).
+Gólem azul grande, con **3 fases** de pelea (**aprobado**; se podrá ampliar si funciona bien). El detalle de cada fase está en la Sección 5.
 
 ### Obtención del poder del Agua (**aprobado**)
 Para que el jugador pueda usar el agua **dentro** del capítulo (y no solo al final):
@@ -243,48 +221,54 @@ Para que el jugador pueda usar el agua **dentro** del capítulo (y no solo al fi
 - **Al vencer al Gólem:** recupera el **elemento completo** (cinemática): sus armas pueden atacar con agua cuando el elemento está activado (sin disparo aparte), y desbloquea **Respiración acuática** y **Riego**.
 - Después, el jugador puede **volver a salas ya visitadas** para abrir zonas sumergidas y secretos.
 
-### Preguntas abiertas
-- Detalle de cada fase del Gólem (ataques concretos). Se define en la Sección 5.
-
 ## 5. Zonas: salas, puzzles, enemigos y jefes
 
 ### Capítulo 1: Bosque Cristalino (**recorrido de 5 sectores aprobado por el creador**)
-El creador delega en Claude el diseño de los puzzles concretos. **Monedas:** se usan para **comprar** (tienda en el castillo).
+El creador delega en Claude el diseño de los puzzles concretos. **Monedas:** se usan para **comprar** en una **tienda en el camino** (un comerciante en algunas salas o checkpoints; dónde y qué vende, por definir).
 
 **Recorrido en cinco sectores** (decidido el 22 nov: 22 salas principales, la arena del jefe y 4 secretas; lista en `docs/CAPITULO1_SALAS.md`):
 
 | Sector | Salas | Qué pasa | Poder / progreso |
 |---|---|---|---|
-| **A. Camino de entrada** | 1–3 | Tutorial: moverse, saltar, atacar con la espada. Primeros enemigos (mandrágora). Primer checkpoint. | Sin poderes |
-| **B. Claro Cristalino** (centro del bosque) | 4–7 | Punto central de la zona; conecta con los otros 3 sectores. Primera palanca y compuerta (sin poderes). | Sin poderes |
-| **C. Río y Cascadas** | 8–11 | Puzzles de agua: compuertas, interruptores a distancia y caudal. Enemigos: lobo y avispa. | Primera **pieza de puzzle** + esencias |
-| **D. Raíces del Gran Árbol** | 12–14 | Zona de plantas y sátiros. Mini-jefe. Puzzle de llenar la **piedra elemental** (tu arte *Big Element Rock*). | Segunda **pieza de puzzle** |
-| **E. Lago del Gólem** | 15–17 + arena | El camino al jefe se abre al activar las piedras elementales. Pelea contra el **Gólem de Agua** (3 fases). | **Respiración acuática + Riego** |
+| **A. Camino de entrada** | A1–A3 | Tutorial: moverse, saltar, atacar con la espada. Primeros enemigos (mandrágora). Primer checkpoint. | Sin poderes |
+| **B. Claro Cristalino** (centro del bosque) | B1–B4 | Punto central de la zona; conecta con los otros 3 sectores. Primera palanca y compuerta (sin poderes). | Sin poderes |
+| **C. Río y Cascadas** | C1–C5 | Puzzles de agua: válvulas, compuertas y caudal (todos con E). Enemigos: lobo y avispa. | Primera **pieza de puzzle** + esencias |
+| **D. Raíces del Gran Árbol** | D1–D5 | Zona de plantas y sátiros. Mini-jefe. Puzzle de llenar la **piedra elemental** (tu arte *Big Element Rock*). | Segunda **pieza de puzzle** |
+| **E. Lago del Gólem** | E1–E5 + arena | El camino al jefe se abre al activar las piedras elementales. Pelea contra el **Gólem de Agua** (3 fases). | **Respiración acuática + Riego** |
 
-**Después del jefe:** cutscene de recuperar el elemento, regreso al castillo con Chris, y **vuelta al bosque** con los nuevos poderes para abrir las salas sumergidas, las enredaderas y los secretos que quedaron marcados.
+**Después del jefe:** cutscene de recuperar el elemento y el jugador **sigue explorando**: vuelve a las salas ya visitadas con los nuevos poderes para abrir los nichos del Agua, las salas sumergidas, las enredaderas y los secretos que quedaron marcados (salas secretas S1 y S4 incluidas).
 
 **Salas secretas (se abren al volver):** unas 3 o 4 con esencias, mejoras de vida y piezas coleccionables.
 
 ### Tipos de puzzle del capítulo (catálogo)
-1. **Interruptor a distancia:** activar un interruptor con el Chorro de agua.
-2. **Antorchas:** apagar antorchas en cierto orden con el agua.
-3. **Compuertas y caudal:** abrir o cerrar compuertas para subir o bajar el nivel del agua y alcanzar plataformas.
-4. **Piedra elemental:** llenar una piedra con las piezas de puzzle que se hallan en la zona para abrir una puerta.
-5. **Cascada bloqueada:** desviar el agua para revelar un pasaje.
-6. **Plataformas flotantes:** suben y bajan según el nivel del agua.
-7. **Enredaderas (después del jefe):** hacer brotar con Riego para subir a zonas altas.
-8. **Zonas sumergidas (después del jefe):** nadar con Respiración acuática.
+**Regla:** nada del camino principal del Capítulo 1 pide el Agua. Las piezas de puzzle (palancas, válvulas, runas, árboles de color, pilares) se activan con **E**; las dianas, con flecha.
 
-Los puzzles aumentan en dificultad por sector: A (ninguno), B (uno sencillo para aprender el Chorro), C (dos o tres), D (combinados con combate), E (final).
+**Antes del jefe (sin poderes, solo espada, arco, salto y dash):**
+1. **Palancas y compuertas:** abrir rejas y puertas; algunas palancas tienen tiempo (C5, 8 s).
+2. **Válvulas y caudal:** abrir y cerrar compuertas para subir o bajar el nivel del agua y alcanzar plataformas (C5, la presa).
+3. **Runas y árboles de color, murales y pilares:** secuencias y números que abren una puerta (D4, B4).
+4. **Piedra elemental:** meter esencias de alquimia para que se abra una puerta (B4 y E2).
+5. **Plataformas:** que se hunden, que van y vienen, y raíces que se rompen.
+
+**Después del jefe (piden el Agua):**
+6. **Interruptor a distancia** con el chorro de agua.
+7. **Antorchas** que se apagan con agua (C4, D1, E1, E4).
+8. **Cascada bloqueada:** desviar el agua para revelar un pasaje.
+9. **Enredaderas y plantas secas:** hacerlas brotar con Riego (nichos con planta seca).
+10. **Zonas sumergidas:** nadar con Respiración acuática.
+
+Los puzzles aumentan en dificultad por sector: A (ninguno), B (uno sencillo con palanca y compuerta), C (dos o tres), D (combinados con combate), E (final).
 
 ### Objetos recolectables (según el arte disponible)
-Esencias de agua, monedas, frutas, pociones de vida, cofres, llaves y checkpoints.
+Esencias de alquimia (doradas), monedas, frutas, pociones de vida, cofres, llaves y checkpoints. Las esencias de Agua llegan con el elemento.
 
 ### Jefe: Gólem de Agua
-- **Fase 1:** golpes pesados y ataques a ras de suelo. Enseña los patrones.
-- **Fase 2:** invoca olas y proyectiles; la arena cambia.
-- **Fase 3:** más rápido; combina los patrones anteriores y exige usar el poder del Agua.
-*(Los ataques concretos se detallan cuando se construya la pelea.)*
+Antes de la pelea hay un **diálogo con retratos** (Erek y el Gólem) cuando Erek se acerca. La arena es fija: la cámara se queda quieta y salen muros a los lados mientras el Gólem vive. Sale una gota de agua de apoyo; las gotas siempre sueltan flechas o corazón. El Gólem solo daña con sus ataques, no al tocarlo. El patrón de cada fase es **fijo** y se repite en orden, para que el jugador lo aprenda.
+- **Fase 1 (más de 66 % de vida):** ola, salto sobre el jugador (cae del otro lado y lanza dos ondas pequeñas) y ola. Entre ataques camina y golpea de cerca.
+- **Fase 2 (66 % o menos):** géiseres, escupitajo, embestida, ola y salto. Si choca con un muro en la embestida queda **aturdido y expuesto**.
+- **Fase 3 (33 % o menos):** más rápido; ola doble, géiseres, escupitajo, marea, embestida y salto. Se sobrecalienta tras la embestida.
+- Contraataca si lo spamean y no persigue a quien está acorralado.
+- Al vencerlo, Erek recupera el elemento Agua: se activan el chorro de agua, la respiración acuática y el riego.
 
 ### Preguntas abiertas
 - Qué se vende en la tienda y a qué precios (Sección 6).
@@ -310,7 +294,7 @@ Esencias de agua, monedas, frutas, pociones de vida, cofres, llaves y checkpoint
 - Se abre con una tecla (mantener) y el jugador elige el elemento con el ratón/stick; también se puede **cambiar rápido con una tecla**.
 - Muestra solo los elementos desbloqueados.
 
-### Controles (teclado, y mando desde el inicio)
+### Controles (teclado, y mando desde el inicio) — *provisionales, por revisar para que funcionen bien en teclado y en mando de consola*
 | Acción | Teclado | Mando |
 |---|---|---|
 | Mover | A / D o flechas | Stick izq. |
@@ -323,18 +307,18 @@ Esencias de agua, monedas, frutas, pociones de vida, cofres, llaves y checkpoint
 | Pausa / mapa | Esc / M | Start / Select |
 
 ### Guardado
-- Guardado **automático en checkpoints** (ya tienes el sprite) y al hablar con Chris en el castillo.
+- Hay lugares donde la partida se guarda **automáticamente** (checkpoints) y otros donde el jugador debe guardar **a mano**. Qué puntos son de cada tipo, por definir.
 - Un solo archivo de guardado al inicio; más ranuras si hace falta.
 
 ### Economía
-- **Monedas (bronce, plata, oro):** se ganan de enemigos y cofres; se **gastan en la tienda del castillo** (pociones, flechas, vida extra por mejoras, etc.).
-- **Esencias:** solo para mejoras de poderes y puertas/portales (ver Sección 3).
+- **Monedas (bronce, plata, oro):** se ganan de enemigos y cofres; se **gastan en la tienda del camino** (pociones, flechas, etc.; qué vende y a qué precio, por definir).
+- **Esencias:** solo para puzzles y puertas elementales (ver Sección 3). No hay mejora de poderes.
 - **Piezas de puzzle:** se usan dentro de la zona, no se guardan.
 - **Llaves:** abren puertas y cofres específicos.
 
 ### Dificultad y accesibilidad
 - Un solo nivel de dificultad al inicio, con checkpoints frecuentes.
-- **Puzzles con pistas opcionales** (por ejemplo, hablar con Chris o un objeto que da una pista) para que sean difíciles pero no bloqueen a los niños.
+- **Puzzles con pistas opcionales** (por ejemplo, una piedra de pista que Erek lee con E y comenta en un globo) para que sean difíciles pero no bloqueen a los niños.
 - Opciones: volumen, pantalla completa, remapear teclas, subtítulos en cutscenes.
 
 ### Idiomas (decidido)
@@ -345,43 +329,42 @@ Esencias de agua, monedas, frutas, pociones de vida, cofres, llaves y checkpoint
 
 ## 7. Orden de progresión
 
-*(PROPUESTA de Claude, pendiente de aprobación. Es el camino "ideal" del jugador en el Capítulo 1, y el esquema de los siguientes.)*
+*(Revisada y aprobada por el creador el 15 dic. Es el camino real del jugador en el Capítulo 1 y el esquema de los siguientes.)*
 
 ### Capítulo 1: Bosque Cristalino
 1. **Cutscene de apertura:** el reino feliz, el ataque de Claytor y la dispersión de los elementos.
-2. Erek despierta/inicia la misión; Chris (herido, desde el castillo) le da las primeras palabras.
-3. **Sector A:** tutorial de movimiento y espada.
-4. **Sector B:** llega al Claro, encuentra el **Altar de la Chispa** y obtiene el **Chorro de agua**.
-5. **Sector C** (río): resuelve puzzles de agua y obtiene la **primera pieza de puzzle**.
-6. **Sector D** (raíces): vence al mini-jefe y obtiene la **segunda pieza de puzzle**; llena las piedras elementales.
-7. **Sector E:** se abre el camino; pelea contra el **Gólem de Agua** (3 fases).
-8. **Cutscene:** recupera el elemento Agua; desbloquea **Respiración acuática** y **Riego**.
-9. **Regreso al castillo:** habla con Chris, guarda, gasta esencias y monedas.
-10. **Vuelta al bosque** con los nuevos poderes para abrir secretos y salas sumergidas. Se muestra el camino hacia las Cuevas (siguiente capítulo).
+2. **Despedida:** el Rey Chris, herido, despide a Erek afuera del castillo.
+3. **Sector A (A1–A3):** tutorial de movimiento, salto, espada y arco. Primeros enemigos y primer checkpoint.
+4. **Sector B (B1–B4):** el Claro Cristalino. Primera palanca y compuerta. En B4, las rocas piden esencias de alquimia para abrir la puerta del santuario.
+5. **Sector C (C1–C5):** el río y las cascadas. Válvulas, compuertas y la presa (C5).
+6. **Sector D (D1–D5):** las raíces del Gran Árbol. Sátiros, runas y el mini-jefe (el Guardián, que suelta una llave).
+7. **Sector E (E1–E5):** las piedras de ofrenda (E2) abren el paso hacia la arena del Gólem. En E4 hay un rincón escondido con pociones antes del jefe.
+8. **Pelea contra el Gólem de Agua:** diálogo con retratos y 3 fases.
+9. **Cutscene:** Erek recupera el elemento Agua. Se activan el chorro de agua, la **respiración acuática** y el **riego**.
+10. **Sigue explorando:** vuelve a las salas ya visitadas para abrir los nichos del Agua, las salas secretas (S1 y S4) y las enredaderas. Se muestra el camino hacia las Cuevas (siguiente capítulo).
 
 ### Esquema de los siguientes capítulos *(por detallar)*
-- **Capítulo 2 — Cuevas (Tierra):** nuevo poder, nuevo jefe, regresos al bosque y al castillo.
+- **Capítulo 2 — Cuevas (Tierra):** nuevo poder, nuevo jefe y regresos al bosque.
 - **Capítulo 3 — Volcán (Fuego):** idem.
 - **Capítulo 4 — Castillo de Claytor (Aire):** se abre con los 3 elementos; combate final; revelación de que Claytor es hermano de Chris; Erek se convierte en rey.
+- No hay castillo hub entre capítulos: se guarda conforme se avanza y el Rey Chris puede aparecer en algunos capítulos.
 
 ### Qué puede abrir el jugador al volver a una zona
 Cada poder nuevo abre una parte del mapa ya visitado (puertas con el símbolo del elemento): zonas sumergidas (Agua), paredes agrietadas (Tierra), maderas y telarañas (Fuego), vacíos grandes (Aire).
 
 ## 8. Cutscenes y narrativa
 
-*(PROPUESTA de Claude, pendiente de aprobación.)*
+*(Revisada y aprobada por el creador el 15 dic.)*
 
 ### Cómo se cuenta la historia
-- **Chris es el narrador:** su voz (texto con voz o solo texto) abre y cierra los capítulos y comenta momentos clave.
 - **Cutscenes principales:** escenas con dibujos/imágenes fijas con efectos de cámara y texto (barato de producir y coherente con un estilo cuento), con música.
-- **Escenas dentro del juego:** diálogos cortos con cuadros de texto en el mundo, sin quitar el control por mucho tiempo.
+- **Diálogos dentro del juego:** conversaciones cortas con retratos (como la del Gólem): barras negras arriba y abajo, retrato grande, nombre y texto que se teclea. El juego espera mientras dura la conversación.
+- **Rey Chris:** no es narrador; es un personaje que aparece en cutscenes y diálogos.
 - **Lista de cutscenes del Capítulo 1:**
   1. Apertura: el reino feliz y el ataque de Claytor.
-  2. Erek y Chris: la despedida (Chris herido, Erek inseguro).
-  3. Altar de la Chispa: primer poder.
-  4. Antes del jefe: el Gólem y el elemento.
-  5. Tras el jefe: recupera el Agua; el reino vuelve a un poco de color.
-  6. Regreso al castillo: Chris y una pista sobre las Cuevas.
+  2. Despedida: el Rey Chris herido despide a Erek afuera del castillo (Erek inseguro).
+  3. Antes del jefe: diálogo con retratos entre Erek y el Gólem *(ya hecho)*.
+  4. Tras el jefe: Erek recupera el Agua y el reino vuelve a un poco de color.
 
 ### Arco emocional de Erek
 Empieza inseguro y dudando; en cada capítulo se hace más seguro. Al final, ya como rey, acepta el pasado de su familia.
@@ -389,7 +372,7 @@ Empieza inseguro y dudando; en cada capítulo se hace más seguro. Al final, ya 
 ### Decisiones del creador
 - **Cutscenes con arte fijo** (imágenes estáticas) que aún **no están generadas**. Se generan con **Google Flow**, usando prompts que mantengan la consistencia. Ver [`ARTE_PROMPTS.md`](ARTE_PROMPTS.md).
 - **Solo texto**, sin voces grabadas.
+- **Música:** una canción por zona hecha con Suno, más música de menú, jefe, victoria y game over. **Sonidos:** efectos hechos con ElevenLabs. Ver [`AUDIO.md`](AUDIO.md).
 
 ### Preguntas abiertas
 - Estilo final de las cutscenes (pintado tipo libro de cuentos o pixel art de alta resolución).
-- Música y sonido (por definir).

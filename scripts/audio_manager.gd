@@ -9,6 +9,7 @@ extends Node
 const SETTINGS_PATH := "user://settings.cfg"
 const SFX_DIRS: Array[String] = ["res://audio/sfx/Chapter 1/", "res://audio/sfx/"]
 const MUSIC_DIR := "res://audio/music/"
+const MIN_CROSSFADE := 0.4
 const EXTENSIONS: Array[String] = ["ogg", "wav", "mp3"]
 const KINDS: Array[StringName] = [&"master", &"music", &"sfx"]
 const BUS_NAMES := {&"master": "Master", &"music": "Music", &"sfx": "SFX"}
@@ -214,10 +215,19 @@ func play_music(id: StringName, fade: float = 1.5, volume_db: float = 0.0, loop:
 	if _music_tween != null:
 		_music_tween.kill()
 	_music_tween = create_tween().set_parallel(true)
-	_music_tween.tween_property(incoming, "volume_db", volume_db, maxf(fade, 0.01))
+	_fade_music(incoming, db_to_linear(volume_db), maxf(fade, MIN_CROSSFADE), true)
 	if outgoing.playing:
-		_music_tween.tween_property(outgoing, "volume_db", -80.0, maxf(fade, 0.01))
+		_fade_music(outgoing, 0.0, maxf(fade, MIN_CROSSFADE), false)
 		_music_tween.chain().tween_callback(outgoing.stop)
+
+
+## Fundido por amplitud con curva de potencia constante: la canción que sale y la que entra se oyen a la vez.
+## (Interpolar volume_db en línea recta dejaba un hueco y sonaba a corte.)
+func _fade_music(p: AudioStreamPlayer, to_amp: float, time: float, fading_in: bool) -> void:
+	var from_amp := db_to_linear(p.volume_db) if p.volume_db > -79.0 else 0.0
+	_music_tween.tween_method(func(t: float) -> void:
+		var k := sin(t * PI * 0.5) if fading_in else 1.0 - cos(t * PI * 0.5)
+		p.volume_db = maxf(linear_to_db(lerpf(from_amp, to_amp, k)), -80.0), 0.0, 1.0, time)
 
 
 ## Ambiente en bucle (res://audio/sfx/<id>), con fundido cruzado; id vacío = silencio. Si ya suena, no hace nada.

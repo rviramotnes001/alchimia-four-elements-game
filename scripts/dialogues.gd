@@ -31,6 +31,13 @@ const LIST := {
 		{"speaker": "golem", "text": "DLG_GOLEM_05", "pose": "roar"},
 		{"speaker": "erek", "text": "DLG_GOLEM_06", "pose": "determined"},
 	],
+	&"golem_end": [
+		{"speaker": "golem", "text": "DLG_GOLEM_07", "pose": "serious"},
+		{"speaker": "erek", "text": "DLG_GOLEM_08", "pose": "surprised"},
+		{"speaker": "golem", "text": "DLG_GOLEM_09", "pose": "talk"},
+		{"speaker": "golem", "text": "DLG_GOLEM_10", "pose": "talk"},
+		{"speaker": "erek", "text": "DLG_GOLEM_11", "pose": "determined"},
+	],
 }
 
 

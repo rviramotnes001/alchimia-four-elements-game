@@ -14,6 +14,7 @@ const POSE := &"item_get"
 ## Dónde queda el objeto sobre Erek: con la animación, en sus manos arriba; sin ella, sobre la cabeza.
 const HANDS := Vector2(9, -32)  # encima de las manos del cuadro final de item_get (lienzo 64, escala 0.5)
 const IRIS_TIME := 0.35
+const ICON_MAX := 20.0   # tamaño máximo del objeto levantado (px de mundo)
 const ADVANCE: Array[StringName] = [&"interact", &"jump", &"attack", &"ui_accept"]
 
 var _player: Player
@@ -31,6 +32,8 @@ var _iris: ColorRect
 var _panel: Control
 var _ready_to_close := false
 var _held := true
+var _jingle: AudioStreamPlayer
+var _fit := 1.0  # escala del objeto: nunca más de ICON_MAX px para no tapar la cara ni las manos de Erek
 
 
 signal closed
@@ -66,6 +69,10 @@ func _ready() -> void:
 	_icon.texture = _tex
 	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_icon.scale = Vector2.ZERO
+	if _tex != null:
+		_fit = minf(1.0, ICON_MAX / maxf(float(_tex.get_width()), float(_tex.get_height())))
+		# Sube el objeto para que su borde de abajo quede sobre las manos, no encima de ellas.
+		_icon.position.y = -floorf(float(_tex.get_height()) * _fit * 0.5) - 2.0
 	add_child(_icon)
 	_build_overlay()
 	if _world != null and _world.has_method("begin_talk"):
@@ -115,16 +122,16 @@ func _run() -> void:
 	tw.parallel().tween_method(func(v: float): mat.set_shader_parameter("dark", v), 0.0, 0.93, IRIS_TIME)
 	# 2) El objeto sube sobre su cabeza, con rayos y chispas.
 	tw.tween_callback(func():
-		AudioManager.play_sfx_or(&"puzzle_solved", -6.0, &"key_pickup", -18.0)
+		_jingle = AudioManager.play_sfx_or(&"puzzle_solved", -6.0, &"key_pickup", -18.0)
 		var cam := PixelCamera.current(self)
 		if cam:
 			cam.shake(1.5, 0.15)
 		_burst())
 	tw.set_parallel(true)
-	tw.tween_property(_icon, "scale", Vector2.ONE * 1.5, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_icon, "scale", Vector2.ONE * 1.5 * _fit, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(_rays, "modulate:a", 1.0, 0.25)
 	tw.tween_property(_glow, "modulate:a", 0.8, 0.25)
-	tw.chain().tween_property(_icon, "scale", Vector2.ONE, 0.12)
+	tw.chain().tween_property(_icon, "scale", Vector2.ONE * _fit, 0.12)
 	# 3) Cartel con el nombre: espera a que el jugador pulse.
 	tw.chain().tween_property(_panel, "modulate:a", 1.0, 0.2)
 	tw.chain().tween_callback(func():
@@ -134,6 +141,7 @@ func _run() -> void:
 
 func _finish() -> void:
 	AudioManager.play_sfx(&"ui_select", -12.0)
+	AudioManager.fade_out_voice(_jingle, 0.6)  # el jingle no sigue sonando cuando el jugador cierra el cartel
 	var mat := _iris.material as ShaderMaterial
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_panel, "modulate:a", 0.0, 0.15)

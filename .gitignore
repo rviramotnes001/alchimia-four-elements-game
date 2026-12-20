@@ -32,3 +32,6 @@ tools/_pt.png*
 tools/_wf_preview.png*
 art/_wf*.png*
 .claude_tmp/
+
+# Exportaciones de prueba (web para iPad)
+build/

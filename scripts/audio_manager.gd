@@ -144,10 +144,10 @@ func play_ui_select() -> void:
 	play_sfx(&"ui_select", -4.0)
 
 
-func play_sfx(id: StringName, volume_db: float = 0.0, pitch_jitter: float = 0.0) -> void:
+func play_sfx(id: StringName, volume_db: float = 0.0, pitch_jitter: float = 0.0) -> AudioStreamPlayer:
 	var stream := _pick_sfx(id)
 	if stream == null:
-		return
+		return null
 	var voice: AudioStreamPlayer = null
 	for p in _voices:
 		if not p.playing:
@@ -159,6 +159,18 @@ func play_sfx(id: StringName, volume_db: float = 0.0, pitch_jitter: float = 0.0)
 	voice.volume_db = volume_db
 	voice.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter) if pitch_jitter > 0.0 else 1.0
 	voice.play()
+	return voice
+
+
+## Baja el volumen de una voz que ya suena (la que devolvió play_sfx) hasta apagarla y la detiene.
+func fade_out_voice(voice: AudioStreamPlayer, time: float = 0.6) -> void:
+	if voice == null or not is_instance_valid(voice) or not voice.playing:
+		return
+	var tw := create_tween()
+	tw.tween_property(voice, "volume_db", -60.0, time)
+	tw.tween_callback(func():
+		if is_instance_valid(voice):
+			voice.stop())
 
 
 ## Sonido con distancia: se oye completo cerca de la cámara y se apaga poco a poco al alejarse
@@ -181,11 +193,12 @@ func play_sfx_at(id: StringName, world_pos: Vector2, volume_db: float = 0.0, pit
 
 
 ## Reproduce `id`; si ese sonido aún no existe en audio/sfx, reproduce `fallback` (con su propio volumen).
-func play_sfx_or(id: StringName, volume_db: float, fallback: StringName, fallback_db: float, pitch_jitter: float = 0.0) -> void:
+func play_sfx_or(id: StringName, volume_db: float, fallback: StringName, fallback_db: float, pitch_jitter: float = 0.0) -> AudioStreamPlayer:
 	if has_sfx(id):
-		play_sfx(id, volume_db, pitch_jitter)
+		return play_sfx(id, volume_db, pitch_jitter)
 	elif fallback != &"":
-		play_sfx(fallback, fallback_db, pitch_jitter)
+		return play_sfx(fallback, fallback_db, pitch_jitter)
+	return null
 
 
 ## Si existe el sonido `id` lo usa; si no, el de respaldo (para sonidos nuevos que aún no están en audio/sfx).

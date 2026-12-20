@@ -221,9 +221,9 @@ func _sprite_anchor() -> Vector2:
 
 
 ## Escala del dibujo (1.0 = tamaño original del arte).
-## Cuántos px se hunde el dibujo bajo el suelo (el pasto del frente cubre los pies, como en Erek).
+## Cuántos px se hunde el dibujo bajo el suelo. 0 = al ras, igual que Erek (medido el 20 dic: con 2-4 los enemigos se veían más abajo que él).
 ## Los enemigos con arte de Pixellab lo devuelven GROUND_SINK; el resto, 0.
-const GROUND_SINK := 2.0
+const GROUND_SINK := 0.0
 
 
 func _ground_sink() -> float:

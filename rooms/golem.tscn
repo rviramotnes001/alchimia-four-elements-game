@@ -14,11 +14,13 @@
 [ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="26_qlbw4"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_golem.tscn" id="golem_s"]
 [ext_resource type="Texture2D" uid="uid://c35uprhnfv0i2" path="res://art/Decorations/zones/sanctuary_cave_wall.png" id="g_cavewall"]
+[ext_resource type="Texture2D" uid="uid://qbnll3lab60v" path="res://art/Decorations/zones/mountain_cliff_3.png" id="g_cliff"]
 [ext_resource type="Texture2D" uid="uid://328ow60uggk8" path="res://art/Decorations/golem/floor_props.png" id="g_floor"]
 [ext_resource type="Script" uid="uid://wkm7kmrwtmcn" path="res://scripts/cave_gate.gd" id="g_gatescr"]
 [ext_resource type="Texture2D" uid="uid://bf5ia2l7mf74p" path="res://art/Decorations/golem/pillar_broken.png" id="g_pillar"]
 [ext_resource type="Texture2D" uid="uid://b5i6nbrdbr0ol" path="res://art/Decorations/golem/arena_ruin.png" id="g_ruin"]
 [ext_resource type="Texture2D" uid="uid://bvdvfac73xoi3" path="res://art/Decorations/golem/cave_seal.png" id="g_seal"]
+[ext_resource type="Texture2D" uid="uid://caeoam0hepkgn" path="res://art/Decorations/zones/cave_wall_rocks.png" id="g_wallrocks"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pqtsn"]
 size = Vector2(32, 1152)
@@ -165,10 +167,161 @@ offset = Vector2(-16, -26)
 [node name="Santuario" type="Node2D" parent="." unique_id=794401365]
 z_index = -4
 
+[node name="Montana_Pico" type="Sprite2D" parent="Santuario" unique_id=811712594]
+self_modulate = Color(0.8, 0.86, 0.94, 1)
+position = Vector2(415, 313)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+
+[node name="Montana_Fondo_3" type="Sprite2D" parent="Santuario" unique_id=260008646]
+self_modulate = Color(0.74, 0.8, 0.9, 1)
+position = Vector2(800, 300)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+flip_h = true
+
+[node name="Montana_Fondo_4" type="Sprite2D" parent="Santuario" unique_id=1874105379]
+self_modulate = Color(0.74, 0.8, 0.9, 1)
+position = Vector2(1080, 300)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+
+[node name="Montana_Fondo_5" type="Sprite2D" parent="Santuario" unique_id=609733561]
+self_modulate = Color(0.74, 0.8, 0.9, 1)
+position = Vector2(1360, 300)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+flip_h = true
+
+[node name="Montana_Fondo_6" type="Sprite2D" parent="Santuario" unique_id=2113866609]
+self_modulate = Color(0.74, 0.8, 0.9, 1)
+position = Vector2(1640, 300)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+
+[node name="Montana_Fondo_7" type="Sprite2D" parent="Santuario" unique_id=282559091]
+self_modulate = Color(0.74, 0.8, 0.9, 1)
+position = Vector2(1920, 300)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+flip_h = true
+
+[node name="Montana_Medio_1" type="Sprite2D" parent="Santuario" unique_id=1239557464]
+self_modulate = Color(0.88, 0.93, 0.97, 1)
+position = Vector2(308, 416)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+flip_h = true
+
+[node name="Montana_Medio_2" type="Sprite2D" parent="Santuario" unique_id=2039678922]
+self_modulate = Color(0.88, 0.93, 0.97, 1)
+position = Vector2(560, 362)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+
+[node name="Montana_Medio_3" type="Sprite2D" parent="Santuario" unique_id=491151132]
+self_modulate = Color(0.88, 0.93, 0.97, 1)
+position = Vector2(820, 362)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+flip_h = true
+
+[node name="Montana_Medio_4" type="Sprite2D" parent="Santuario" unique_id=1111191976]
+self_modulate = Color(0.88, 0.93, 0.97, 1)
+position = Vector2(1080, 362)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+
+[node name="Montana_Medio_5" type="Sprite2D" parent="Santuario" unique_id=1292884415]
+self_modulate = Color(0.88, 0.93, 0.97, 1)
+position = Vector2(1340, 362)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+flip_h = true
+
+[node name="Montana_Medio_6" type="Sprite2D" parent="Santuario" unique_id=1791719359]
+self_modulate = Color(0.88, 0.93, 0.97, 1)
+position = Vector2(1600, 362)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+
+[node name="Montana_Medio_7" type="Sprite2D" parent="Santuario" unique_id=726911550]
+self_modulate = Color(0.88, 0.93, 0.97, 1)
+position = Vector2(1860, 362)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+flip_h = true
+
+[node name="Montana_Medio_8" type="Sprite2D" parent="Santuario" unique_id=1437730778]
+self_modulate = Color(0.88, 0.93, 0.97, 1)
+position = Vector2(2120, 362)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+
+[node name="Montana_Frente_2" type="Sprite2D" parent="Santuario" unique_id=1645557110]
+position = Vector2(540, 426)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+
+[node name="Montana_Frente_3" type="Sprite2D" parent="Santuario" unique_id=744490582]
+position = Vector2(840, 426)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+flip_h = true
+
+[node name="Montana_Frente_4" type="Sprite2D" parent="Santuario" unique_id=1864830636]
+position = Vector2(1140, 426)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+
+[node name="Montana_Frente_5" type="Sprite2D" parent="Santuario" unique_id=1966492179]
+position = Vector2(1440, 426)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+flip_h = true
+
+[node name="Montana_Frente_6" type="Sprite2D" parent="Santuario" unique_id=646395738]
+position = Vector2(1740, 426)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+
+[node name="Montana_Frente_7" type="Sprite2D" parent="Santuario" unique_id=1445733567]
+position = Vector2(2040, 426)
+texture = ExtResource("g_cliff")
+centered = false
+offset = Vector2(-200, -170)
+flip_h = true
+
 [node name="Muro" type="Sprite2D" parent="Santuario" unique_id=1890116793]
-self_modulate = Color(1.12, 1.2, 1.18, 1)
+self_modulate = Color(0.92, 1, 1.02, 1)
 position = Vector2(420, 416)
 texture = ExtResource("g_cavewall")
+centered = false
+offset = Vector2(-128, -160)
+
+[node name="MuroRocas" type="Sprite2D" parent="Santuario" unique_id=229551217]
+self_modulate = Color(0.95, 1, 1, 1)
+position = Vector2(420, 416)
+texture = ExtResource("g_wallrocks")
 centered = false
 offset = Vector2(-128, -160)
 
@@ -296,21 +449,21 @@ z_index = -4
 
 [node name="pine_l_0" type="Sprite2D" parent="Props_b" unique_id=1885380237]
 modulate = Color(0.44, 0.512, 0.554, 1)
-position = Vector2(104, 448)
+position = Vector2(104, 419)
 texture = SubResource("AtlasTexture_gh3vv")
 centered = false
 offset = Vector2(-48, -122)
 
 [node name="pine_c2" type="Sprite2D" parent="Props_b" unique_id=1087651749]
 modulate = Color(0.44, 0.512, 0.554, 1)
-position = Vector2(1210, 448)
+position = Vector2(1211, 416)
 texture = SubResource("AtlasTexture_gh3vv")
 centered = false
 offset = Vector2(-48, -122)
 
 [node name="pine_c1" type="Sprite2D" parent="Props_b" unique_id=253698894]
 modulate = Color(0.44, 0.512, 0.554, 1)
-position = Vector2(760, 448)
+position = Vector2(756, 418)
 texture = SubResource("AtlasTexture_gh3vv")
 centered = false
 offset = Vector2(-48, -122)
@@ -361,7 +514,7 @@ flip_h = true
 
 [node name="willow_s_22" type="Sprite2D" parent="Props_b" unique_id=1121807600]
 modulate = Color(0.374, 0.43520004, 0.47090003, 1)
-position = Vector2(56, 448)
+position = Vector2(55, 416)
 texture = SubResource("AtlasTexture_0wotx")
 centered = false
 offset = Vector2(-32, -89)
@@ -369,7 +522,7 @@ flip_h = true
 
 [node name="willow_c1" type="Sprite2D" parent="Props_b" unique_id=200158443]
 modulate = Color(0.374, 0.43520004, 0.47090003, 1)
-position = Vector2(860, 448)
+position = Vector2(860, 417)
 texture = SubResource("AtlasTexture_0wotx")
 centered = false
 offset = Vector2(-32, -89)
@@ -400,7 +553,7 @@ centered = false
 offset = Vector2(-46, -126)
 
 [node name="TallSign_31" type="Sprite2D" parent="Props_m" unique_id=1877656321]
-position = Vector2(56, 448)
+position = Vector2(57, 416)
 texture = SubResource("AtlasTexture_lnuku")
 centered = false
 offset = Vector2(-15, -64)

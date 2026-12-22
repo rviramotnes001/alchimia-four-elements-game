@@ -35,3 +35,6 @@ art/_wf*.png*
 
 # Exportaciones de prueba (web para iPad)
 build/
+
+# Descartes por borrar
+_to_delete/

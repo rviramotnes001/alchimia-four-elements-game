@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://85hawvamgsrm"
-path="res://.godot/imported/normal.png-52b064546bb93e8ea027c2732e16c2db.ctex"
+uid="uid://ccefdb67oc7aw"
+path="res://.godot/imported/elements_sheet.png-f1eee9953820a061478f9fd5dfa56706.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/Player/Weapons/arrows/normal.png"
-dest_files=["res://.godot/imported/normal.png-52b064546bb93e8ea027c2732e16c2db.ctex"]
+source_file="res://art/Player/Weapons/arrows/elements_sheet.png"
+dest_files=["res://.godot/imported/elements_sheet.png-f1eee9953820a061478f9fd5dfa56706.ctex"]
 
 [params]
 

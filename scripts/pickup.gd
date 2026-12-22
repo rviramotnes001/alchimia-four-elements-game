@@ -37,7 +37,7 @@ const ESSENCE_GLOW := [Color(0.35, 0.7, 1.0), Color(0.45, 0.9, 0.35), Color(1.0,
 const COIN_GLOW := {1: Color(1.0, 0.65, 0.35), 5: Color(0.8, 0.9, 1.0), 10: Color(1.0, 0.85, 0.4)}
 
 ## Carcaj con flechas (26x32 px): se ve claro a qué objeto es.
-const ARROW_TEXTURE := "res://art/Collectibles/Quiver.png"
+const ARROW_TEXTURE := "res://art/Collectibles/arrow_bundle.png"  # 20x26, a tamaño final
 ## Rebotes al caer, restitución de cada uno y altura a la que flota al quedarse quieto (px).
 const MAX_BOUNCES := 3
 const BOUNCE_FACTOR := 0.5
@@ -125,9 +125,9 @@ func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.texture = load(_texture_path())
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var sc := 0.75 if kind == Kind.ARROW else (0.8 if kind == Kind.KEY or kind == Kind.POTION else WORLD_SCALE)
-	if kind == Kind.ESSENCE or kind == Kind.COIN:
-		sc = 1.0  # el arte nuevo de esencias es de 12x12: tamaño original, sin escalar
+	var sc := 0.8 if kind == Kind.KEY or kind == Kind.POTION else WORLD_SCALE
+	if kind == Kind.ESSENCE or kind == Kind.COIN or kind == Kind.ARROW:
+		sc = 1.0  # arte hecho a tamaño final (esencias, monedas y paquete de flechas): sin escalar
 	_sprite.scale = Vector2.ONE * sc
 	if kind == Kind.COIN:
 		_sprite.modulate = {1: Color(1.0, 0.72, 0.55), 5: Color(0.82, 0.92, 1.0)}.get(value, Color.WHITE)

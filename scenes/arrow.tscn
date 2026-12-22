@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/arrow.gd" id="1_arrow"]
-[ext_resource type="Texture2D" path="res://art/Player/Weapons/arrows/normal.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://art/Player/Weapons/arrows/normal_px.png" id="2_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a"]
 size = Vector2(12, 4)
@@ -12,8 +12,8 @@ collision_mask = 17
 script = ExtResource("1_arrow")
 
 [node name="Sprite" type="Sprite2D" parent="."]
-scale = Vector2(0.22, 0.22)
-texture_filter = 4
+scale = Vector2(1, 1)
+texture_filter = 1
 texture = ExtResource("2_tex")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

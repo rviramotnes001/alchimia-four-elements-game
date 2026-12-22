@@ -60,6 +60,18 @@ enum Weapon { SWORD, BOW }
 ## Al disparar en el aire la gravedad se reduce para apuntar (1 = normal).
 @export var bow_air_gravity_scale: float = 0.25
 @export var bow_muzzle: Vector2 = Vector2(15.0, -17.0)
+## Mantener el ataque con el arco: tensa (carga) y se apunta con arriba/abajo. Al soltar sale la flecha.
+@export var bow_charge_time: float = 0.7
+@export var arrow_speed_min: float = 230.0
+@export var arrow_speed_max: float = 330.0
+## Píxeles que la flecha vuela recta antes de caer: toque rápido / carga completa.
+@export var arrow_range_min: float = 364.0
+@export var arrow_range_max: float = 560.0
+## Segundos que hay que mantener el ataque para empezar a apuntar (menos = toque rápido, siempre recto al frente).
+@export var aim_hold_time: float = 0.15
+@export var aim_up_limit_deg: float = 70.0
+@export var aim_down_limit_deg: float = 40.0
+@export var aim_turn_deg: float = 120.0  # grados por segundo al mantener arriba/abajo
 @export var water_jet_scene: PackedScene = preload("res://scenes/water_jet.tscn")
 ## Fuerza extra del empujón del golpe de espada de agua.
 @export var water_sword_push: float = 150.0
@@ -189,6 +201,7 @@ func _physics_process(delta: float) -> void:
 
 	match state:
 		State.NORMAL, State.ATTACK:
+	_update_aim(delta)
 			if is_frozen():
 				_apply_gravity(delta)  # diálogo: sin control, se queda quieto en idle
 				if not is_nan(auto_walk_x):
@@ -322,7 +335,7 @@ func _move(delta: float) -> void:
 	if swimming:
 		_swim_input(delta)
 		_jump_buffer = 0.0
-	elif _jump_buffer > 0.0 and _coyote > 0.0:
+	elif _jump_buffer > 0.0 and _coyote > 0.0 and not _aiming:
 		velocity.y = jump_velocity
 		_jump_buffer = 0.0
 		_coyote = 0.0
@@ -546,6 +559,9 @@ func _start_attack(step: int = 0) -> void:
 	else:
 		# Espada elemental: gasta un poco de energía si hay elemento activo.
 		_swing_element = elemental.try_weapon_element(elemental.weapon_cost_sword)
+		_aiming = true
+		_charge = 0.0
+		_aim_angle = 0.0
 		_tint_weapon(_swing_element)
 		var sw: Dictionary = PlayerCombo.SWINGS[step]
 		_swing_damage = attack_damage * int(sw["damage"])
@@ -612,6 +628,16 @@ func _fire_arrow() -> void:
 	arrow.damage = arrow_damage
 	arrow.element = elemental.try_weapon_element(elemental.weapon_cost_arrow)
 	arrow.global_position = spawn_pos
+	if _cast_element == Elements.NONE:
+		var aim := Vector2(cos(_aim_angle) * facing, sin(_aim_angle))
+		arrow.velocity = aim * lerpf(arrow_speed_min, arrow_speed_max, _charge)
+		arrow.max_range = lerpf(arrow_range_min, arrow_range_max, _charge)
+	arrow.origin = global_position + Vector2(0, bow_muzzle.y)
+	_aiming = false
+	_charge = 0.0
+	_aim_angle = 0.0
+	if _aim_guide:
+		_aim_guide.visible = false
 	get_parent().add_child(arrow)
 
 
@@ -620,6 +646,10 @@ func _end_attack() -> void:
 	_combo_step = 0
 	_combo_queued = false
 	_attack_cd = attack_cooldown
+	_aiming = false
+	visual.rotation = 0.0
+	if _aim_guide:
+		_aim_guide.visible = false
 	_swing_element = Elements.NONE
 	_cast_element = Elements.NONE
 	if sprite.self_modulate != Color.WHITE and sprite.animation in PlayerCombo.anims():
@@ -1047,3 +1077,55 @@ func _use_tick(delta: float) -> void:
 ## Lo que Erek dice en voz alta (globo sobre su cabeza).
 func say(text: String, hold := -1.0) -> void:
 	SpeechBubble.say(self, text, Vector2(0, -38), hold)
+
+
+# ------------------------------------------------------------- Arco: tensar y apuntar
+
+var _aiming := false
+var _charge := 0.0
+var _aim_angle := 0.0  # radianes; negativo = hacia arriba
+var _aim_guide: AimGuide
+
+
+## Mientras se mantiene el ataque con el arco, Erek se queda con la cuerda tensa (cuadro antes del disparo),
+## la carga sube y arriba/abajo cambian el ángulo; izquierda/derecha lo voltean. Al soltar sigue la animación
+## y la flecha sale recta en esa dirección (más carga = más rápida y más lejos). Un toque rápido dispara al frente.
+func _update_aim(delta: float) -> void:
+	if not _aiming:
+		return
+	var bow_anim := sprite.animation == "bow_attack" or sprite.animation == "bow_attack_air"
+	if state != State.ATTACK or not bow_anim or _arrow_fired:
+		_aiming = false
+		if _aim_guide:
+			_aim_guide.visible = false
+		return
+	if _aim_guide == null:
+		_aim_guide = AimGuide.new()
+		add_child(_aim_guide)
+	var rf := bow_release_frame if sprite.animation == "bow_attack" else bow_release_frame_air
+	if Input.is_action_pressed("attack") and not is_frozen():
+		if sprite.frame >= rf - 1:
+			sprite.frame = rf - 1
+			sprite.pause()
+		_charge = minf(_charge + delta / maxf(bow_charge_time, 0.05), 1.0)
+		var aiming_now := _charge * bow_charge_time >= aim_hold_time
+		var v := Input.get_axis("move_up", "move_down") if aiming_now else 0.0
+		_aim_angle = clampf(_aim_angle + v * deg_to_rad(aim_turn_deg) * delta,
+				-deg_to_rad(aim_up_limit_deg), deg_to_rad(aim_down_limit_deg))
+		var dir := Input.get_axis("move_left", "move_right")
+		if dir != 0.0:
+			facing = 1 if dir > 0.0 else -1
+			visual.scale.x = float(facing)
+		var muzzle := Vector2(bow_muzzle.x * facing, bow_muzzle.y)
+		var aim := Vector2(cos(_aim_angle) * facing, sin(_aim_angle))
+		if aiming_now:
+			_aim_guide.show_path(muzzle, aim, _charge, Vector2(0, bow_muzzle.y))
+		# El cuerpo se inclina un poco hacia donde apunta (el dibujo del arco es horizontal).
+		visual.rotation = _aim_angle * 0.25 * facing
+	else:
+		_aiming = false
+		visual.rotation = 0.0
+		_aim_guide.visible = false
+		if not sprite.is_playing():
+			sprite.play()
+		AudioManager.play_sfx(&"bow_draw", -12.0 + 6.0 * _charge, 0.04)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqhd57qw3ar3l"
-path="res://.godot/imported/Quiver.png-d0abbc98fa86e51e8e8426a8f700feae.ctex"
+uid="uid://11yb8vfmxjhe"
+path="res://.godot/imported/normal_px.png-b903c008c2a91391eea9e2c80b7472c6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/Collectibles/Quiver.png"
-dest_files=["res://.godot/imported/Quiver.png-d0abbc98fa86e51e8e8426a8f700feae.ctex"]
+source_file="res://art/Player/Weapons/arrows/normal_px.png"
+dest_files=["res://.godot/imported/normal_px.png-b903c008c2a91391eea9e2c80b7472c6.ctex"]
 
 [params]
 

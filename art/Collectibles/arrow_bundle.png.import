@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1o5pjntgb5n6"
-path="res://.godot/imported/air.png-c89d7d4f3366caf43f2432796372481d.ctex"
+uid="uid://dwq1gvvkobit8"
+path="res://.godot/imported/arrow_bundle.png-1b2f0be3ada912cb3b2ead8bc27c5e45.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/Player/Weapons/arrows/air.png"
-dest_files=["res://.godot/imported/air.png-c89d7d4f3366caf43f2432796372481d.ctex"]
+source_file="res://art/Collectibles/arrow_bundle.png"
+dest_files=["res://.godot/imported/arrow_bundle.png-1b2f0be3ada912cb3b2ead8bc27c5e45.ctex"]
 
 [params]
 

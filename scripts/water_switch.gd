@@ -44,8 +44,21 @@ func _ready() -> void:
 		active = bool(world.flags[key])
 	_apply(false)
 	# Palanca normal: se usa con E (la espada y las flechas ya no la mueven). Diana y palanca de Agua: igual que antes.
+	if arrow_only:
+		_grow_hurtbox()
 	if not needs_water and not arrow_only:
 		Usable.register(self, Vector2(0, -48))
+
+
+## La diana pintada queda por encima de la palanca: la zona de golpe la cubre, para que apuntarle al centro cuente.
+func _grow_hurtbox() -> void:
+	var cs := get_node_or_null("Hurtbox/CollisionShape2D") as CollisionShape2D
+	if cs == null:
+		return
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(16, 52)
+	cs.shape = rect
+	cs.position = Vector2(0, -26)
 
 
 func use(player: Node) -> void:

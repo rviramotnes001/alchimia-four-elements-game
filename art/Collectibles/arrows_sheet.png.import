@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://v4frd1f3cdo0"
-path="res://.godot/imported/water.png-96f4dc939be13a0a77874844f2d5e408.ctex"
+uid="uid://8vw1p7ygcg5x"
+path="res://.godot/imported/arrows_sheet.png-f1eab8c23f2b0f880239fc7ee735a83e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/Player/Weapons/arrows/water.png"
-dest_files=["res://.godot/imported/water.png-96f4dc939be13a0a77874844f2d5e408.ctex"]
+source_file="res://art/Collectibles/arrows_sheet.png"
+dest_files=["res://.godot/imported/arrows_sheet.png-f1eab8c23f2b0f880239fc7ee735a83e.ctex"]
 
 [params]
 

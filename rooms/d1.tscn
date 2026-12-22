@@ -4,7 +4,7 @@
 [ext_resource type="TileSet" uid="uid://d34nfjn4dwy7g" path="res://tiles/forest_tileset.tres" id="2_r8c1g"]
 [ext_resource type="Script" uid="uid://dpor4quj4aj14" path="res://scripts/room_exit.gd" id="3_ouwsa"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_satyr.tscn" id="4_yaexx"]
-[ext_resource type="PackedScene" path="res://scenes/enemy_mandrake.tscn" id="6_f67nn"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_plant.tscn" id="6_f67nn"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="8_3rk6q"]
 [ext_resource type="PackedScene" path="res://scenes/water_switch.tscn" id="10_a0rw4"]
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="12_1445c"]
@@ -355,7 +355,7 @@ speed = 36.0
 z_index = -2
 position = Vector2(984, 320)
 script = ExtResource("18_7e6o1")
-loot = "heart:2,coin:10"
+loot = "coin:15"
 
 [node name="Antorcha1" parent="Puzzle" unique_id=783946048 instance=ExtResource("tc")]
 position = Vector2(984, 432)
@@ -799,11 +799,3 @@ tile_set = ExtResource("2_r8c1g")
 travel = Vector2(0, 0)
 speed = 36.0
 
-[node name="ArcaRaiz" type="Node2D" parent="Puzzle"]
-z_index = -2
-position = Vector2(272, 352)
-script = ExtResource("18_7e6o1")
-loot = "coin:10,essence:4:2"
-
-[node name="Mandrake3" parent="Enemies" instance=ExtResource("6_f67nn")]
-position = Vector2(384, 350)

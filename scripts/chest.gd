@@ -8,6 +8,8 @@ extends Node2D
 
 @export var key: String = ""
 @export var loot: String = "coin:5"
+## Estilo del cofre por capítulo: usa art/Decorations/Chest_<style>.png y Chest Component/front_chest_<style>.png.
+@export var style: String = "ch1"
 
 var opened := false
 var _spr: Sprite2D
@@ -16,19 +18,22 @@ var _bubble: PromptBubble
 var _player: Player = null
 var _flag := ""
 var _busy := false
+var _lock: Sprite2D
 
 
 func _ready() -> void:
 	z_index = -2  # detrás del jugador (el jugador está en z -1) y delante del fondo
 	_spr = Sprite2D.new()
-	_spr.texture = load("res://art/Decorations/Chest.png")
+	var body := "res://art/Decorations/Chest_%s.png" % style
+	_spr.texture = load(body if ResourceLoader.exists(body) else "res://art/Decorations/Chest.png")
 	_spr.hframes = 5
 	_spr.centered = false
 	_spr.offset = Vector2(-16, -32)
 	_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_spr)
 	_front = Sprite2D.new()
-	_front.texture = load("res://art/Decorations/Chest Component/front_chest.png")
+	var fr := "res://art/Decorations/Chest Component/front_chest_%s.png" % style
+	_front.texture = load(fr if ResourceLoader.exists(fr) else "res://art/Decorations/Chest Component/front_chest.png")
 	_front.centered = false
 	_front.offset = Vector2(-15, -16)
 	_front.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -42,8 +47,17 @@ func _ready() -> void:
 		g.texture = TreeArt.soft_glow_texture(12)  # antes 32: el halo se veía como una luz grande sobre el cofre
 		g.material = TreeArt.additive()
 		g.modulate = Color(KeyDB.color(key), 0.35)
-		g.position = Vector2(0, -17)
+		g.position = Vector2(0, -12)
 		add_child(g)
+		# Placa de cerradura con la figura de su llave (si existe su dibujo): se desvanece al abrir.
+		var lp := KeyDB.lock_art(key)
+		if lp != "":
+			_lock = Sprite2D.new()
+			_lock.texture = load(lp)
+			_lock.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			_lock.position = Vector2(0, -12)
+			_lock.z_index = 1
+			add_child(_lock)
 		var tw := create_tween().set_loops()
 		tw.tween_property(g, "modulate:a", 0.1, 1.1).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(g, "modulate:a", 0.35, 1.1).set_trans(Tween.TRANS_SINE)
@@ -75,6 +89,8 @@ func _ready() -> void:
 		opened = true
 		_spr.frame = 4
 		_front.visible = false
+		if _lock != null:
+			_lock.visible = false
 
 
 func _process(_delta: float) -> void:
@@ -123,6 +139,8 @@ func _open() -> void:
 	if w != null:
 		w.set_flag(_flag, true)
 	_front.visible = true
+	if _lock != null:
+		create_tween().tween_property(_lock, "modulate:a", 0.0, 0.2)
 	var tw := create_tween()
 	for f in range(1, 5):
 		tw.tween_callback(func(): _spr.frame = f)

@@ -25,8 +25,9 @@
 [ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="29_dkvka"]
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="PackedScene" path="res://scenes/elemental_torch.tscn" id="tc"]
-[ext_resource type="PackedScene" path="res://scenes/enemy_water.tscn" id="x61832_Pa"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_frog.tscn" id="x61832_Pa"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_bat.tscn" id="zb_enemy_bat"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_boar.tscn" id="rep_enemy_boar"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mxihy"]
 size = Vector2(32, 1408)
@@ -254,6 +255,9 @@ shape = SubResource("RectangleShape2D_jfos5")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=49510893]
 
+[node name="Wolf1" parent="Enemies" unique_id=1607782492 instance=ExtResource("rep_enemy_boar")]
+position = Vector2(1536, 494)
+
 [node name="Gota1" parent="Enemies" unique_id=1911311769 instance=ExtResource("x61832_Pa")]
 z_index = 4
 position = Vector2(1224, 558)
@@ -261,7 +265,7 @@ collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(12, 16)
+body_size = Vector2(18, 16)
 stompable = true
 drop_chance = 0.6
 drop_weight_coin = 3.0
@@ -315,7 +319,7 @@ script = ExtResource("13_vgcer")
 z_index = -2
 position = Vector2(1608, 496)
 script = ExtResource("14_mkr5y")
-loot = "key:cascada,potion,arrows:6"
+loot = "key:cascada"
 
 [node name="Antorcha1" parent="Puzzle" unique_id=251169701 instance=ExtResource("tc")]
 position = Vector2(441.77, 384)
@@ -324,7 +328,7 @@ position = Vector2(441.77, 384)
 z_index = -2
 position = Vector2(672, 256)
 script = ExtResource("14_mkr5y")
-loot = "coin:10,essence:4:2"
+loot = "coin:20"
 
 [node name="Decor" type="Node2D" parent="." unique_id=520417093]
 

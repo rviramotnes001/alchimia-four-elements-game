@@ -425,7 +425,7 @@ open_height = 52.0
 z_index = -2
 position = Vector2(1440, 400)
 script = ExtResource("zb_chest")
-loot = "coin:10,essence:4:2"
+loot = "potion"
 
 [node name="Decor" type="Node2D" parent="." unique_id=1029393572]
 

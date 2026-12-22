@@ -34,6 +34,7 @@
 [ext_resource type="Texture2D" uid="uid://c6l0nuw0o6txp" path="res://art/Background/Forest/nuevo/BGWater.png" id="35_d7tqv"]
 [ext_resource type="PackedScene" uid="uid://di8xavhbkadj0" path="res://scenes/hazard.tscn" id="hz"]
 [ext_resource type="Script" uid="uid://bihsbyoi16yid" path="res://scripts/zone_prop.gd" id="zone_s"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_frog.tscn" id="rep_enemy_frog"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_k17ib"]
 size = Vector2(32, 1408)
@@ -247,7 +248,7 @@ drop_weight_food = 1.0
 drop_weight_essence = 1.0
 sprite_faces = 1
 
-[node name="Rat3" parent="Enemies" unique_id=1920924989 instance=ExtResource("7_pr1ki")]
+[node name="Gota1" parent="Enemies" unique_id=1920924989 instance=ExtResource("rep_enemy_frog")]
 z_index = 4
 position = Vector2(1416, 574)
 collision_layer = 4
@@ -325,7 +326,7 @@ z_index = -2
 position = Vector2(408, 576)
 script = ExtResource("17_nk5ra")
 key = "raiz"
-loot = "potion,essence:4:2"
+loot = "potion"
 
 [node name="Pinchos1" parent="Puzzle" unique_id=646596241 instance=ExtResource("hz")]
 position = Vector2(833, 624)
@@ -350,7 +351,7 @@ crumble = true
 z_index = -2
 position = Vector2(1584, 416)
 script = ExtResource("17_nk5ra")
-loot = "coin:10,essence:4:2"
+loot = "arrows:6"
 
 [node name="Decor" type="Node2D" parent="." unique_id=1896144357]
 

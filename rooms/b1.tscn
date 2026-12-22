@@ -356,17 +356,11 @@ position = Vector2(1000, 272)
 height_tiles = 8
 open_height = 132.0
 
-[node name="ArcaRuinas" type="Node2D" parent="Puzzle" unique_id=273246613]
-z_index = -2
-position = Vector2(832, 144)
-script = ExtResource("21_mvac4")
-loot = "coin:10,essence:4:2"
-
 [node name="ArcaNicho" type="Node2D" parent="Puzzle" unique_id=54709687]
 z_index = -2
 position = Vector2(152, 80)
 script = ExtResource("21_mvac4")
-loot = "maxpotion,essence:4:3"
+loot = "coin:30"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=1788601145]
 z_index = -2

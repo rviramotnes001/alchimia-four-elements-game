@@ -189,7 +189,7 @@ func _think(delta: float) -> void:
 			if player and absf(dx_to_player()) < trigger_range and absf(dy_to_player()) < 30.0:
 				state = State.EMERGE
 				warn_sound(&"mandrake_dig", 0.0)  # la tierra se mueve antes de que salga
-				facing = 1 if dx_to_player() >= 0.0 else -1
+				face_player()
 				_sprite.play("show")
 		State.EMERGE:
 			velocity.x = 0.0
@@ -198,7 +198,7 @@ func _think(delta: float) -> void:
 				state = State.CHASE
 				_far_time = 0.0
 		State.CHASE:
-			facing = 1 if dx_to_player() >= 0.0 else -1
+			face_player()
 			if absf(dx_to_player()) > give_up_range or absf(dy_to_player()) > 50.0:
 				_far_time += delta
 			else:

@@ -26,7 +26,7 @@ func _ready() -> void:
 	_root.visible = false
 	add_child(_root)
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
+	dim.color = Color(0.02, 0.02, 0.05, 0.72)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(dim)
@@ -36,7 +36,14 @@ func _ready() -> void:
 	box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 10)
-	_root.add_child(box)
+	# Panel con el mismo marco dorado del mapa (antes era texto suelto sobre el juego).
+	var frame := UiFrame.new()
+	frame.set_anchors_preset(Control.PRESET_CENTER)
+	frame.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	frame.grow_vertical = Control.GROW_DIRECTION_BOTH
+	frame.custom_minimum_size = Vector2(190, 0)
+	_root.add_child(frame)
+	frame.add_child(box)
 	_title = _label(24, GOLD)
 	box.add_child(_title)
 	_list = VBoxContainer.new()
@@ -54,8 +61,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START)
 	if not pressed:
 		return
-	# Con el inventario abierto, Esc/Start lo cierra el inventario (no se abre la pausa encima).
-	if not _open and InventoryPanel.any_open(get_tree()):
+	# Con el inventario o el mapa abiertos, Esc/Start los cierra a ellos (no se abre la pausa encima).
+	if not _open and (InventoryPanel.any_open(get_tree()) or MapScreen.is_open()):
 		return
 	if _open:
 		get_viewport().set_input_as_handled()
@@ -121,6 +128,9 @@ func _refresh() -> void:
 			Localization.set_language("en" if Localization.language == "es" else "es"))
 		var on_off := tr("MENU_ON") if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else tr("MENU_OFF")
 		_add(tr("MENU_FULLSCREEN") % on_off, _toggle_fullscreen)
+		_add(tr("MENU_MINIMAP") % Minimap.mode_text(), func() -> void:
+			Minimap.cycle_mode()
+			_refresh())
 		_add(tr("MENU_AUDIO"), func() -> void:
 			_state = "audio"
 			_refresh())
@@ -133,6 +143,7 @@ func _refresh() -> void:
 	else:
 		_title.text = tr("PAUSE_TITLE")
 		first = _add(tr("MENU_RESUME"), _close)
+		_add(tr("MENU_MAP"), _open_map)
 		_add(tr("MENU_OPTIONS"), func() -> void:
 			_state = "options"
 			_refresh())
@@ -142,6 +153,19 @@ func _refresh() -> void:
 		(func() -> void:
 			if is_instance_valid(first) and first.is_inside_tree():
 				first.grab_focus()).call_deferred()
+
+
+func _open_map() -> void:
+	_close()
+	for n in get_tree().get_nodes_in_group("world"):
+		var m := n.get_node_or_null("MapScreen") as MapScreen
+		if m == null:
+			for c in n.get_children():
+				if c is MapScreen:
+					m = c
+		if m:
+			m.open()
+			return
 
 
 func _toggle_fullscreen() -> void:

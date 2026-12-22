@@ -90,6 +90,12 @@ Pendiente:
   no convenció. Ataque nadando: para más adelante (necesita animación swim_attack).
 - Objetos viejos (pociones, carcaj, frutas) más simples que el arte nuevo; repetición de letrero/farol.
 
+## Revisión 21 dic 2026
+Resuelto: reparto de enemigos por presupuesto (E4 ya tiene combate, menos plantas y ratas, ranas en C/D), cofres 41→36
+(nichos de reserva no cuentan), menú de pausa con marco, HUD con placas, contorno en Erek, avisos sonoros de planta y rana,
+islas chicas de A3 con terreno propio (Island Grass). Pendiente: A2 y B1 pasan su presupuesto (salas hechas a mano);
+enemigos débiles que huyen; idioma por defecto (el juego arrancó en inglés); revisar inventario.
+
 ## Cómo usarlo
 1. Antes de diseñar algo, repasa los 13 puntos y anota qué pide cada uno para esa pieza.
 2. Al revisar, haz capturas en el juego (`project_run` con `autosave=false`) y juzga cada principio.

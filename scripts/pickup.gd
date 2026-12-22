@@ -132,7 +132,7 @@ func _ready() -> void:
 	if kind == Kind.COIN:
 		_sprite.modulate = {1: Color(1.0, 0.72, 0.55), 5: Color(0.82, 0.92, 1.0)}.get(value, Color.WHITE)
 	if kind == Kind.KEY:
-		_sprite.modulate = KeyDB.color(key_id).lerp(Color.WHITE, 0.45)
+		_sprite.modulate = KeyDB.tint(key_id, 0.45)
 	var h := _sprite.texture.get_height() * sc
 	_sprite.position = Vector2(0, -h / 2.0 - 2.0)
 	_sprite.z_index = 3
@@ -272,8 +272,19 @@ func _snap_to_ground() -> void:
 		await get_tree().physics_frame
 	if not is_inside_tree():
 		return  # la sala se cambió mientras esperaba (p. ej. F6 sobre una sala suelta)
-	var query := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -6), global_position + Vector2(0, 24), 1)
-	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	# Si quedó colocado DENTRO del suelo, el rayo empezaba dentro de una baldosa, la ignoraba y se pegaba a la de
+	# abajo (las flechas de A1 salían 32 px hundidas). Primero se sube hasta salir de la roca.
+	var space := get_world_2d().direct_space_state
+	var start := global_position + Vector2(0, -6)
+	var pq := PhysicsPointQueryParameters2D.new()
+	pq.collision_mask = 1
+	for k in 8:
+		pq.position = start
+		if space.intersect_point(pq, 1).is_empty():
+			break
+		start.y -= 16.0
+	var query := PhysicsRayQueryParameters2D.create(start, start + Vector2(0, 40), 1)
+	var hit := space.intersect_ray(query)
 	if hit:
 		global_position = hit.position
 	else:
@@ -316,6 +327,13 @@ func _try_collect(player: Node) -> bool:
 				if w2 != null and w2.has_method("show_toast"):
 					w2.show_toast(ConsumableDB.item_name("potion"))
 	_collected = true
+	var first := _first_time_flag()
+	if first != "":
+		# Primera vez que Erek recoge este tipo de objeto: lo levanta y el cartel explica para qué sirve.
+		_mark_first(first)
+		ItemGet.play(player as Player, _sprite.texture, _first_name(), _first_color(), _first_desc())
+		queue_free()
+		return true
 	if is_important():
 		# Lo levanta sobre la cabeza (rayos, chispas y nombre en un globo); el recogible desaparece al instante.
 		ItemGet.play(player as Player, _sprite.texture, _display_name(), _display_color(), _display_desc())
@@ -326,6 +344,46 @@ func _try_collect(player: Node) -> bool:
 	tw.tween_property(_sprite, "modulate:a", 0.0, 0.18)
 	tw.chain().tween_callback(queue_free)
 	return true
+
+
+# ---------------------------------------------------------------- Primera vez (esencia, poción)
+
+## Bandera de "primera vez" de este recogible ("" si no aplica o ya se mostró). Una sola por tipo de objeto, así
+## que si caen varias esencias juntas el cartel sale una sola vez.
+func _first_time_flag() -> String:
+	var f := ""
+	if kind == Kind.ESSENCE:
+		f = "first:essence"
+	elif kind == Kind.POTION and value != 1:
+		f = "first:potion"
+	if f == "" or not is_inside_tree():
+		return ""
+	var w := get_tree().get_first_node_in_group("world")
+	if w == null or bool(w.get_flag(f, false)):
+		return ""
+	return f
+
+
+func _mark_first(flag: String) -> void:
+	var w := get_tree().get_first_node_in_group("world")
+	if w != null:
+		w.set_flag(flag, true)
+
+
+func _first_name() -> String:
+	if kind == Kind.ESSENCE:
+		return tr("ITEM_ESSENCE")
+	return ConsumableDB.item_name("potion")
+
+
+func _first_desc() -> String:
+	return tr("ITEMDESC_ESSENCE") if kind == Kind.ESSENCE else tr("ITEMDESC_POTION")
+
+
+func _first_color() -> Color:
+	if kind == Kind.ESSENCE:
+		return ESSENCE_GLOW[clampi(value, 0, 4)]
+	return Color(0.95, 0.35, 0.45)
 
 
 # ---------------------------------------------------------------- Objetos importantes

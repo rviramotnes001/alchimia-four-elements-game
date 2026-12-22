@@ -110,6 +110,21 @@ static func unlit_color(n: Node) -> Color:
 	return Color(1.0 / maxf(c.r, 0.05), 1.0 / maxf(c.g, 0.05), 1.0 / maxf(c.b, 0.05))
 
 
+## Parte de la penumbra de la sala que SÍ afecta a los enemigos (0 = se ven con sus colores puros, 1 = como el resto).
+## Con 0.45 siguen leyéndose sobre la decoración pero se sienten dentro de la oscuridad de la sala.
+const ENEMY_SHADE := 0.45
+
+
+## Como unlit_color, pero devolviendo a los enemigos una parte de la oscuridad de su sala.
+static func enemy_color(n: Node) -> Color:
+	var base := unlit_color(n)
+	while n != null and not (n is Room):
+		n = n.get_parent()
+	if n == null:
+		return base
+	return base * Color.WHITE.lerp((n as Room).ambient_color(), ENEMY_SHADE)
+
+
 ## El cielo (CanvasLayer "Sky" del mundo) vira a azul-violeta noche según la oscuridad de la sala.
 ## Interior de la tierra con textura: sobre los tiles de relleno oscuro (y la tierra profunda de abajo) se dibuja
 ## la piedra "Cave back" del tileset, más visible cerca de la superficie y apagándose hacia lo hondo.

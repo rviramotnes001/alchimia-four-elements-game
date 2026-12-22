@@ -52,7 +52,7 @@ prompt_text = "Salir"
 z_index = -2
 position = Vector2(536, 240)
 script = ExtResource("chest")
-loot = "maxpotion,coin:15"
+loot = "maxpotion"
 
 [node name="Decor" type="Node2D" parent="." unique_id=581589092]
 

@@ -42,7 +42,7 @@ var _time := 0.0
 
 
 func _ready() -> void:
-	z_index = 2  # delante del jugador, igual que las islas fijas (al saltar desde abajo queda oculto tras ellas)
+	z_index = 6  # delante del jugador y del pasto (z 5): el pasto del suelo ya no se dibuja sobre su cara
 	if tile_set == null:
 		tile_set = FOREST_TILESET
 	use_kinematic_bodies = false

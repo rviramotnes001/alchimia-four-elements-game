@@ -31,6 +31,9 @@
 [ext_resource type="PackedScene" path="res://scenes/elemental_torch.tscn" id="tc"]
 [ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="zb_moving_platform"]
 [ext_resource type="Script" uid="uid://d2ou2twce2t5u" path="res://scripts/water_seed.gd" id="zb_water_seed"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_satyr.tscn" id="rep_enemy_satyr"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_bat.tscn" id="rep_enemy_bat"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_boar.tscn" id="rep_enemy_boar"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lhil6"]
 size = Vector2(32, 1408)
@@ -298,6 +301,15 @@ shape = SubResource("RectangleShape2D_nhhm0")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=550247795]
 
+[node name="Wolf1" parent="Enemies" unique_id=947876999 instance=ExtResource("rep_enemy_boar")]
+position = Vector2(1472, 494)
+
+[node name="Wasp1" parent="Enemies" unique_id=423946139 instance=ExtResource("rep_enemy_bat")]
+position = Vector2(1120, 400)
+
+[node name="Satyr1" parent="Enemies" unique_id=795425564 instance=ExtResource("rep_enemy_satyr")]
+position = Vector2(416, 494)
+
 [node name="Puzzle" type="Node2D" parent="." unique_id=685166002]
 
 [node name="Checkpoint" parent="Puzzle" unique_id=731488914 instance=ExtResource("8_1oknl")]
@@ -337,7 +349,7 @@ script = ExtResource("14_3wadu")
 z_index = -2
 position = Vector2(1736, 496)
 script = ExtResource("15_n8tld")
-loot = "potion,essence:4:3,coin:10"
+loot = "coin:50"
 
 [node name="Antorcha1" parent="Puzzle" unique_id=821424325 instance=ExtResource("tc")]
 position = Vector2(584, 496)
@@ -353,13 +365,13 @@ speed = 36.0
 z_index = -2
 position = Vector2(832, 416)
 script = ExtResource("15_n8tld")
-loot = "potion,potion,coin:5"
+loot = "potion,potion"
 
 [node name="ArcaNicho" type="Node2D" parent="Puzzle" unique_id=1726932808]
 z_index = -2
 position = Vector2(1896, 336)
 script = ExtResource("15_n8tld")
-loot = "maxpotion,essence:4:3"
+loot = "maxpotion"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=946605131]
 z_index = -2

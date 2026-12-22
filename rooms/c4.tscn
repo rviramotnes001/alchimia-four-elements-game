@@ -33,6 +33,7 @@
 [ext_resource type="Script" uid="uid://ki6qj1s0dxp3" path="res://scripts/chest.gd" id="zb_chest"]
 [ext_resource type="PackedScene" uid="uid://di8xavhbkadj0" path="res://scenes/hazard.tscn" id="zb_hazard"]
 [ext_resource type="Script" uid="uid://d2ou2twce2t5u" path="res://scripts/water_seed.gd" id="zb_water_seed"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_frog.tscn" id="rep_enemy_frog"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y5xbg"]
 size = Vector2(32, 1664)
@@ -261,7 +262,7 @@ drop_weight_food = 1.0
 drop_weight_essence = 1.0
 sprite_faces = 1
 
-[node name="Rat2" parent="Enemies" unique_id=823915077 instance=ExtResource("5_f57ge")]
+[node name="Gota1" parent="Enemies" unique_id=823915077 instance=ExtResource("rep_enemy_frog")]
 z_index = -1
 position = Vector2(1288, 574)
 collision_layer = 4
@@ -386,17 +387,11 @@ position = Vector2(1568, 512)
 [node name="PinchosT2" parent="Puzzle" unique_id=568409706 instance=ExtResource("zb_hazard")]
 position = Vector2(1664, 512)
 
-[node name="ArcaTunel" type="Node2D" parent="Puzzle" unique_id=408894345]
-z_index = -2
-position = Vector2(1720, 512)
-script = ExtResource("zb_chest")
-loot = "coin:10,essence:4:2,heart:2"
-
 [node name="ArcaNicho" type="Node2D" parent="Puzzle" unique_id=85604269]
 z_index = -2
 position = Vector2(56, 544)
 script = ExtResource("zb_chest")
-loot = "maxpotion,essence:4:3"
+loot = "coin:30"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=1512303338]
 z_index = -2

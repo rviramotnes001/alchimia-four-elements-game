@@ -103,5 +103,32 @@ ROOM_TEST_MODE,"ROOM TEST (not saved)","PRUEBA DE SALA (no se guarda)"
 ITEM_MAXPOTION,"Life Vessel","Vasija de vida"
 ITEMDESC_KEY,"Opens a lock with its same shape.","Abre una cerradura con su misma forma."
 ITEMDESC_MAXPOTION,"Your maximum health grows.","Tu vida máxima aumenta."
+ITEM_ESSENCE,"Alchemy essence","Esencia de alquimia"
+ITEMDESC_ESSENCE,"Golden energy. Offer it to ancient rocks and stones to open the way.","Energía dorada. Ofrécela a rocas y piedras antiguas para abrir el camino."
+ITEMDESC_POTION,"Heals 60 health. Equip it in your inventory and use it when you need it.","Cura 60 de vida. Equípala en tu inventario y úsala cuando la necesites."
 ROOM_T1,"The Caves","Las Cuevas"
 CAVE_SOON,"The Caves await...","Las Cuevas te esperan..."
+MAP_TITLE,MAP,MAPA
+MAP_CHAPTER1,Chapter 1,Capítulo 1
+MAP_PROGRESS,Road to the Golem,Camino al Gólem
+MAP_CHAPTER2,Chapter 2,Capítulo 2
+MAP_PROGRESS_2,Road ahead,Camino por recorrer
+MAP_HINT_KEYS,"Arrows / A D: move   ·   E: zoom   ·   M / Esc: close","Flechas / A D: recorrer   ·   E: acercar   ·   M / Esc: cerrar"
+MAP_HINT_PAD,"Stick: move   ·   Y: zoom   ·   R3 / B: close","Stick: recorrer   ·   Y: acercar   ·   R3 / B: cerrar"
+MAP_LEG_SAVE,Rest,Descanso
+MAP_LEG_CHEST,Chest,Cofre
+MAP_LEG_GATE,Sealed door,Puerta sellada
+MAP_LEG_WATER,Water (later),Agua (después)
+MENU_MAP,Map,Mapa
+ZONE_A,Dawn Meadow,Pradera del amanecer
+ZONE_B,Emerald Ruins,Ruinas esmeralda
+ZONE_C,Sunset River,Río del ocaso
+ZONE_D,Spore Forest,Bosque de esporas
+ZONE_E,Moon Lake,Lago de la luna
+ZONE_GOLEM,Golem Arena,Arena del Gólem
+ZONE_T,The Caves,Las Cuevas
+ZONE_S,Secret place,Lugar secreto
+MENU_MINIMAP,"Minimap: %s","Minimapa: %s"
+MINIMAP_ALWAYS,Always,Siempre
+MINIMAP_AUTO,Auto,Automático
+MINIMAP_OFF,Off,No

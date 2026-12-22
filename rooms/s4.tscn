@@ -57,7 +57,7 @@ loot = "coin:40"
 z_index = -2
 position = Vector2(536, 224)
 script = ExtResource("chest")
-loot = "essence:4:3,coin:20"
+loot = "essence:4:3"
 
 [node name="Decor" type="Node2D" parent="." unique_id=1048299963]
 

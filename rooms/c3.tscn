@@ -326,7 +326,7 @@ z_index = -2
 position = Vector2(1160, 416)
 script = ExtResource("19_kt3hh")
 key = "cascada"
-loot = "heart:2,essence:4:3"
+loot = "potion"
 
 [node name="MuralOfrenda" type="Node2D" parent="Puzzle" unique_id=1860571466]
 position = Vector2(790, 512)
@@ -343,13 +343,13 @@ speed = 36.0
 z_index = -2
 position = Vector2(1584, 352)
 script = ExtResource("19_kt3hh")
-loot = "maxpotion,coin:10"
+loot = "maxpotion"
 
 [node name="ArcaNicho" type="Node2D" parent="Puzzle" unique_id=55950247]
 z_index = -2
 position = Vector2(56, 416)
 script = ExtResource("19_kt3hh")
-loot = "maxpotion,essence:4:3"
+loot = "coin:30"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=1035474406]
 z_index = -2

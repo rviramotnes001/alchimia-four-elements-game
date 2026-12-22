@@ -143,7 +143,7 @@ func _collect() -> void:
 		if n > 0:
 			var info := KeyDB.info(id)
 			_items.append({"section": _t("Llaves", "Keys"), "name": KeyDB.key_name(id), "icon": KeyDB.texture_path(id),
-					"tint": KeyDB.color(id).lerp(Color.WHITE, 0.4), "count": n, "rot": true,
+					"tint": KeyDB.tint(id, 0.4), "count": n, "rot": true,
 					"desc": KeyDB.hint(id) if KeyDB.hint(id) != "" else _t("Abre un cofre concreto. Se gasta al usarla.", "Opens one specific chest. Used up on opening.")})
 	if player != null:
 		for cid in player.consumables:

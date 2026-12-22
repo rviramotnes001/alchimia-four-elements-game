@@ -148,9 +148,9 @@ func _build_body() -> void:
 		_sprite.position = Vector2(-_sprite_anchor().x, -_sprite_anchor().y) * _sprite_scale() + Vector2(0.0, _ground_sink()) if tex else Vector2.ZERO
 		if not Engine.is_editor_hint():
 			_sprite.material = Enemy.outline_material(1.0 / maxf(_sprite_scale(), 0.01))
-			# La penumbra de la sala no apaga a los enemigos: se ven con sus colores reales en todas las zonas
-			# (la sala sigue oscura alrededor), así siempre se leen por encima de la decoración.
-			_sprite.self_modulate = Room.unlit_color(self)
+			# La penumbra de la sala los apaga solo en parte (Room.ENEMY_SHADE): se leen por encima de la
+			# decoración pero se sienten dentro de la oscuridad de la sala.
+			_sprite.self_modulate = Room.enemy_color(self)
 		var holder := Node2D.new()
 		holder.add_child(_sprite)
 		visual = holder
@@ -368,8 +368,12 @@ func _has_anim(anim: String) -> bool:
 
 
 func _play(anim: String) -> void:
-	if _sprite and _sprite.animation != anim and _has_anim(anim):
+	if _sprite == null or not _has_anim(anim):
+		return
+	if _sprite.animation != anim:
 		_sprite.play(anim)
+	elif not _sprite.is_playing() and _sprite.sprite_frames.get_animation_loop(anim):
+		_sprite.play(anim)  # "idle" es la animación por defecto y nunca arrancaba sola
 
 
 func _check_contact() -> void:
@@ -578,6 +582,14 @@ func _essence_unlocked() -> bool:
 	var p := get_tree().get_first_node_in_group("player")
 	var el := p.get_node_or_null("Elemental") as ElementalPower if p != null else null
 	return el != null and el.is_unlocked(Pickup.CHAPTER_ESSENCE)
+
+
+## Mira hacia Erek, pero solo se voltea si está a más de `dead` px de lado: si Erek salta por encima o está justo
+## arriba, el enemigo no tiembla volteándose a cada cuadro.
+func face_player(dead: float = 10.0) -> void:
+	var dx := dx_to_player()
+	if absf(dx) > dead:
+		facing = 1 if dx > 0.0 else -1
 
 
 func dx_to_player() -> float:

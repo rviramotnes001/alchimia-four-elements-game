@@ -306,7 +306,7 @@ text = "LORE_E5_EYES"
 z_index = -2
 position = Vector2(552, 320)
 script = ExtResource("12_45a38")
-loot = "coin:15,essence:4:2"
+loot = "coin:25"
 
 [node name="Decor" type="Node2D" parent="." unique_id=879937226]
 

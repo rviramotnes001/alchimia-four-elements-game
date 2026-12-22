@@ -89,11 +89,13 @@ func _think(delta: float) -> void:
 			if _spots_player():
 				state = State.CHASE
 		State.CHASE:
-			facing = 1 if dx_to_player() >= 0.0 else -1
+			face_player()
 			if absf(dx_to_player()) > lose_range or absf(dy_to_player()) > 40.0:
 				state = State.PATROL
 			elif _atk_cd <= 0.0 and absf(dx_to_player()) < attack_range and absf(dy_to_player()) < 26.0:
 				_start_attack()
+			elif absf(dx_to_player()) < 12.0:
+				velocity.x = 0.0  # Erek está encima o justo al lado: espera en vez de ir y venir
 			elif is_on_floor() and (is_on_wall() or not ground_ahead(6.0)):
 				velocity.x = 0.0  # no se tira al vacío ni empuja paredes
 			else:
@@ -118,7 +120,7 @@ func _think(delta: float) -> void:
 func _start_attack() -> void:
 	warn_sound(&"satyr_shout", -9.0)  # grito antes del garrotazo
 	state = State.ATTACK
-	facing = 1 if dx_to_player() >= 0.0 else -1
+	face_player()
 	velocity.x = 0.0
 	_sprite.play("attack")
 	_atk_cd = attack_cooldown

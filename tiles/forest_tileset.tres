@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://4nq1pkj5xfh8" path="res://art/Tiles/Forest/Small Grass.png" id="2_small"]
 [ext_resource type="Texture2D" uid="uid://dvraj3ni5ljov" path="res://tiles/forest_pillars.png" id="3_pillar"]
 [ext_resource type="Texture2D" uid="uid://6dycq2nwb7a" path="res://art/Tiles/Forest/nuevo/Most Cave.png" id="4_e25af"]
+[ext_resource type="Texture2D" uid="uid://b7mhxgivi70kw" path="res://art/Tiles/Forest/nuevo/Island Grass.png" id="5_island"]
 
 [sub_resource type="TileMapPattern" id="Pattern_full"]
 tile_data = PackedInt32Array(0, 4, 0, 1, 65540, 0, 2, 131076, 0, 3, 196612, 0, 4, 262148, 0, 5, 327684, 0, 65536, 4, 1, 65537, 65540, 1, 65538, 131076, 1, 65539, 196612, 1, 65540, 262148, 1, 65541, 327684, 1)
@@ -413,6 +414,29 @@ texture = ExtResource("4_e25af")
 11:17/0 = 0
 11:17/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_island"]
+texture = ExtResource("5_island")
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-5.5, -8, 8, -8, 8, -4, -5.5, -4)
+0:0/0/physics_layer_0/polygon_0/one_way = true
+1:0/0 = 0
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, -4, -8, -4)
+1:0/0/physics_layer_0/polygon_0/one_way = true
+2:0/0 = 0
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 5.5, -8, 5.5, -4, -8, -4)
+2:0/0/physics_layer_0/polygon_0/one_way = true
+3:0/0 = 0
+3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-5.5, -8, 8, -8, 8, -4, -5.5, -4)
+3:0/0/physics_layer_0/polygon_0/one_way = true
+4:0/0 = 0
+4:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 5.5, -8, 5.5, -4, -8, -4)
+4:0/0/physics_layer_0/polygon_0/one_way = true
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+
 [resource]
 physics_layer_0/collision_layer = 1
 physics_layer_0/collision_mask = 0
@@ -420,6 +444,7 @@ sources/0 = SubResource("TileSetAtlasSource_main")
 sources/1 = SubResource("TileSetAtlasSource_small")
 sources/2 = SubResource("TileSetAtlasSource_pillar")
 sources/3 = SubResource("TileSetAtlasSource_chcnm")
+sources/4 = SubResource("TileSetAtlasSource_island")
 pattern_0 = SubResource("Pattern_full")
 pattern_1 = SubResource("Pattern_mid")
 pattern_2 = SubResource("Pattern_left")

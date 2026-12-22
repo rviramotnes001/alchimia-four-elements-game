@@ -287,7 +287,7 @@ speed = 36.0
 z_index = -2
 position = Vector2(440, 352)
 script = ExtResource("14_xft0d")
-loot = "essence:4:3,coin:10"
+loot = "essence:4:6"
 
 [node name="MuralOfrenda" type="Node2D" parent="Puzzle" unique_id=782513826]
 position = Vector2(440, 464)
@@ -299,7 +299,7 @@ count = 3
 z_index = -2
 position = Vector2(1504, 384)
 script = ExtResource("14_xft0d")
-loot = "maxpotion,essence:4:3"
+loot = "maxpotion"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=968692533]
 z_index = -2

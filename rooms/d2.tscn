@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://by0plxecl6087" path="res://scripts/room.gd" id="1_81vuw"]
 [ext_resource type="TileSet" uid="uid://d34nfjn4dwy7g" path="res://tiles/forest_tileset.tres" id="2_0e1rw"]
 [ext_resource type="Script" uid="uid://dpor4quj4aj14" path="res://scripts/room_exit.gd" id="3_tx82b"]
-[ext_resource type="PackedScene" path="res://scenes/enemy_water.tscn" id="4_vq26v"]
-[ext_resource type="PackedScene" path="res://scenes/enemy_mandrake.tscn" id="6_ffwdl"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_frog.tscn" id="4_vq26v"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_plant.tscn" id="6_ffwdl"]
 [ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="8_62ye1"]
 [ext_resource type="PackedScene" path="res://scenes/water_switch.tscn" id="10_pjfsq"]
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="12_7k1tr"]
@@ -221,7 +221,7 @@ collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(12, 16)
+body_size = Vector2(18, 16)
 stompable = true
 drop_chance = 0.6
 drop_weight_coin = 3.0
@@ -250,7 +250,7 @@ collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(12, 16)
+body_size = Vector2(18, 16)
 stompable = true
 drop_chance = 0.6
 drop_weight_coin = 3.0
@@ -343,17 +343,11 @@ tile_set = ExtResource("2_0e1rw")
 travel = Vector2(0, 0)
 crumble = true
 
-[node name="ArcaRaiz" type="Node2D" parent="Puzzle" unique_id=1757702025]
-z_index = -2
-position = Vector2(1358.43, 416)
-script = ExtResource("zb_chest")
-loot = "coin:10,essence:4:2"
-
 [node name="ArcaNicho" type="Node2D" parent="Puzzle" unique_id=289992309]
 z_index = -2
 position = Vector2(56, 608)
 script = ExtResource("zb_chest")
-loot = "maxpotion,essence:4:3"
+loot = "coin:30"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=1276535034]
 z_index = -2

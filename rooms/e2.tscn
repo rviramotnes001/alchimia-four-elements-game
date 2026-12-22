@@ -290,13 +290,13 @@ script = ExtResource("11_nj2t3")
 z_index = -2
 position = Vector2(1368, 384)
 script = ExtResource("7_yhwh3")
-loot = "coin:12,essence:4:2"
+loot = "essence:4:4"
 
 [node name="ArcaNicho" type="Node2D" parent="Puzzle" unique_id=1232019487]
 z_index = -2
 position = Vector2(104, 336)
 script = ExtResource("7_yhwh3")
-loot = "maxpotion,essence:4:3"
+loot = "coin:30"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=1236010770]
 z_index = -2
@@ -706,17 +706,3 @@ size = Vector2(170, 110)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=659569892]
 
-[node name="Rat3" parent="Enemies" unique_id=1331902421 instance=ExtResource("26_iuwkn")]
-z_index = -1
-position = Vector2(1250, 382)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-max_health = 2
-body_size = Vector2(18, 12)
-stompable = true
-drop_chance = 0.55
-drop_weight_coin = 8.0
-drop_weight_food = 1.0
-drop_weight_essence = 1.0
-sprite_faces = 1

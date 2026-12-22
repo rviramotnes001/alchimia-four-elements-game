@@ -43,7 +43,26 @@ static func color(id: String) -> Color:
 	return info(id)["color"]
 
 
+## Dibujo propio de la llave (art/Collectibles/Keys/key_<id>.png); si no existe, el genérico plata/oro.
+static func own_art(id: String) -> String:
+	var p := "res://art/Collectibles/Keys/key_%s.png" % id
+	return p if ResourceLoader.exists(p) else ""
+
+
+## Placa de cerradura del cofre de esta llave (art/Decorations/locks/lock_<id>.png), o "".
+static func lock_art(id: String) -> String:
+	var p := "res://art/Decorations/locks/lock_%s.png" % id
+	return p if ResourceLoader.exists(p) else ""
+
+
+## Tinte para dibujar la llave: ninguno si tiene su propio dibujo a color; si no, su color suavizado.
+static func tint(id: String, mix: float) -> Color:
+	return Color.WHITE if own_art(id) != "" else color(id).lerp(Color.WHITE, mix)
+
+
 static func texture_path(id: String) -> String:
+	if own_art(id) != "":
+		return own_art(id)
 	return "res://art/Collectibles/Keys/Heart Key.png" if info(id)["tier"] == "gold" else "res://art/Collectibles/Keys/Diamond Key.png"
 
 

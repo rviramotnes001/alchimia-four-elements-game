@@ -131,20 +131,42 @@ void fragment() {
 	add_child(rect)
 
 
+var _circle_world := Vector2.INF
+
+
 func _process(delta: float) -> void:
 	if _circle:
 		_t += delta
 		_circle.rotation = _t * 0.05
 		_circle.modulate.a = 0.75 + 0.25 * sin(_t * 0.8)
-		var vp := get_viewport().get_visible_rect().size
-		_circle.position = Vector2(vp.x * 0.5, vp.y * 0.3)
+		if _circle_world == Vector2.INF:
+			var vp := get_viewport().get_visible_rect().size
+			_circle.position = Vector2(vp.x * 0.5, vp.y * 0.3)
 
 
 # --- Círculo alquímico gigante (Gólem): círculos, cuadrado, triángulo y los 4 símbolos de los elementos. ---
 func _add_circle() -> void:
 	_circle = Node2D.new()
 	_circle.material = TreeArt.additive()
-	add_child(_circle)
+	# En la arena del Gólem las montañas (nodo "Santuario") tapaban el círculo del cielo: ahí va en el mundo,
+	# justo delante de las montañas y detrás de muros, pilares y jugadores, fijo sobre el centro de la arena.
+	var room := get_parent() as Room
+	var sant := room.get_node_or_null("Santuario") if room else null
+	if sant != null:
+		var last := -1
+		for ch in sant.get_children():
+			if String(ch.name).begins_with("Montana_"):
+				last = ch.get_index()
+		sant.add_child(_circle)
+		if last >= 0:
+			sant.move_child(_circle, last + 1)
+		var ar: Rect2 = room.arena_rect
+		var c := ar.get_center() if ar.size != Vector2.ZERO else Vector2(room.cols * 8.0, room.rows * 4.0)
+		_circle_world = Vector2(c.x, (ar.position.y if ar.size != Vector2.ZERO else 0.0) + 360.0 * 0.28)
+		_circle.position = _circle_world
+		_circle.self_modulate = Room.unlit_color(room) * 1.8  # que la penumbra no lo apague y se lea sobre la roca
+	else:
+		add_child(_circle)
 	_circle.draw.connect(func() -> void:
 		var c := Color(1.0, 0.6, 0.3, 0.22)
 		var c2 := Color(1.0, 0.7, 0.4, 0.14)

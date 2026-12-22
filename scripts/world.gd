@@ -96,6 +96,7 @@ func _ready() -> void:
 	fade.modulate.a = 1.0
 	_build_toast()
 	add_child(PauseMenu.new())
+	add_child(MapScreen.new())  # después de la pausa: recibe las teclas antes (M, Esc)
 	player.auto_respawn = false
 	player.died.connect(_on_player_died)
 	if OS.is_debug_build() and test_room != &"" and ROOMS.has(test_room):

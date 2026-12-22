@@ -96,7 +96,7 @@ func _build_body() -> void:
 
 func _start_attack() -> void:
 	state = State.ATTACK
-	facing = 1 if dx_to_player() >= 0.0 else -1
+	face_player()
 	velocity.x = 0.0
 	_sprite.play("attack")
 	_atk_cd = attack_cooldown
@@ -128,7 +128,7 @@ func _think(delta: float) -> void:
 				velocity.x = 0.0
 		State.WINDUP:
 			velocity.x = 0.0
-			facing = 1 if dx_to_player() >= 0.0 else -1
+			face_player()
 			visual.modulate = Color(1.6, 0.5, 0.5) if int(_time * 16.0) % 2 == 0 else Color.WHITE
 			_timer -= delta
 			if _timer <= 0.0:

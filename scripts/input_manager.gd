@@ -12,11 +12,11 @@ const SAVE_PATH := "user://controls.cfg"
 const KEY_ACTIONS: Array[StringName] = [
 	&"move_left", &"move_right", &"move_down", &"jump", &"attack", &"power", &"dash", &"interact",
 	&"weapon_swap", &"element_wheel", &"element_1", &"element_2", &"element_3", &"element_4", &"element_0",
-	&"use_item", &"inventory",
+	&"use_item", &"inventory", &"map",
 ]
 ## Acciones con botón de mando reasignable (el movimiento va en la palanca y la cruceta).
 const PAD_ACTIONS: Array[StringName] = [
-	&"jump", &"attack", &"power", &"dash", &"interact", &"weapon_swap", &"element_wheel", &"use_item", &"inventory",
+	&"jump", &"attack", &"power", &"dash", &"interact", &"weapon_swap", &"element_wheel", &"use_item", &"inventory", &"map",
 ]
 
 var _defaults := {}
@@ -25,6 +25,7 @@ var _defaults := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_add_move_up()
+	_add_map_action()
 	_add_dpad_defaults()
 	_add_menu_pad_defaults()
 	for a in KEY_ACTIONS:
@@ -69,6 +70,19 @@ func _add_move_up() -> void:
 	var b := InputEventJoypadButton.new()
 	b.button_index = JOY_BUTTON_DPAD_UP
 	InputMap.action_add_event(&"move_up", b)
+
+
+## "map" (mapa grande): M y presionar el stick derecho (R3). Se crea aquí para que entre en el panel de controles.
+func _add_map_action() -> void:
+	if InputMap.has_action(&"map"):
+		return
+	InputMap.add_action(&"map", 0.5)
+	var k := InputEventKey.new()
+	k.keycode = KEY_M
+	InputMap.action_add_event(&"map", k)
+	var b := InputEventJoypadButton.new()
+	b.button_index = JOY_BUTTON_RIGHT_STICK
+	InputMap.action_add_event(&"map", b)
 
 
 ## La cruceta también mueve al personaje (antes solo la palanca).

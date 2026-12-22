@@ -74,6 +74,9 @@ func _ready() -> void:
 		# Sube el objeto para que su borde de abajo quede sobre las manos, no encima de ellas.
 		_icon.position.y = -floorf(float(_tex.get_height()) * _fit * 0.5) - 2.0
 	add_child(_icon)
+	# Los rayos y el brillo salen del CENTRO del objeto (no de las manos de Erek).
+	_rays.position = _icon.position
+	_glow.position = _icon.position
 	_build_overlay()
 	if _world != null and _world.has_method("begin_talk"):
 		_world.begin_talk()
@@ -263,11 +266,12 @@ func _burst() -> void:
 		var s := Polygon2D.new()
 		s.polygon = PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)])
 		s.color = _tint.lerp(Color.WHITE, 0.5)
+		s.position = _icon.position
 		add_child(s)
 		var a := TAU * i / 12.0 + randf() * 0.3
 		var d := Vector2(cos(a), sin(a)) * randf_range(18.0, 30.0)
 		var tw := s.create_tween().set_parallel(true)
-		tw.tween_property(s, "position", d, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(s, "position", _icon.position + d, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_property(s, "modulate:a", 0.0, 0.5).set_delay(0.15)
 		tw.chain().tween_callback(s.queue_free)
 

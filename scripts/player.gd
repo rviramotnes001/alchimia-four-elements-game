@@ -157,6 +157,9 @@ func _ready() -> void:
 	oxygen = max_oxygen
 	_spawn_position = global_position
 	sprite.play("idle")
+	# Contorno oscuro de 1 px, igual que los enemigos: Erek se lee sobre cualquier fondo (sobre todo en D y E).
+	if sprite.material == null:
+		sprite.material = Enemy.outline_material(1.0)
 	health_changed.emit(health, max_health)
 	weapon_changed.emit(weapon)
 
@@ -198,10 +201,10 @@ func _physics_process(delta: float) -> void:
 	_land_timer = maxf(_land_timer - delta, 0.0)
 	_update_invulnerability(delta)
 	_update_oxygen(delta)
+	_update_aim(delta)
 
 	match state:
 		State.NORMAL, State.ATTACK:
-	_update_aim(delta)
 			if is_frozen():
 				_apply_gravity(delta)  # diálogo: sin control, se queda quieto en idle
 				if not is_nan(auto_walk_x):
@@ -556,12 +559,12 @@ func _start_attack(step: int = 0) -> void:
 	if weapon == Weapon.BOW:
 		sprite.play("bow_attack" if _grounded() else "bow_attack_air")
 		AudioManager.play_sfx(&"bow_draw", -8.0, 0.04)
-	else:
-		# Espada elemental: gasta un poco de energía si hay elemento activo.
-		_swing_element = elemental.try_weapon_element(elemental.weapon_cost_sword)
 		_aiming = true
 		_charge = 0.0
 		_aim_angle = 0.0
+	else:
+		# Espada elemental: gasta un poco de energía si hay elemento activo.
+		_swing_element = elemental.try_weapon_element(elemental.weapon_cost_sword)
 		_tint_weapon(_swing_element)
 		var sw: Dictionary = PlayerCombo.SWINGS[step]
 		_swing_damage = attack_damage * int(sw["damage"])
@@ -625,9 +628,6 @@ func _fire_arrow() -> void:
 	AudioManager.play_sfx(&"arrow_shoot", -8.0, 0.05)
 	var arrow: Arrow = arrow_scene.instantiate()
 	arrow.direction = facing
-	arrow.damage = arrow_damage
-	arrow.element = elemental.try_weapon_element(elemental.weapon_cost_arrow)
-	arrow.global_position = spawn_pos
 	if _cast_element == Elements.NONE:
 		var aim := Vector2(cos(_aim_angle) * facing, sin(_aim_angle))
 		arrow.velocity = aim * lerpf(arrow_speed_min, arrow_speed_max, _charge)
@@ -638,18 +638,21 @@ func _fire_arrow() -> void:
 	_aim_angle = 0.0
 	if _aim_guide:
 		_aim_guide.visible = false
+	arrow.damage = arrow_damage
+	arrow.element = elemental.try_weapon_element(elemental.weapon_cost_arrow)
+	arrow.global_position = spawn_pos
 	get_parent().add_child(arrow)
 
 
 func _end_attack() -> void:
 	state = State.NORMAL
-	_combo_step = 0
-	_combo_queued = false
-	_attack_cd = attack_cooldown
 	_aiming = false
 	visual.rotation = 0.0
 	if _aim_guide:
 		_aim_guide.visible = false
+	_combo_step = 0
+	_combo_queued = false
+	_attack_cd = attack_cooldown
 	_swing_element = Elements.NONE
 	_cast_element = Elements.NONE
 	if sprite.self_modulate != Color.WHITE and sprite.animation in PlayerCombo.anims():
@@ -916,10 +919,11 @@ func respawn() -> void:
 func _update_invulnerability(delta: float) -> void:
 	if _invulnerable <= 0.0:
 		sprite.visible = true
+		visual.modulate.a = 1.0
 		return
 	_invulnerable -= delta
-	# Parpadeo mientras es invulnerable
-	sprite.visible = int(_invulnerable * 20.0) % 2 == 0 or state == State.DEAD
+	# Parpadeo mientras es invulnerable: medio transparente, nunca desaparece del todo (antes se perdía de vista).
+	visual.modulate.a = 1.0 if (int(_invulnerable * 20.0) % 2 == 0 or state == State.DEAD) else 0.35
 
 
 # ---------------------------------------------------------------- Animación

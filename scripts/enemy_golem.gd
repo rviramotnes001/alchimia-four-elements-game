@@ -13,6 +13,7 @@ extends Enemy
 const SCENERY_BLEND := 0.55
 const DIR := "res://art/Enemies/Forest/Water Golem/"
 const SCALE_UP := 1.25
+const GOLEM_SINK := 5.0
 const ANCHOR := Vector2(64, 90)  # pies del dibujo (lienzo de 128x96); el dibujo de Pixellab mira a la DERECHA
 
 enum G { INTRO, WALK, WIND, GEYSERS, CHARGE, JUMP, RECOVER, ROAR, SPIT, TIDE, STUN_IN, STUN }
@@ -126,7 +127,9 @@ func _build_body() -> void:
 		hs.position = Vector2(0, -48)
 	if _sprite != null:
 		_sprite.scale = Vector2.ONE * SCALE_UP
-		_sprite.position = -ANCHOR * SCALE_UP
+		# El pie de atrás del dibujo termina 4 px más arriba que el de adelante: se veía flotando. Se hunde un poco
+		# para que ambos pisen el pasto (el pasto, z 5, tapa la punta del pie de adelante).
+		_sprite.position = -ANCHOR * SCALE_UP + Vector2(0, GOLEM_SINK)
 		# El Gólem es enorme: con sus colores puros resalta demasiado sobre la arena. Toma parte de la penumbra.
 		if not Engine.is_editor_hint():
 			var shade := Color.WHITE.lerp(_room_ambient(), SCENERY_BLEND)
@@ -189,7 +192,7 @@ func _think(delta: float) -> void:
 			if _t <= 0.0:
 				g = G.WALK
 		G.WALK:
-			facing = 1 if dx_to_player() >= 0.0 else -1
+			face_player()
 			if _summon_ready and is_on_floor():
 				_start_summon()
 				return
@@ -351,7 +354,7 @@ func _start_summon() -> void:
 	_summon_ready = false
 	g = G.ROAR
 	velocity.x = 0.0
-	facing = 1 if dx_to_player() >= 0.0 else -1
+	face_player()
 	_sprite.play("roar")
 	AudioManager.play_sfx(&"golem_roar", -6.0)
 	var n := 1 if phase == 1 else 2
@@ -362,7 +365,7 @@ func _start_summon() -> void:
 		lo = (room as Room).arena_rect.position.x + 28.0
 		hi = (room as Room).arena_rect.end.x - 28.0
 	for i in n:
-		var drop := load("res://scenes/enemy_water.tscn").instantiate() as Enemy
+		var drop := load("res://scenes/enemy_frog.tscn").instantiate() as Enemy
 		drop.boss_loot = true
 		var x := clampf(global_position.x + facing * (64.0 + 46.0 * i), lo, hi)
 		drop.position = Vector2(x, global_position.y)
@@ -407,7 +410,7 @@ func _start_jump() -> void:
 	g = G.JUMP
 	_jump_t = 0.45
 	_jump_air = false
-	facing = 1 if dx_to_player() >= 0.0 else -1
+	face_player()
 	# salta POR ENCIMA del jugador y cae del otro lado (cambia de lado a ambos)
 	var air := 2.0 * JUMP_SPEED / gravity
 	var target := player.global_position.x + facing * 70.0 if player else global_position.x
@@ -432,7 +435,7 @@ func _charge_len() -> float:
 
 func _start_charge() -> void:
 	g = G.CHARGE
-	facing = 1 if dx_to_player() >= 0.0 else -1
+	face_player()
 	_charge_t = _charge_len()
 	_charge_wall = false
 	_trail_t = 0.0
@@ -444,7 +447,7 @@ func _start_wind(wave: bool) -> void:
 	g = G.WIND
 	_wave_mode = wave
 	_wave_done = false
-	facing = 1 if dx_to_player() >= 0.0 else -1
+	face_player()
 	_sprite.play("attack" if wave else "attack2")
 	_atk_cd = 2.0
 	if wave:
@@ -454,7 +457,7 @@ func _start_wind(wave: bool) -> void:
 func _start_geysers() -> void:
 	g = G.GEYSERS
 	_wave_done = false
-	facing = 1 if dx_to_player() >= 0.0 else -1
+	face_player()
 	_sprite.play("roar")
 	_special_cd = 5.0 - 0.8 * phase
 
@@ -473,7 +476,7 @@ func _spawn_geysers() -> void:
 func _start_spit() -> void:
 	g = G.SPIT
 	_wave_done = false
-	facing = 1 if dx_to_player() >= 0.0 else -1
+	face_player()
 	_sprite.play("spit")
 	_special_cd = 4.2 - 0.5 * phase
 
@@ -488,7 +491,7 @@ func _spit_droplets() -> void:
 func _start_tide() -> void:
 	g = G.TIDE
 	_wave_done = false
-	facing = 1 if dx_to_player() >= 0.0 else -1
+	face_player()
 	_sprite.play("roar")
 	_special_cd = 6.0 - 0.5 * phase
 

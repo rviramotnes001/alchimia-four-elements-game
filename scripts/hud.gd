@@ -29,9 +29,26 @@ func _ready() -> void:
 	_build_consumable_slot()
 	if USE_NEW_HUD:
 		_build_new_hud()
+	_build_minimap()
 	set_coins(0)
 	set_essences(0)
 	_bind_player.call_deferred()
+
+
+## Minimapa arriba a la derecha.
+func _build_minimap() -> void:
+	var mm := Minimap.new()
+	mm.name = "Minimap"
+	mm.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	mm.position = Vector2(-Minimap.FRAME_SIZE.x - 8, 6)
+	var holder := Control.new()
+	holder.name = "MinimapHolder"
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	holder.add_child(mm)
+	add_child(holder)
+	# Monedas y esencias de la derecha ya no se ven: las monedas están junto a la vida y las esencias a la izquierda.
+	($RightHud as Control).visible = false
 
 
 func _build_new_hud() -> void:
@@ -101,6 +118,8 @@ func _bind_player() -> void:
 
 func set_coins(amount: int) -> void:
 	coins_label.text = str(amount)
+	if _new != null:
+		_new.set_coins(amount)
 
 
 func set_essences(amount: int) -> void:

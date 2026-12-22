@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://cvcewmlowsybn" path="res://scripts/scenery.gd" id="3_jdv71"]
 [ext_resource type="Script" uid="uid://dpor4quj4aj14" path="res://scripts/room_exit.gd" id="4_wc5kw"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_bat.tscn" id="5_8vcxt"]
-[ext_resource type="PackedScene" path="res://scenes/enemy_water.tscn" id="7_ebxe0"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_frog.tscn" id="7_ebxe0"]
 [ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="9_mbhq1"]
 [ext_resource type="PackedScene" path="res://scenes/water_switch.tscn" id="11_d4dqa"]
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="13_7n3sk"]
@@ -324,7 +324,7 @@ collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(12, 16)
+body_size = Vector2(18, 16)
 stompable = true
 drop_chance = 0.6
 drop_weight_coin = 3.0
@@ -344,22 +344,6 @@ drop_chance = 0.85
 drop_count = Vector2i(2, 3)
 drop_weight_coin = 5.0
 drop_weight_essence = 3.0
-sprite_faces = 1
-
-[node name="Wasp2" parent="Enemies" unique_id=1378732890 instance=ExtResource("5_8vcxt")]
-z_index = -1
-position = Vector2(1376, 400)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 0.0
-max_health = 1
-body_size = Vector2(16, 16)
-knockback = Vector2(90, -30)
-stompable = true
-drop_chance = 0.45
-drop_weight_coin = 5.0
-drop_weight_food = 1.0
-drop_weight_essence = 4.0
 sprite_faces = 1
 
 [node name="Puzzle" type="Node2D" parent="." unique_id=261194293]
@@ -447,7 +431,7 @@ travel = Vector2(192, 0)
 z_index = -2
 position = Vector2(1616, 448)
 script = ExtResource("zb_chest")
-loot = "coin:10,essence:4:2"
+loot = "potion"
 
 [node name="Decor" type="Node2D" parent="." unique_id=66026252]
 

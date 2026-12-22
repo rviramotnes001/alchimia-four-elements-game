@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://by0plxecl6087" path="res://scripts/room.gd" id="1_eq5ra"]
 [ext_resource type="TileSet" uid="uid://d34nfjn4dwy7g" path="res://tiles/forest_tileset.tres" id="2_i1rhg"]
 [ext_resource type="Script" uid="uid://dpor4quj4aj14" path="res://scripts/room_exit.gd" id="3_pws22"]
-[ext_resource type="PackedScene" path="res://scenes/enemy_mandrake.tscn" id="4_8jibb"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_plant.tscn" id="4_8jibb"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_slime.tscn" id="6_td0b1"]
 [ext_resource type="Texture2D" uid="uid://7wsqfwjnloai" path="res://art/Decorations/Trees/Trees TileSet.png" id="8_g1jat"]
 [ext_resource type="Texture2D" uid="uid://cbthm0e7o3gdd" path="res://art/Decorations/Tall Sign.png" id="9_6bfks"]
@@ -489,13 +489,13 @@ piece = 6
 z_index = -2
 position = Vector2(808, 176)
 script = ExtResource("a2_chest")
-loot = "coin:10,essence:4:2"
+loot = "arrows:6"
 
 [node name="ArcaNicho" type="Node2D" parent="Puzzle" unique_id=263706713]
 z_index = -2
 position = Vector2(88, 176)
 script = ExtResource("a2_chest")
-loot = "maxpotion,essence:4:3"
+loot = "maxpotion"
 
 [node name="SemillaAgua" type="Node2D" parent="Puzzle" unique_id=583047439]
 z_index = -2

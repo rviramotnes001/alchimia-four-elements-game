@@ -45,8 +45,11 @@ El creador habla español: todo lo que le digas, en español. Él decide; tú pr
 Herramientas del jugador: espada, arco (flechas limitadas, 10), salto, dash (L / botón 5, un dash en el aire).
 Números para calcular alcances (revisa `scripts/player.gd` por si cambiaron):
 - Salto: apex ≈ 57 px (jump_velocity -320, gravity_up 900). Velocidad 130 px/s. Dash 330 px/s, 0.28 s.
-- Flecha: sale en (15, -17) desde los pies, recta, 260 px/s, dura 1.4 s → alcance ≈ 364 px. Atraviesa los
-  objetos de escenario (runas, palancas) y puede activar varios en línea: cuídalo o úsalo.
+- Flecha: sale en (15, -17) desde los pies y vuela RECTA; solo cae al acabarse su alcance. Toque rápido: al frente,
+  230 px/s, 364 px. Mantener (carga completa 0.7 s): se apunta de 70° arriba a 40° abajo, 330 px/s, 560 px.
+  Atraviesa los objetos de escenario (runas, palancas) y las plataformas de un solo sentido desde abajo y de lado;
+  se clava en paredes, suelo y dianas (se recoge; en una diana vuelve sola a los 12 s).
+- Como se puede apuntar, una diana alta ya no obliga a subir: para eso, tápala con roca sólida desde el suelo.
 - Espada: caja (6..50, -38..-4) desde los pies; saltando llega ~95 px por encima de los pies.
 - Objetivo alto "solo con flecha": su caja debe quedar por encima de lo que alcanza la espada saltando y
   dentro de la altura de flecha desde el punto de disparo pensado.

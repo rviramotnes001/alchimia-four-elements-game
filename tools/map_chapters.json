@@ -1,0 +1,20 @@
+{
+  "_ayuda": "Una entrada por capítulo. 'rooms' = salas del camino (el orden solo importa para el avance: la primera es la entrada). Las secretas se detectan solas por sus SecretDoor. Para sumar una sala: agregar su id aquí (y en World.ROOMS) y correr: python3 tools/map_build.py",
+  "chapters": [
+    {
+      "id": 1,
+      "title": "MAP_CHAPTER1",
+      "progress": "MAP_PROGRESS",
+      "rooms": ["a1","a2","a3","b1","b2","b3","b4","c1","c2","c3","c4","c5","d1","d2","d3","d4","d5",
+                "e1","e2","e3","e4","e5","golem"],
+      "boss": {"room": "golem", "flag": "golem_defeated"}
+    },
+    {
+      "id": 2,
+      "title": "MAP_CHAPTER2",
+      "progress": "MAP_PROGRESS_2",
+      "rooms": ["t1"],
+      "boss": null
+    }
+  ]
+}

@@ -228,6 +228,9 @@ func _refresh() -> void:
 			first_button = _add(tr("MENU_LANGUAGE") % lang_name, _toggle_language)
 			var on_off := tr("MENU_ON") if _is_fullscreen() else tr("MENU_OFF")
 			_add(tr("MENU_FULLSCREEN") % on_off, _toggle_fullscreen)
+			_add(tr("MENU_MINIMAP") % Minimap.mode_text(), func() -> void:
+				Minimap.cycle_mode()
+				_refresh())
 			_add(tr("MENU_AUDIO"), func() -> void:
 				_state = "audio"
 				_refresh())

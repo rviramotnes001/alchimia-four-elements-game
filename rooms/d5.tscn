@@ -27,7 +27,7 @@
 [ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="gate_pl"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_guardian.tscn" id="guardian_s"]
 [ext_resource type="Script" uid="uid://dw6qgjlc8jvdp" path="res://scripts/pillar_puzzle.gd" id="pil_s"]
-[ext_resource type="PackedScene" path="res://scenes/enemy_mandrake.tscn" id="x9000_Pa"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_plant.tscn" id="x9000_Pa"]
 [ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="mp_ret"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a64ew"]
@@ -240,20 +240,6 @@ shape = SubResource("RectangleShape2D_ts48a")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=81164097]
 
-[node name="Mandrake1" parent="Enemies" unique_id=1664573181 instance=ExtResource("x9000_Pa")]
-z_index = -1
-position = Vector2(424, 558)
-collision_layer = 4
-floor_max_angle = 0.87266463
-floor_snap_length = 10.0
-body_size = Vector2(16, 28)
-stompable = true
-drop_chance = 0.7
-drop_weight_coin = 3.0
-drop_weight_food = 3.0
-drop_weight_essence = 4.0
-sprite_faces = 1
-
 [node name="Mandrake2" parent="Enemies" unique_id=2090447144 instance=ExtResource("x9000_Pa")]
 z_index = -1
 position = Vector2(840, 558)
@@ -325,12 +311,6 @@ closed_y = 512.0
 position = Vector2(800, 560)
 script = ExtResource("pil_s")
 targets = Array[NodePath]([NodePath("../PuertaPilares")])
-
-[node name="ArcaPuente" type="Node2D" parent="Puzzle" unique_id=560855382]
-z_index = -2
-position = Vector2(568, 432)
-script = ExtResource("11_7e56o")
-loot = "coin:12,essence:4:2"
 
 [node name="Decor" type="Node2D" parent="." unique_id=394077723]
 

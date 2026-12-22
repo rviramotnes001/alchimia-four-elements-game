@@ -18,10 +18,14 @@ const POS_ENERGY := Vector2(60, 24)      # marco 72x8
 const POS_ESSENCE := Vector2(60, 38)
 const POS_SLOT := Vector2(4, 48)
 const POS_ARROWS := Vector2(36, 54)
+const POS_COIN := Vector2(156, 8)        # a la derecha de la barra de vida (se corre si la barra crece)
+const BASE_MAX_HP := 100
+const VESSEL_HP := 20
 
 const ESSENCE_COLORS := [Color(0.35, 0.7, 1.0), Color(0.45, 0.9, 0.35), Color(1.0, 0.5, 0.2), Color(0.75, 0.6, 1.0)]
 
 var _t := {}
+var _bar_w := 84  # ancho del relleno de vida (crece con las Vasijas de vida)
 var _weapon_icon: Texture2D
 var _consumable_icon: Texture2D
 var _consumable_count := 0
@@ -31,6 +35,8 @@ var _arrow_icon: TextureRect
 var _arrows_flash: Tween
 var _count_label: Label
 var _essence_labels: Array[Label] = []
+var _coin_icon: TextureRect
+var _coin_label: Label
 
 var _health := 1.0       # fracción mostrada (sube suave)
 var _health_target := 1.0
@@ -57,13 +63,22 @@ func _ready() -> void:
 	# Contador de cada esencia (números pequeños con contorno).
 	# 0-3 = elementos, 4 = alquimia (sin elemento: siempre visible, va primero).
 	for i in 5:
-		var l := _make_label(8)
-		l.position = POS_ESSENCE + Vector2(i * 28 + 16, 2)
+		var l := _make_label(10)
+		l.position = POS_ESSENCE + Vector2(i * 28 + 16, 0)
 		add_child(l)
 		l.text = "0"
 		l.visible = false
 		_essence_labels.append(l)
 	_essence_labels[4].visible = true  # alquimia: siempre se ve
+	_coin_icon = TextureRect.new()
+	_coin_icon.texture = load(DIR + "coin.png")
+	_coin_icon.position = POS_COIN
+	_coin_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_coin_icon)
+	_coin_label = _make_label(10)
+	_coin_label.position = POS_COIN + Vector2(15, -1)
+	_coin_label.text = "0"
+	add_child(_coin_label)
 	_count_label = _make_label(8)
 	_count_label.position = POS_SLOT + Vector2(14, 15)
 	_count_label.visible = false
@@ -91,6 +106,13 @@ func _make_label(size: int) -> Label:
 # ------------------------------------------------------------------ Datos
 
 func set_health(current: int, maximum: int) -> void:
+	# Cada Vasija de vida (+20 de vida máxima) alarga la barra 12 px: así se VE que la vida creció.
+	var extra := clampi(int(round((maximum - BASE_MAX_HP) / float(VESSEL_HP))), 0, 7)
+	var bw := 84 + extra * 12
+	if bw != _bar_w:
+		_bar_w = bw
+		_coin_icon.position = _coin_pos()
+		_coin_label.position = _coin_pos() + Vector2(15, -1)
 	var r := clampf(float(current) / maxf(float(maximum), 1.0), 0.0, 1.0)
 	if r < _health_target - 0.0001:
 		_hold = GHOST_HOLD     # daño: la barra baja de golpe y la estela la sigue
@@ -129,6 +151,11 @@ func flash_arrows() -> void:
 	_arrows_flash.tween_property(_arrows_label, "modulate", Color.WHITE, 0.4)
 
 
+func set_coins(amount: int) -> void:
+	_coin_label.text = str(amount)
+	queue_redraw()
+
+
 func set_energy(current: float, maximum: float) -> void:
 	_energy = clampf(current / maxf(maximum, 0.001), 0.0, 1.0)
 	queue_redraw()
@@ -144,11 +171,11 @@ func set_unlocked(flags: Array[bool]) -> void:
 	_unlocked = flags.duplicate()
 	var slot := 1  # la ranura 0 es la esencia de alquimia
 	_essence_labels[4].visible = true
-	_essence_labels[4].position = POS_ESSENCE + Vector2(16, 2)
+	_essence_labels[4].position = POS_ESSENCE + Vector2(16, 0)
 	for i in 4:
 		_essence_labels[i].visible = _unlocked[i]
 		if _unlocked[i]:
-			_essence_labels[i].position = POS_ESSENCE + Vector2(slot * 28 + 16, 2)
+			_essence_labels[i].position = POS_ESSENCE + Vector2(slot * 28 + 16, 0)
 			slot += 1
 	queue_redraw()
 
@@ -165,6 +192,7 @@ func set_essences(counts: Array[int]) -> void:
 	_essence_counts = counts.duplicate()
 	for i in mini(_essence_counts.size(), _essence_labels.size()):
 		_essence_labels[i].text = str(_essence_counts[i])
+	queue_redraw()
 
 
 func set_consumable(icon: Texture2D, count: int) -> void:
@@ -239,15 +267,15 @@ func _draw() -> void:
 	# Vida: fondo, estela (amarilla), relleno rojo (pálido y parpadeando con poca vida) y marco encima.
 	var off := Vector2(randf_range(-1.0, 1.0), 0.0) if _shake > 0.0 else Vector2.ZERO
 	var hp := POS_HEALTH + off
-	draw_texture(_t["health_back"], hp + Vector2(2, 2))
-	_bar(_t["health_ghost"], hp + Vector2(2, 2), _ghost)
+	_hbar(_t["health_back"], hp + Vector2(2, 2), _bar_w, 1.0)
+	_hbar(_t["health_ghost"], hp + Vector2(2, 2), _bar_w, _ghost)
 	var low := _health_target <= LOW_RATIO and _health_target > 0.0
 	var fill: Texture2D = _t["health_fill_low"] if (low and int(_blink * 5.0) % 2 == 0) else _t["health_fill"]
-	_bar(fill, hp + Vector2(2, 2), _health)
+	_hbar(fill, hp + Vector2(2, 2), _bar_w, _health)
 	if _flash > 0.0:
-		var w := roundi(84.0 * _health)
+		var w := roundi(float(_bar_w) * _health)
 		draw_rect(Rect2(hp + Vector2(2, 2), Vector2(w, 8)), Color(1, 1, 1, 0.55))
-	draw_texture(_t["health_frame"], hp)
+	_hbar(_t["health_frame"], hp, _bar_w + 4, 1.0, 6)
 	draw_texture(_t["health_gem"], hp + Vector2(-8, -1))
 
 	# Energía del elemento activo (solo cuando ya se tiene algún elemento).
@@ -285,6 +313,41 @@ func _draw() -> void:
 
 	# Ranura del objeto equipado.
 	var slot: Texture2D = _t["item_slot_selected"] if _consumable_icon != null else _t["item_slot"]
-	draw_texture(slot, POS_SLOT)
+	# Vacía se ve apagada (antes parecía un cuadro roto).
+	draw_texture(slot, POS_SLOT, Color.WHITE if _consumable_icon != null else Color(1, 1, 1, 0.35))
 	if _consumable_icon != null:
-		draw_texture_rect(_consumable_icon, Rect2(POS_SLOT + Vector2(5, 5), Vector2(16, 16)), false)
+		# Cabe en 18x18 sin deformarse (la poción es 21x28: antes se aplastaba a un cuadrado).
+		var isz := _consumable_icon.get_size()
+		var k := minf(18.0 / isz.x, 18.0 / isz.y)
+		var dsz := (isz * k).round()
+		draw_texture_rect(_consumable_icon, Rect2((POS_SLOT + Vector2(13, 13) - dsz * 0.5).round(), dsz), false)
+
+
+func _coin_pos() -> Vector2:
+	return POS_COIN + Vector2(_bar_w - 84, 0)
+
+
+## Dibuja una barra estirable en 3 partes (punta izquierda, centro estirado, punta derecha) de ancho `total`,
+## recortada al porcentaje `ratio` (para los rellenos).
+func _hbar(tex: Texture2D, pos: Vector2, total: int, ratio: float, cap: int = 3) -> void:
+	var tw := tex.get_width()
+	var th := tex.get_height()
+	var vis := roundi(total * clampf(ratio, 0.0, 1.0))
+	if vis <= 0:
+		return
+	if total == tw:
+		draw_texture_rect_region(tex, Rect2(pos, Vector2(vis, th)), Rect2(0, 0, vis, th))
+		return
+	# Punta izquierda.
+	var lw := mini(cap, vis)
+	draw_texture_rect_region(tex, Rect2(pos, Vector2(lw, th)), Rect2(0, 0, lw, th))
+	# Centro estirado.
+	var mid_total := total - cap * 2
+	var mid_vis := clampi(vis - cap, 0, mid_total)
+	if mid_vis > 0:
+		var src_w := (tw - cap * 2) * float(mid_vis) / float(mid_total)
+		draw_texture_rect_region(tex, Rect2(pos + Vector2(cap, 0), Vector2(mid_vis, th)), Rect2(cap, 0, maxf(src_w, 1.0), th))
+	# Punta derecha.
+	var rv := vis - (total - cap)
+	if rv > 0:
+		draw_texture_rect_region(tex, Rect2(pos + Vector2(total - cap, 0), Vector2(rv, th)), Rect2(tw - cap, 0, rv, th))

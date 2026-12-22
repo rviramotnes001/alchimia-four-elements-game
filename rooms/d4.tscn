@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://cvcewmlowsybn" path="res://scripts/scenery.gd" id="3_qtj3a"]
 [ext_resource type="Script" uid="uid://dpor4quj4aj14" path="res://scripts/room_exit.gd" id="4_mrvg5"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_satyr.tscn" id="5_2ue6t"]
-[ext_resource type="PackedScene" path="res://scenes/enemy_water.tscn" id="7_ho1ly"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_frog.tscn" id="7_ho1ly"]
 [ext_resource type="Script" uid="uid://ddnx7xg1bnkku" path="res://scripts/color_tree.gd" id="9_g4w6q"]
 [ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="10_xiu6q"]
 [ext_resource type="PackedScene" path="res://scenes/sequence_lock.tscn" id="12_nyorh"]
@@ -33,7 +33,7 @@
 [ext_resource type="Script" uid="uid://cobl4q7ajq5i" path="res://scripts/tutorial_hint.gd" id="hint_s"]
 [ext_resource type="Script" uid="uid://c6lkmibboth8f" path="res://scripts/lamp_puzzle.gd" id="lamp_s"]
 [ext_resource type="PackedScene" path="res://scenes/dam_shelf.tscn" id="shelf_d4"]
-[ext_resource type="PackedScene" path="res://scenes/enemy_mandrake.tscn" id="x9000_Pa"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_plant.tscn" id="x9000_Pa"]
 [ext_resource type="Script" uid="uid://bihsbyoi16yid" path="res://scripts/zone_prop.gd" id="zone_s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gthbs"]
@@ -326,7 +326,7 @@ collision_layer = 4
 floor_max_angle = 0.87266463
 floor_snap_length = 10.0
 max_health = 2
-body_size = Vector2(12, 16)
+body_size = Vector2(18, 16)
 stompable = true
 drop_chance = 0.6
 drop_weight_coin = 3.0
